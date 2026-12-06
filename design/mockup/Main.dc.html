@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>꾸미기 상점</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1118}
+a{color:#f5c451}a:hover{color:#ffd97a}
+button{font-family:inherit;cursor:pointer}
+img{image-rendering:pixelated;object-fit:contain}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:#2e3447;border-radius:4px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #14161f; color: #e9ecf3; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column">
+
+<header style="height: 76px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: #1a1d29; border-bottom: 2px solid #262b3b">
+  <div style="display: flex; align-items: center; gap: 14px">
+    <svg width="34" height="34" viewBox="0 0 28 28" fill="none" stroke="#f5c451" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 L6 8 L11 13 L14 6 L17 13 L22 8 L24 18 Z"/><path d="M5 22 H23"/></svg>
+    <h1 style="margin: 0; font-family: 'Do Hyeon', sans-serif; font-size: 34px; font-weight: 400; letter-spacing: 1px">꾸미기 상점</h1>
+    <span style="font-size: 13px; color: #9aa3b8; margin-left: 6px">능력치 없이 외형만 바뀌어요 · 전용 꾸미기 칸에 착용</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #262414; border: 1px solid #5a4a1a; border-radius: 10px; font-size: 13px; color: #f5c451">이번 주 한정 상품 · 3일 14시간 남음</div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: #232838; border-radius: 10px">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#f5c451"/><circle cx="11" cy="11" r="5.5" fill="none" stroke="#a87b12" stroke-width="2"/></svg>
+      <span style="font-family: 'Do Hyeon', sans-serif; font-size: 24px; color: #f5c451">{{coinsText}}</span>
+      <span style="font-size: 13px; color: #9aa3b8">코인</span>
+    </div>
+  </div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+  <nav style="width: 196px; flex: none; padding: 20px 14px; box-sizing: border-box; background: #171a25; border-right: 2px solid #262b3b; display: flex; flex-direction: column; gap: 6px" aria-label="부위">
+    <div style="font-size: 12px; color: #7d869c; padding: 0 10px 6px">부위</div>
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="9">
+      <button onClick="{{c.pick}}" style="{{c.btnStyle}}">
+        <span>{{c.label}}</span><span style="font-size: 12px; color: #7d869c">{{c.count}}</span>
+      </button>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 1; min-width: 0; padding: 20px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; gap: 8px" role="group" aria-label="분위기">
+        <sc-for list="{{styles}}" as="s" hint-placeholder-count="3">
+          <button onClick="{{s.pick}}" style="{{s.btnStyle}}">{{s.label}}</button>
+        </sc-for>
+      </div>
+      <div style="font-size: 13px; color: #9aa3b8">{{shownCount}}개 상품</div>
+    </div>
+
+    <div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px 24px 0">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{shown}}" as="it" hint-placeholder-count="12">
+          <button onClick="{{it.pick}}" style="{{it.cardStyle}}">
+            <div style="{{it.iconStyle}}">
+              <sc-if value="{{it.hasImg}}" hint-placeholder-val="{{false}}"><img src="{{it.imgSrc}}" alt="{{it.name}}" style="{{it.imgStyle}}"></sc-if>
+              <sc-if value="{{it.noImg}}" hint-placeholder-val="{{true}}"><svg width="46" height="46" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <sc-if value="{{it.isHead}}" hint-placeholder-val="{{true}}"><path d="M4 18 L6 8 L11 13 L14 6 L17 13 L22 8 L24 18 Z"/></sc-if>
+                <sc-if value="{{it.isFace}}" hint-placeholder-val="{{false}}"><circle cx="8.5" cy="14" r="4.5"/><circle cx="19.5" cy="14" r="4.5"/><path d="M13 14 H15"/></sc-if>
+                <sc-if value="{{it.isBack}}" hint-placeholder-val="{{false}}"><path d="M14 11 C9 3 2 6 3 13 C4 19 10 20 14 15 C18 20 24 19 25 13 C26 6 19 3 14 11 Z"/></sc-if>
+                <sc-if value="{{it.isWaist}}" hint-placeholder-val="{{false}}"><path d="M5 21 C10 24 21 23 22 14 C23 8 18 5 15 8"/></sc-if>
+                <sc-if value="{{it.isAura}}" hint-placeholder-val="{{false}}"><path d="M14 3 L16 12 L25 14 L16 16 L14 25 L12 16 L3 14 L12 12 Z"/></sc-if>
+                <sc-if value="{{it.isFoot}}" hint-placeholder-val="{{false}}"><ellipse cx="9" cy="17" rx="3.5" ry="6"/><ellipse cx="19" cy="11" rx="3.5" ry="6"/></sc-if>
+                <sc-if value="{{it.isWeapon}}" hint-placeholder-val="{{false}}"><path d="M6 22 L22 6"/><path d="M8 15 L13 20"/><path d="M4 24 L7 21"/></sc-if>
+                <sc-if value="{{it.isTitle}}" hint-placeholder-val="{{false}}"><path d="M3 9 H18 L24 14 L18 19 H3 Z"/><circle cx="17" cy="14" r="1.5"/></sc-if>
+              </svg></sc-if>
+              <sc-if value="{{it.limited}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; color: #14161f; background: #f5c451; padding: 2px 7px; border-radius: 6px">한정</span></sc-if>
+              <sc-if value="{{it.owned}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 8px; right: 8px; font-size: 11px; color: #c9f7c9; background: #1f3a25; padding: 2px 7px; border-radius: 6px">보유</span></sc-if>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+              <span style="font-size: 15px; font-weight: 700; color: #f1f3f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.name}}</span>
+              <span style="{{it.rarityStyle}}">{{it.rarity}}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #8d96ab">
+              <span>{{it.catLabel}} · {{it.style}}</span>
+              <span style="font-family: 'Do Hyeon', sans-serif; font-size: 17px; color: #f5c451">{{it.priceLabel}}</span>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+
+  <aside style="width: 384px; flex: none; box-sizing: border-box; padding: 20px 22px; background: #171a25; border-left: 2px solid #262b3b; display: flex; flex-direction: column; gap: 14px">
+    <div style="font-size: 12px; color: #7d869c">미리보기</div>
+    <div style="position: relative; height: 372px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #252b40 0%, #10121a 70%); border: 1px solid #262b3b; overflow: hidden">
+      <div style="position: absolute; inset: 0; background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 20px 20px"></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #1a2a1c; border-top: 4px solid #36583a"></div>
+      <sc-if value="{{pv.auraGlow}}" hint-placeholder-val="{{false}}"><div style="{{pv.auraGlowStyle}}"></div></sc-if>
+      <sc-if value="{{pv.back}}" hint-placeholder-val="{{false}}"><img src="{{pv.backImg}}" alt="" style="position: absolute; left: -2px; top: 30px; width: 344px; height: 280px"></sc-if>
+      <sc-if value="{{pv.halo}}" hint-placeholder-val="{{false}}"><img src="{{pv.headImg}}" alt="" style="position: absolute; left: 122px; top: 34px; width: 96px; height: 96px"></sc-if>
+      <sc-if value="{{pv.tail}}" hint-placeholder-val="{{false}}"><img src="{{pv.waistImg}}" alt="" style="position: absolute; left: 34px; top: 196px; width: 96px; height: 96px"></sc-if>
+      <img src="/_blob/117a82ef410cfd3c1c43862cc60b8fb8" alt="미리보기 캐릭터" style="image-rendering: pixelated; position: absolute; left: 106px; top: 76px; width: 128px; height: 256px">
+      <sc-if value="{{pv.headTop}}" hint-placeholder-val="{{false}}"><img src="{{pv.headImg}}" alt="" style="{{pv.headTopStyle}}"></sc-if>
+      <sc-if value="{{pv.face}}" hint-placeholder-val="{{false}}"><img src="{{pv.faceImg}}" alt="" style="position: absolute; left: 138px; top: 84px; width: 64px; height: 64px"></sc-if>
+      <sc-if value="{{pv.weapon}}" hint-placeholder-val="{{false}}"><img src="{{pv.weaponImg}}" alt="" style="position: absolute; left: 212px; top: 150px; width: 96px; height: 96px"></sc-if>
+      <sc-if value="{{pv.auraImg}}" hint-placeholder-val="{{false}}">
+        <img src="{{pv.auraSrc}}" alt="" style="position: absolute; left: 30px; top: 70px; width: 64px; height: 64px; opacity: 0.95">
+        <img src="{{pv.auraSrc}}" alt="" style="position: absolute; left: 262px; top: 150px; width: 48px; height: 48px; opacity: 0.8">
+        <img src="{{pv.auraSrc}}" alt="" style="position: absolute; left: 70px; top: 250px; width: 40px; height: 40px; opacity: 0.6">
+      </sc-if>
+      <sc-if value="{{eq.title}}" hint-placeholder-val="{{false}}"><div style="{{titleStyle}}">[ 보스 사냥꾼 ]</div></sc-if>
+      <sc-if value="{{eq.foot}}" hint-placeholder-val="{{false}}">
+        <div style="{{foot1}}"></div><div style="{{foot2}}"></div><div style="{{foot3}}"></div>
+      </sc-if>
+      <sc-if value="{{pv.hasPlain}}" hint-placeholder-val="{{false}}"><div style="position: absolute; left: 12px; right: 12px; bottom: 52px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center"><sc-for list="{{pv.plain}}" as="pl" hint-placeholder-count="2"><span style="{{pl.s}}">{{pl.name}}</span></sc-for></div></sc-if>
+    </div>
+
+    <div style="padding: 14px 16px; border-radius: 12px; background: #1f2332; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-family: 'Do Hyeon', sans-serif; font-size: 24px">{{sel.name}}</span>
+        <span style="{{sel.rarityStyle}}">{{sel.rarity}}</span>
+      </div>
+      <div style="font-size: 13px; color: #a8b0c3; line-height: 1.55">{{sel.desc}}</div>
+      <div style="display: flex; gap: 8px; margin-top: 4px">
+        <button onClick="{{buy}}" style="{{buyStyle}}">{{buyLabel}}</button>
+        <button onClick="{{unequip}}" style="height: 46px; padding: 0 16px; border-radius: 10px; border: 1px solid #39405a; background: transparent; color: #c6ccda; font-size: 14px">벗기</button>
+      </div>
+    </div>
+
+    <div style="padding: 12px 16px; border-radius: 12px; background: #1c1830; border: 1px solid #3b2f63; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700; color: #cdb6ff">스컬크 월식 세트</span><span style="color: #cdb6ff">{{setCount}} / 3</span></div>
+      <div style="font-size: 12px; color: #a99cc9; line-height: 1.5">스컬크 월식관 + 공허 균열 대낫 + 공허의 그림자불을 모두 끼면 걸을 때 보라·청록빛 복셀 잔상이 남아요.</div>
+      <div style="height: 6px; border-radius: 3px; background: #2c2547"><div style="{{setBar}}"></div></div>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const CATS = [['head','머리'],['face','얼굴'],['back','등'],['waist','허리·꼬리'],['aura','오라'],['foot','발자국'],['weapon','무기 스킨'],['title','칭호 색']];
+const RAR = {'일반':'#b8c0cc','희귀':'#5fb3ff','영웅':'#c48cff','전설':'#ffc94d'};
+const I = (id,cat,name,style,price,color,rarity,desc,limited) => ({id,cat,name,style,price,color,rarity,desc,limited:!!limited});
+const ITEMS = [
+ I('h1','head','잿빛 군주의 왕관','간지',800,'#ff7a3d','전설','흑요석 뿔과 공중에 뜬 금빛 파편으로 만든 왕관. 작은 불씨가 피어올라요.'),
+ I('h2','head','심층암 뿔투구','간지',450,'#9aa3b5','영웅','금이 간 심층암 투구에 비대칭 뼈 뿔.'),
+ I('h3','head','스컬크 월식관','간지',1200,'#9b6bff','전설','머리 뒤로 천천히 도는 스컬크 고리. 청록 룬이 빛나요. 스컬크 월식 세트.'),
+ I('h4','head','초승달 고양이 귀','귀여움',200,'#ffb3c8','희귀','복슬복슬한 귀. 움직일 때 귀 끝이 살짝 흔들려요.'),
+ I('h5','head','들꽃 새싹 화관','귀여움',250,'#ff8fb1','희귀','민들레와 양귀비 화관. 가끔 꽃잎이 한 장 떨어져요.'),
+ I('h6','head','연잎 개구리 후드','귀여움',300,'#7ed67e','희귀','큰 눈이 달린 연두색 후드. 점프하면 눈이 통통 튀어요.'),
+ I('f1','face','스컬크 천 안대','간지',120,'#2b2f3a','일반','한쪽 눈을 덮는 짙은 천 안대. 뒤쪽 매듭이 흔들려요.'),
+ I('f2','face','붉은 이리 반가면','간지',300,'#c0392b','희귀','하관을 덮는 송곳니 뼈 반가면, 붉은 칠 문양.'),
+ I('f3','face','엔더의 눈빛','간지',450,'#4de1ff','영웅','양 눈에 보라빛이 은은하게. 어둠 속에서 선명해요.'),
+ I('f4','face','살구빛 홍조','귀여움',50,'#ff9eb5','일반','양 볼에 따뜻한 파스텔 홍조.'),
+ I('f5','face','별빛 단안경','귀여움',180,'#ff5c8a','희귀','얇은 금테 모노클, 눈 밑에 작은 별.'),
+ I('f6','face','둥근 황동 안경','귀여움',90,'#d4a373','일반','황동 테의 동그란 안경.'),
+ I('b1','back','용암비늘 비룡익','간지',1500,'#d9483b','전설','뼈대와 찢어진 피막의 입체 날개. 점프하거나 떨어질 때 펼쳐져요.',1),
+ I('b2','back','등에 멘 쌍곡검','간지',700,'#c9ced8','영웅','등에 X자로 멘 흑철 곡검 한 쌍, 금장 손잡이.'),
+ I('b3','back','폭풍수호자 낡은 망토','간지',600,'#4b7bec','영웅','밑단이 해진 진남색 망토와 구리 브로치. 달리면 펄럭여요.'),
+ I('b4','back','유리날개 호랑나비','귀여움',900,'#ff9ee5','영웅','반투명 그라데이션 날개. 반짝이 가루가 날려요.'),
+ I('b5','back','새벽구름 아기날개','귀여움',1200,'#fff3c4','전설','분홍과 하늘빛 깃털 날개. 점프하면 파닥여요.'),
+ I('b6','back','꿀단지 곰돌이 배낭','귀여움',300,'#c08a5b','희귀','곰 얼굴 가방, 옆 주머니에 꿀병.'),
+ I('w1','waist','녹슨 봉인의 사슬','간지',150,'#8d96a8','일반','허리에 감긴 철 사슬과 늘어진 쇠고리 2개.'),
+ I('w2','waist','영혼 등불 허리장식','간지',350,'#e8e2d0','희귀','허리에 매단 미니 영혼 랜턴. 걸으면 흔들려요.'),
+ I('w3','waist','가죽 화살통 벨트','간지',200,'#a0522d','희귀','깃털 화살이 꽂힌 가죽 화살통과 단검집.'),
+ I('w4','waist','여우불 솜꼬리','귀여움',400,'#ff9a4d','희귀','끝이 주황빛으로 물든 풍성한 꼬리. 달리면 출렁여요.'),
+ I('w5','waist','까만 고양이 꼬리','귀여움',350,'#5a5a6e','희귀','끝이 살짝 말린 가느다란 검은 꼬리.'),
+ I('w6','waist','끈 묶은 픽셀 풍선','귀여움',100,'#ff6b6b','일반','머리 위로 둥실 떠다니는 풍선. 염색할 수 있어요.'),
+ I('a1','aura','폭풍전야의 잔뢰','간지',1800,'#ffe14d','전설','발밑에 구리빛 마법진, 청백색 스파크가 튀어요.'),
+ I('a2','aura','공허의 그림자불','간지',1500,'#8a5cd6','전설','어깨와 발끝에서 보라·검정 불꽃이 피어올라요. 스컬크 월식 세트.'),
+ I('a3','aura','고대 사냥꾼의 성좌','간지',null,'#ff4d4d','전설','보스 12종을 모두 잡으면 받아요. 등 뒤에 황금 룬 12개가 돌아요.'),
+ I('a4','aura','봄바람 꽃잎 선율','귀여움',800,'#ffb7d0','영웅','벚꽃잎 6~8장이 몸 주위를 천천히 맴돌아요.',1),
+ I('a5','aura','반딧불이 별무리','귀여움',600,'#fff07a','영웅','노랑·민트 반딧불이 5마리가 따라다녀요.'),
+ I('a6','aura','무지갯빛 비눗방울','귀여움',500,'#a8e6ff','희귀','주변에서 방울이 떠오르다 톡 터져요.'),
+ I('p1','foot','타오르는 잿불 발자국','간지',500,'#ff6a2b','영웅','밟은 자리에 균열과 붉은 잿불이 2초간 남아요.'),
+ I('p2','foot','심층암 균열 자국','간지',400,'#a08a72','희귀','달릴 때 돌 파편과 회색 먼지 고리.'),
+ I('p3','foot','스컬크 안개 발자국','간지',350,'#6a6a90','희귀','걸음마다 남청색 연기와 청록 점광.'),
+ I('p4','foot','젤리 곰발바닥','귀여움',250,'#ff7aa8','희귀','분홍 곰발바닥 도장이 통통 찍혀요.'),
+ I('p5','foot','소리블록 음표 스텝','귀여움',250,'#8ec9ff','희귀','노트블록 느낌의 음표가 발끝에서 튀어요.'),
+ I('p6','foot','구름 무지개 궤적','귀여움',700,'#ffb84d','영웅','발뒤꿈치 뒤로 파스텔 리본과 솜구름.'),
+ I('s1','weapon','마그마 코어 대검','간지',1200,'#ff5a1f','전설','갈라진 흑암 칼날 틈새로 용암이 흘러요.'),
+ I('s2','weapon','만년설 수정 장궁','간지',1000,'#8fe3ff','영웅','얼음 결정 활대. 시위를 당기면 얼음 화살이 빛나요.'),
+ I('s3','weapon','공허 균열 대낫','간지',1500,'#9b6bff','전설','엔드 크리스탈 코어가 박힌 대낫. 휘두르면 보라색 잔상. 스컬크 월식 세트.',1),
+ I('s4','weapon','딸기 롤케이크 대검','귀여움',500,'#ff9ecf','희귀','생크림과 딸기가 얹힌 두툼한 롤케이크 검.'),
+ I('s5','weapon','야생화 덩굴 활','귀여움',450,'#9be29b','희귀','이끼와 꽃봉오리가 감긴 나무 활. 쏘면 꽃잎이 날려요.'),
+ I('s6','weapon','황금 당근 삼지창','귀여움',300,'#ff9a3d','일반','잎사귀 장식이 달린 큼직한 황금 당근 창.'),
+ I('t1','title','고대 금장 그라데이션','간지',500,'#ffd34d','영웅','금에서 구리로 흐르는 금속 그라데이션.'),
+ I('t2','title','네더 잿불','간지',400,'#ff5544','희귀','짙은 용암 톤 그라데이션.'),
+ I('t3','title','빙하 수정','간지',400,'#9fdcff','희귀','차가운 얼음 결정 톤.'),
+ I('t4','title','새벽 라벤더','귀여움',300,'#f7b2ff','희귀','부드러운 보라 파스텔.'),
+ I('t5','title','복숭아 솜구름','귀여움',200,'#ffc4e1','일반','핑크와 하늘 2색 그라데이션.'),
+ I('t6','title','이끼 숲 새싹','귀여움',150,'#9ee68a','일반','산뜻한 자연 초록 톤.')
+];
+const IMG = { h1:'3e1409e417e8d38d8fbd5ee030d8c47d', h3:'a797dc68c93861583df6469f2ff1ab7b', h4:'43a81ac9f4ca6dfd95db3e3cb8b870ff', b1:'feefc67cfe790efbf3846dd4da0d8d17', b4:'84fd30d785f0d2b284816726baf5be4c', b5:'56c55f22ef11849ce1563a0630674e1b', s3:'97afe7dd053945cc2a0bc19c2adf48cf', s1:'6447721e8abc7771bbd2daef9607d757', s4:'1f51fb829c9fab1a2e1b188479c90f33', w4:'f95f11d524eef88a5bd82b9aa5ef705c', f5:'2b5243400dcf85cfb6f8e4349ee22d9d', a1:'c93462412abeba9bc5ae0300abbde1af', a4:'13ca3dff722c9bc41d80083276a15e60' };
+const src = (id) => IMG[id] ? '/_blob/' + IMG[id] : '';
+const pos = (s) => 'position: absolute; ' + s;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', style: 'all', sel: 'b4', coins: 12450, owned: { h1: 1, b1: 1, s1: 1, p4: 1 }, eq: { head: 'h1', back: 'b1', weapon: 's1', foot: 'p4' } }; }
+  renderVals() {
+    const st = this.state;
+    const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+    const catLabel = Object.fromEntries(CATS);
+    const navBtn = (on) => 'height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-radius: 10px; font-size: 15px; text-align: left; border: 1px solid ' + (on ? '#f5c451' : 'transparent') + '; background: ' + (on ? '#2a2718' : 'transparent') + '; color: ' + (on ? '#f5c451' : '#c6ccda');
+    const cats = [['all', '전체']].concat(CATS).map(([k, l]) => ({ label: l, count: k === 'all' ? ITEMS.length : ITEMS.filter(i => i.cat === k).length, btnStyle: navBtn(st.cat === k), pick: () => this.setState({ cat: k }) }));
+    const pill = (on) => 'height: 44px; padding: 0 20px; border-radius: 22px; font-size: 14px; border: 1px solid ' + (on ? '#f5c451' : '#343b52') + '; background: ' + (on ? '#f5c451' : '#1d2130') + '; color: ' + (on ? '#14161f' : '#c6ccda') + '; font-weight: ' + (on ? '700' : '400');
+    const styles = [['all', '전체'], ['간지', '간지 계열'], ['귀여움', '귀여움 계열']].map(([k, l]) => ({ label: l, btnStyle: pill(st.style === k), pick: () => this.setState({ style: k }) }));
+    const rarStyle = (r) => 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; color: #14161f; background: ' + RAR[r];
+    const shown = ITEMS.filter(i => (st.cat === 'all' || i.cat === st.cat) && (st.style === 'all' || i.style === st.style)).map(i => {
+      const on = st.sel === i.id;
+      const f = {}; CATS.forEach(([k]) => { f['is' + k[0].toUpperCase() + k.slice(1)] = i.cat === k; });
+      return Object.assign({}, i, f, {
+        catLabel: catLabel[i.cat], owned: !!st.owned[i.id], hasImg: !!IMG[i.id], noImg: !IMG[i.id], imgSrc: src(i.id), imgStyle: 'width: 96px; height: 96px; filter: drop-shadow(0 0 14px ' + i.color + '88)',
+        priceLabel: i.price == null ? '보스 보상' : i.price.toLocaleString(),
+        rarityStyle: rarStyle(i.rarity),
+        cardStyle: 'display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; text-align: left; color: inherit; background: ' + (on ? '#252a3c' : '#1d2130') + '; border: 2px solid ' + (on ? i.color : '#262b3b'),
+        iconStyle: 'position: relative; height: 112px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: ' + i.color + '; background: radial-gradient(circle at 50% 55%, ' + i.color + '33, #14161f 70%)',
+        pick: () => this.setState({ sel: i.id })
+      });
+    });
+    const s = byId[st.sel];
+    const owned = !!st.owned[s.id];
+    const worn = st.eq[s.cat] === s.id;
+    const canBuy = s.price != null && st.coins >= s.price;
+    const buyLabel = worn ? '착용 중' : owned ? '착용하기' : s.price == null ? '보스를 잡으면 얻어요' : canBuy ? s.price.toLocaleString() + ' 코인에 구매' : '코인이 부족해요';
+    const active = !worn && (owned || canBuy);
+    const buy = () => {
+      if (!active) return;
+      const o = Object.assign({}, st.owned, { [s.id]: 1 });
+      this.setState({ owned: o, coins: owned ? st.coins : st.coins - s.price, eq: Object.assign({}, st.eq, { [s.cat]: s.id }) });
+    };
+    const unequip = () => { const e = Object.assign({}, st.eq); delete e[s.cat]; this.setState({ eq: e }); };
+    const c = (k) => st.eq[k] ? byId[st.eq[k]].color : '#000';
+    const eq = {}; CATS.forEach(([k]) => { eq[k] = !!st.eq[k]; });
+    const setCount = ['h3', 's3', 'a2'].filter(id => st.eq[byId[id].cat] === id).length;
+    const E = st.eq;
+    const has = (k) => !!(E[k] && IMG[E[k]]);
+    const plain = Object.keys(E).filter(k => k !== 'foot' && k !== 'title' && !(IMG[E[k]])).map(k => ({ name: byId[E[k]].name, s: 'font-size: 11px; padding: 3px 8px; border-radius: 6px; color: #14161f; background: ' + byId[E[k]].color }));
+    const pv = {
+      back: has('back'), backImg: src(E.back),
+      halo: E.head === 'h3', headTop: has('head') && E.head !== 'h3', headImg: src(E.head),
+      headTopStyle: 'position: absolute; left: 122px; width: 96px; height: 96px; top: ' + (E.head === 'h4' ? 6 : 8) + 'px',
+      face: has('face'), faceImg: src(E.face),
+      weapon: has('weapon'), weaponImg: src(E.weapon),
+      tail: has('waist'), waistImg: src(E.waist),
+      auraImg: has('aura'), auraSrc: src(E.aura),
+      auraGlow: !!E.aura, auraGlowStyle: pos('left: 70px; top: 60px; width: 200px; height: 290px; border-radius: 100px; background: ' + c('aura') + '1f; box-shadow: 0 0 60px 20px ' + c('aura') + '40'),
+      plain, hasPlain: plain.length > 0
+    };
+    return {
+      pv,
+      coinsText: st.coins.toLocaleString(), cats, styles, shown, shownCount: shown.length, eq, setCount,
+      setBar: 'height: 6px; border-radius: 3px; background: #9b6bff; width: ' + Math.round(setCount / 3 * 100) + '%',
+      sel: { name: s.name, rarity: s.rarity, rarityStyle: rarStyle(s.rarity), desc: s.desc },
+      buy, unequip, buyLabel,
+      buyStyle: 'flex: 1; height: 46px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; background: ' + (active ? '#f5c451' : '#2a2f40') + '; color: ' + (active ? '#14161f' : '#8d96ab'),
+      auraStyle: pos('left: 112px; top: 30px; width: 160px; height: 250px; border-radius: 80px; background: ' + c('aura') + '22; box-shadow: 0 0 40px 12px ' + c('aura') + '66'),
+      wingL: pos('left: 92px; top: 112px; width: 76px; height: 120px; border-radius: 70px 6px 50px 70px; background: ' + c('back') + '; transform: rotate(-18deg)'),
+      wingR: pos('left: 216px; top: 112px; width: 76px; height: 120px; border-radius: 6px 70px 70px 50px; background: ' + c('back') + '; transform: rotate(18deg)'),
+      titleStyle: pos('left: 0; right: 0; top: 10px; text-align: center; font-family: Do Hyeon, sans-serif; font-size: 20px; color: ' + c('title') + '; text-shadow: 0 0 10px ' + c('title')),
+      headStyle: pos('left: 154px; top: 38px; width: 76px; height: 24px; border-radius: 4px 4px 0 0; background: ' + c('head')),
+      faceStyle: pos('left: 164px; top: 82px; width: 56px; height: 16px; border-radius: 4px; background: ' + c('face') + '; opacity: 0.9'),
+      waistStyle: pos('left: 160px; top: 196px; width: 64px; height: 12px; background: ' + c('waist')),
+      weaponStyle: pos('left: 252px; top: 120px; width: 10px; height: 110px; border-radius: 3px; background: ' + c('weapon') + '; transform: rotate(24deg); box-shadow: 0 0 12px ' + c('weapon')),
+      foot1: pos('left: 150px; top: 340px; width: 18px; height: 12px; border-radius: 6px; background: ' + c('foot')),
+      foot2: pos('left: 110px; top: 350px; width: 18px; height: 12px; border-radius: 6px; opacity: 0.7; background: ' + c('foot')),
+      foot3: pos('left: 70px; top: 340px; width: 18px; height: 12px; border-radius: 6px; opacity: 0.4; background: ' + c('foot'))
+    };
+  }
+}
+</script>
+</body>
+</html>
