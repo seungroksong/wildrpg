@@ -8,6 +8,7 @@ import com.wildrpg.data.GameData.OreReward;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
 import com.wildrpg.forge.ForgeService;
+import com.wildrpg.lobby.LobbyManager;
 import com.wildrpg.quest.QuestService;
 import com.wildrpg.registry.ModAttachments;
 import com.wildrpg.registry.ModBlocks;
@@ -55,6 +56,9 @@ public final class WildRpgEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register(WildRpgEvents::onEntityDeath);
 		ServerPlayerEvents.ALLOW_DEATH.register(WildRpgEvents::onPlayerDeath);
 		ServerPlayerEvents.AFTER_RESPAWN.register(WildRpgEvents::onRespawn);
+		// 로비 마을 보호: 크리에이티브가 아니면 부수기 금지
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
+				level.dimension() != LobbyManager.LOBBY || player.isCreative());
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer sp) {
 				onBlockBroken(sp, pos, state);
@@ -76,6 +80,12 @@ public final class WildRpgEvents {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			// 로비 마을 보호: 크리에이티브가 아니면 블록 설치 금지 (상자 열기 등은 허용)
+			if (level.dimension() == LobbyManager.LOBBY && !player.isCreative()
+					&& player.getItemInHand(hand).getItem() instanceof BlockItem
+					&& (player.isShiftKeyDown() || !state.hasBlockEntity())) {
+				return InteractionResult.FAIL;
+			}
 			// 광석 블록 설치 기록 (채굴 코인 어뷰징 방지)
 			if (!level.isClientSide() && player.getItemInHand(hand).getItem() instanceof BlockItem blockItem
 					&& blockItem.getBlock().defaultBlockState().is(ORES)) {
@@ -91,6 +101,7 @@ public final class WildRpgEvents {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ReturnScroll.tick(server);
+			LobbyManager.tick(server);
 			int tick = server.getTickCount();
 			if (tick % 20 == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wildrpg.WildRpgMod;
 import com.wildrpg.data.PlayerRpgData;
+import com.wildrpg.lobby.LobbyManager;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -40,6 +41,14 @@ public final class ModAttachments {
 	public static final AttachmentType<List<Long>> PLACED_ORES = AttachmentRegistry.createPersistent(
 			WildRpgMod.id("placed_ores"),
 			Codec.LONG.listOf()
+	);
+
+	/** 로비에 들어오기 직전 위치. /lobby 로 돌아갈 때 씁니다. */
+	public static final AttachmentType<LobbyManager.ReturnPoint> LOBBY_RETURN = AttachmentRegistry.create(
+			WildRpgMod.id("lobby_return"),
+			builder -> builder
+					.persistent(LobbyManager.ReturnPoint.CODEC)
+					.copyOnDeath()
 	);
 
 	private ModAttachments() {

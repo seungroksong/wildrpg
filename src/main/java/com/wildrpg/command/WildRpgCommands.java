@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
 import com.wildrpg.forge.ForgeService;
+import com.wildrpg.lobby.LobbyManager;
 import com.wildrpg.quest.QuestService;
 import com.wildrpg.shop.ShopService;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -32,6 +33,7 @@ public final class WildRpgCommands {
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			LiteralArgumentBuilder<CommandSourceStack> root = literal("rpg")
 					.executes(WildRpgCommands::info)
+					.then(literal("lobby").executes(WildRpgCommands::lobby))
 					.then(literal("quests").executes(ctx -> {
 						QuestService.open(ctx.getSource().getPlayerOrException());
 						return 1;
@@ -72,7 +74,14 @@ public final class WildRpgCommands {
 								return 1;
 							})));
 			dispatcher.register(root);
+			// /lobby : 로비 ↔ 원래 자리 (치트 없이 누구나)
+			dispatcher.register(literal("lobby").executes(WildRpgCommands::lobby));
 		});
+	}
+
+	private static int lobby(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		LobbyManager.toggle(ctx.getSource().getPlayerOrException());
+		return 1;
 	}
 
 	private static boolean isTester(CommandSourceStack source) {

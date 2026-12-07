@@ -173,5 +173,7 @@
   "message.wildrpg.return.no_bed": "이 차원에 저장된 침대가 없어요.",
   "item.wildrpg.spore_heart": "거신의 포자 심장",
   "item.wildrpg.sculk_eclipse_crown": "스컬크 월식관",
-  "item.wildrpg.void_rift_scythe": "공허 균열 대낫"
+  "item.wildrpg.void_rift_scythe": "공허 균열 대낫",
+  "message.wildrpg.lobby.welcome": "로비 마을에 왔어요! 상점은 동쪽, 대장간은 서쪽, 길드는 남쪽이에요. 북쪽 게이트를 밟거나 /lobby 를 치면 원래 자리로 돌아가요.",
+  "message.wildrpg.lobby.missing": "로비를 불러오지 못했어요. 모드 파일을 확인해 주세요."
 }
