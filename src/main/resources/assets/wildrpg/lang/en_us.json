@@ -173,5 +173,7 @@
   "message.wildrpg.return.no_bed": "No bed saved in this dimension.",
   "item.wildrpg.spore_heart": "Colossus Spore Heart",
   "item.wildrpg.sculk_eclipse_crown": "Sculk Eclipse Crown",
-  "item.wildrpg.void_rift_scythe": "Void Rift Scythe"
+  "item.wildrpg.void_rift_scythe": "Void Rift Scythe",
+  "message.wildrpg.lobby.welcome": "Welcome to the lobby town! Shop is east, forge is west, guild is south. Step on the north gate or type /lobby to go back.",
+  "message.wildrpg.lobby.missing": "Could not load the lobby. Check the mod files."
 }

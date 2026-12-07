@@ -48,6 +48,7 @@ gradlew.bat runClient      (Mac/Linux: ./gradlew runClient)
 | 매일 의뢰 | **의뢰 게시판** 블록 우클릭, 또는 **J** 키 |
 | 강화 | 무기를 손에 들고 **대장간 모루** 블록 우클릭 |
 | 의뢰 트래커 접기 | **O** 키 |
+| 로비 마을 가기 / 돌아오기 | `/lobby` (돌아올 때는 북쪽 게이트를 밟아도 됨) |
 | 내 코인·레벨 | `/rpg` |
 | 테스트용 (크리에이티브 모드) | `/rpg admin addcoins 1000`, `/rpg admin level 10`, `/rpg admin boss wildrpg:moss_colossus`, `/rpg admin newquests`, `/rpg admin shop`, `/rpg admin forge` |
 
@@ -60,3 +61,4 @@ gradlew.bat runClient      (Mac/Linux: ./gradlew runClient)
 - `src/main/java/com/wildrpg/event/RespawnHelper.java` (침대 위치)
 - `src/main/java/com/wildrpg/event/WildRpgEvents.java` 의 `isNight` (밤 판정)
 - `src/client/java/com/wildrpg/client/Gfx.java` 의 `item` (GUI 아이템 그리기)
+- `src/main/java/com/wildrpg/lobby/LobbyManager.java` 의 `teleport`, `ensureBuilt` (차원 이동, 구조물 설치)
