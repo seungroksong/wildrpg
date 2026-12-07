@@ -125,6 +125,8 @@ public final class SkillService {
 		set(player, Attributes.BLOCK_BREAK_SPEED, "haste", 0.10 * d.rank("haste"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.MOVEMENT_SPEED, "swift", 0.05 * d.rank("swift"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.FALL_DAMAGE_MULTIPLIER, "feather_fall", -0.25 * d.rank("feather_fall"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(player, Attributes.MAX_HEALTH, "spore_heart", player.getAttachedOrElse(ModAttachments.SPORE_HEART, false) ? 4.0 : 0,
+				AttributeModifier.Operation.ADD_VALUE);
 		boolean stride = d.rank("wind_stride") > 0;
 		set(player, Attributes.STEP_HEIGHT, "wind_stride", stride ? 0.5 : 0, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.JUMP_STRENGTH, "wind_stride_jump", stride ? 0.1 : 0, AttributeModifier.Operation.ADD_VALUE);
@@ -144,6 +146,19 @@ public final class SkillService {
 		} else {
 			inst.addOrUpdateTransientModifier(new AttributeModifier(id, value, op));
 		}
+	}
+
+	/** 거신의 포자 심장: 최대 체력 +2칸, 한 사람당 한 번. */
+	public static boolean useSporeHeart(ServerPlayer player) {
+		if (player.getAttachedOrElse(ModAttachments.SPORE_HEART, false)) {
+			player.sendSystemMessage(Component.translatable("message.wildrpg.spore_heart_used").withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		player.setAttached(ModAttachments.SPORE_HEART, true);
+		applyAttributes(player);
+		player.heal(4);
+		player.sendSystemMessage(Component.translatable("message.wildrpg.spore_heart").withStyle(ChatFormatting.GREEN));
+		return true;
 	}
 
 	// ---------- 이벤트에서 부르는 효과 ----------

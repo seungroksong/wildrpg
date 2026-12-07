@@ -33,6 +33,12 @@ public final class ModAttachments {
 					.syncWith(SkillData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 	);
 
+	/** 거신의 포자 심장을 먹었는지 (3단계). */
+	public static final AttachmentType<Boolean> SPORE_HEART = AttachmentRegistry.create(
+			WildRpgMod.id("spore_heart"),
+			builder -> builder.persistent(Codec.BOOL).copyOnDeath()
+	);
+
 	/** 오늘 탐험한 청크 목록 (미답지 개척 의뢰용). 서버 전용. */
 	public static final AttachmentType<ExploreLog> EXPLORE_LOG = AttachmentRegistry.create(
 			WildRpgMod.id("explore_log"),

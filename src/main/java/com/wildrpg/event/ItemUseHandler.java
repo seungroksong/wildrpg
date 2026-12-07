@@ -1,6 +1,8 @@
 package com.wildrpg.event;
 
+import com.wildrpg.boss.BossSpawner;
 import com.wildrpg.economy.RpgState;
+import com.wildrpg.skill.SkillService;
 import com.wildrpg.registry.ModItems;
 import com.wildrpg.util.InventoryUtil;
 import net.minecraft.ChatFormatting;
@@ -42,9 +44,17 @@ final class ItemUseHandler {
 			player.sendSystemMessage(Component.translatable("message.wildrpg.soul_vow_info").withStyle(ChatFormatting.LIGHT_PURPLE));
 			return InteractionResult.SUCCESS;
 		}
-		if (item == ModItems.MOSS_SUMMON_STONE || item == ModItems.FROST_SUMMON_STONE
-				|| item == ModItems.LAVA_SUMMON_STONE || item == ModItems.VOID_SUMMON_STONE) {
-			player.sendSystemMessage(Component.translatable("message.wildrpg.coming_in_stage", 3).withStyle(ChatFormatting.GRAY));
+		String[] boss = BossSpawner.stoneBoss(item);
+		if (boss != null) {
+			if (BossSpawner.useStone(player, boss) && !player.isCreative()) {
+				stack.shrink(1);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (item == ModItems.SPORE_HEART) {
+			if (SkillService.useSporeHeart(player)) {
+				stack.shrink(1);
+			}
 			return InteractionResult.SUCCESS;
 		}
 		if (item == ModItems.MOUNT_TOKEN_DIRE_WOLF || item == ModItems.MOUNT_TOKEN_CLOUD_SHEEP) {
