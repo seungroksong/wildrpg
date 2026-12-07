@@ -103,24 +103,54 @@
         256,
         256
       ]
+    },
+    "boss_emblems": {
+      "path": "textures/gui/bossbar/boss_emblems.png",
+      "size": [
+        128,
+        32
+      ],
+      "cell": 16
+    },
+    "shop_widgets": {
+      "path": "textures/gui/shop/shop_widgets.png",
+      "atlas": [
+        256,
+        256
+      ]
     }
   },
   "tooltip_nine_slice": {
     "common": {
-      "path": "textures/gui/tooltip/tooltip_common.png",
+      "background": "textures/gui/sprites/tooltip/common_background.png",
+      "frame": "textures/gui/sprites/tooltip/common_frame.png",
       "border": 6
     },
     "rare": {
-      "path": "textures/gui/tooltip/tooltip_rare.png",
+      "background": "textures/gui/sprites/tooltip/rare_background.png",
+      "frame": "textures/gui/sprites/tooltip/rare_frame.png",
       "border": 6
     },
     "epic": {
-      "path": "textures/gui/tooltip/tooltip_epic.png",
+      "background": "textures/gui/sprites/tooltip/epic_background.png",
+      "frame": "textures/gui/sprites/tooltip/epic_frame.png",
       "border": 8
     },
     "legendary": {
-      "path": "textures/gui/tooltip/tooltip_legendary.png",
+      "background": "textures/gui/sprites/tooltip/legendary_background.png",
+      "frame": "textures/gui/sprites/tooltip/legendary_frame.png",
       "border": 8
     }
+  },
+  "layout_file": "textures/gui/GUI_LAYOUT.json",
+  "art_source": "design/pixel-source (python3 design/pixel-source/build.py 로 다시 생성)",
+  "hud_sprites": {
+    "quest_panel": {
+      "path": "textures/gui/sprites/hud/quest_panel.png",
+      "nine_slice_border": 4
+    },
+    "quest_check": "textures/gui/sprites/hud/quest_check.png",
+    "quest_pin": "textures/gui/sprites/hud/quest_pin.png",
+    "xp_bar_fill": "textures/gui/sprites/hud/xp_bar_fill.png"
   }
 }
