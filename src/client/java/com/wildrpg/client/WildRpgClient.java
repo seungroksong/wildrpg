@@ -43,19 +43,19 @@ public class WildRpgClient implements ClientModInitializer {
 			JsonObject json = JsonParser.parseString(payload.json()).getAsJsonObject();
 			Minecraft mc = context.client();
 			// 같은 화면이 이미 열려 있으면 내용만 새로고침
-			if (mc.screen instanceof RpgScreen current && current.screenId().equals(payload.screen())) {
+			if (mc.gui.screen() instanceof RpgScreen current && current.screenId().equals(payload.screen())) {
 				current.update(json);
 				return;
 			}
 			switch (payload.screen()) {
-				case "shop" -> mc.setScreen(new ShopScreen(json));
-				case "quests" -> mc.setScreen(new QuestScreen(json));
-				case "forge" -> mc.setScreen(new ForgeScreen(json));
+				case "shop" -> mc.gui.setScreen(new ShopScreen(json));
+				case "quests" -> mc.gui.setScreen(new QuestScreen(json));
+				case "forge" -> mc.gui.setScreen(new ForgeScreen(json));
 				default -> WildRpgMod.LOGGER.warn("Unknown screen {}", payload.screen());
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.ForgeResult.TYPE, (payload, context) -> {
-			if (context.client().screen instanceof ForgeScreen forge) {
+			if (context.client().gui.screen() instanceof ForgeScreen forge) {
 				forge.onResult(payload.outcome(), payload.newLevel());
 			}
 		});

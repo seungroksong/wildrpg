@@ -3,6 +3,7 @@ package com.wildrpg.util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +32,7 @@ public final class InventoryUtil {
 		}
 		ItemStack copy = stack.copy();
 		if (!player.getInventory().add(copy) && !copy.isEmpty()) {
-			player.drop(copy, false);
+			player.drop(copy, false, Prediction.SERVER_ONLY);
 		}
 	}
 

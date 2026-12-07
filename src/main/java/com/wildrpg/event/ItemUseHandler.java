@@ -68,19 +68,19 @@ final class ItemUseHandler {
 			result = Component.translatable("message.wildrpg.relic.coins", coins);
 		} else if (roll < 55) {
 			InventoryUtil.give(player, ModItems.RETURN_SCROLL, 2);
-			result = ModItems.RETURN_SCROLL.getName();
+			result = Component.translatable(ModItems.RETURN_SCROLL.getDescriptionId());
 		} else if (roll < 80) {
 			InventoryUtil.give(player, ModItems.ENHANCEMENT_STONE, 1);
-			result = ModItems.ENHANCEMENT_STONE.getName();
+			result = Component.translatable(ModItems.ENHANCEMENT_STONE.getDescriptionId());
 		} else if (roll < 92) {
 			InventoryUtil.give(player, ModItems.SOUL_PROTECTION_VOW, 1);
-			result = ModItems.SOUL_PROTECTION_VOW.getName();
+			result = Component.translatable(ModItems.SOUL_PROTECTION_VOW.getDescriptionId());
 		} else if (roll < 98) {
 			InventoryUtil.give(player, ModItems.PROTECTION_SCROLL, 1);
-			result = ModItems.PROTECTION_SCROLL.getName();
+			result = Component.translatable(ModItems.PROTECTION_SCROLL.getDescriptionId());
 		} else {
 			InventoryUtil.give(player, ModItems.LEGENDARY_ENHANCEMENT_STONE, 1);
-			result = ModItems.LEGENDARY_ENHANCEMENT_STONE.getName();
+			result = Component.translatable(ModItems.LEGENDARY_ENHANCEMENT_STONE.getDescriptionId());
 		}
 		player.sendSystemMessage(Component.translatable("message.wildrpg.relic.open", result).withStyle(ChatFormatting.LIGHT_PURPLE));
 	}

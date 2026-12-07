@@ -40,7 +40,7 @@ public final class RpgHud {
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui || mc.screen instanceof ChatScreen) {
+		if (mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof ChatScreen) {
 			return;
 		}
 		PlayerRpgData data = mc.player.getAttached(ModAttachments.RPG);

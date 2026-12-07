@@ -263,7 +263,7 @@ public final class WildRpgEvents {
 		if (log.day() != today) {
 			log = new ModAttachments.ExploreLog(today, List.of());
 		}
-		long chunk = player.chunkPosition().toLong();
+		long chunk = player.chunkPosition().pack();
 		if (log.chunks().contains(chunk)) {
 			return;
 		}

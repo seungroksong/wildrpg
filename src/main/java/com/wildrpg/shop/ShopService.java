@@ -208,14 +208,14 @@ public final class ShopService {
 		int units = all ? have / rate.unitCount() : Math.min(1, have / rate.unitCount());
 		if (units <= 0) {
 			player.sendSystemMessage(Component.translatable("message.wildrpg.sell_need", rate.unitCount(),
-					item.getName()).withStyle(ChatFormatting.RED));
+					Component.translatable(item.getDescriptionId())).withStyle(ChatFormatting.RED));
 			RpgState.playSound(player, com.wildrpg.registry.ModSounds.UI_LOCKED_DENY, 0.8F, 1.0F);
 			return;
 		}
 		InventoryUtil.remove(player, item, units * rate.unitCount());
 		long coins = (long) units * rate.coins();
 		RpgState.addCoins(player, coins);
-		player.sendSystemMessage(Component.translatable("message.wildrpg.sold", item.getName(),
+		player.sendSystemMessage(Component.translatable("message.wildrpg.sold", Component.translatable(item.getDescriptionId()),
 				units * rate.unitCount(), coins).withStyle(ChatFormatting.GOLD));
 		open(player);
 	}

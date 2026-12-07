@@ -157,7 +157,7 @@ public final class QuestService {
 			Item item = InventoryUtil.item(def.target());
 			if (!InventoryUtil.remove(player, item, def.required())) {
 				player.sendSystemMessage(Component.translatable("message.wildrpg.quest_need_items", def.required(),
-						item.getName()).withStyle(ChatFormatting.RED));
+						Component.translatable(item.getDescriptionId())).withStyle(ChatFormatting.RED));
 				RpgState.playSound(player, ModSounds.UI_LOCKED_DENY, 0.8F, 1.0F);
 				return;
 			}
