@@ -76,6 +76,8 @@ public final class BossBrain {
 	private int emptyTicks;
 	private int ultTimer;
 	private int burrowTicks;
+	/** 패턴 순서 (무작위가 아니라 정해진 순서라서 외워서 깰 수 있음). */
+	private int rotation;
 	private boolean decoy;
 	private int decoyLife;
 	private final List<Telegraph> pending = new ArrayList<>();
@@ -340,6 +342,8 @@ public final class BossBrain {
 			return;
 		}
 		phase = next;
+		// 새 페이즈는 그 페이즈의 새 패턴부터 시작
+		rotation = (int) def.patterns().stream().filter(x -> x.phase() < phase).count();
 		invuln = 60;
 		pending.clear();
 		sound(SoundEvents.RAVAGER_ROAR, 2.0F, 0.8F);
@@ -395,7 +399,13 @@ public final class BossBrain {
 		if (usable.isEmpty()) {
 			return;
 		}
-		Pat pat = usable.get(mob.getRandom().nextInt(usable.size()));
+		// 페이즈 안에서는 목록 순서대로 돌아감 → 다음 패턴을 예측하고 미리 자리 잡는 게 공략
+		Pat pat = usable.get(rotation++ % usable.size());
+		Component call = Component.translatable("message.wildrpg.boss.pat." + pat.kind().name().toLowerCase(java.util.Locale.ROOT))
+				.withStyle(enraged ? ChatFormatting.DARK_RED : ChatFormatting.GOLD);
+		for (ServerPlayer p : players) {
+			p.sendOverlayMessage(call);
+		}
 		ServerPlayer target = mob.getTarget() instanceof ServerPlayer t && players.contains(t)
 				? t : players.get(mob.getRandom().nextInt(players.size()));
 		float dmg = def.power() * (enraged ? 2.0F : 1.0F);
@@ -571,6 +581,10 @@ public final class BossBrain {
 	}
 
 	private Telegraph add(Zone zone, int windup, float damage, Consumer<ServerPlayer> onHit) {
+		// 3페이즈·격노에서는 예고가 짧아짐 (최소 0.6초)
+		if (phase >= 3 || enraged) {
+			windup = Math.max(12, windup * 4 / 5);
+		}
 		Telegraph t = new Telegraph(zone, windup, damage, onHit);
 		pending.add(t);
 		return t;
