@@ -1,0 +1,1141 @@
+{
+  "_note": "모든 좌표는 [x, y, w, h] 픽셀. screen의 body 안쪽 좌표는 body 왼쪽 위 기준(rel), region/extras/atlas 좌표는 텍스처 기준.",
+  "hud_profile_card": {
+    "size": [
+      140,
+      28
+    ],
+    "face_slot": [
+      3,
+      3,
+      22,
+      22
+    ],
+    "face_frame_tint": [
+      1,
+      1,
+      26,
+      26
+    ],
+    "level_badge": [
+      30,
+      3,
+      27,
+      11
+    ],
+    "title_text": [
+      60,
+      4,
+      76,
+      9
+    ],
+    "xp_track": [
+      30,
+      17,
+      90,
+      6
+    ],
+    "xp_fill_sprite": "wildrpg:hud/xp_bar_fill",
+    "xp_fill_offset": [
+      30,
+      18
+    ],
+    "percent_text": [
+      122,
+      16
+    ]
+  },
+  "coin_spin": {
+    "frame": [
+      12,
+      12
+    ],
+    "frames": 8,
+    "frametime": 3
+  },
+  "hud_quest_panel": {
+    "sprite": "wildrpg:hud/quest_panel",
+    "border": 4,
+    "icons": [
+      "wildrpg:hud/quest_check",
+      "wildrpg:hud/quest_pin"
+    ],
+    "icon_size": 9
+  },
+  "shop_stall_screen": {
+    "body": [
+      20,
+      34,
+      320,
+      210
+    ],
+    "region": [
+      0,
+      0,
+      360,
+      256
+    ],
+    "title_sign": [
+      124,
+      0,
+      112,
+      18
+    ],
+    "grid": {
+      "origin": [
+        10,
+        18
+      ],
+      "card": [
+        48,
+        52
+      ],
+      "gap": 2,
+      "cols": 4,
+      "rows": 3
+    },
+    "scroll_track": [
+      211,
+      18,
+      6,
+      160
+    ],
+    "detail_panel": [
+      221,
+      18,
+      89,
+      160
+    ],
+    "detail_icon": [
+      245,
+      23,
+      40,
+      40
+    ],
+    "detail_total": [
+      226,
+      142,
+      80,
+      12
+    ],
+    "status_bar": [
+      10,
+      184,
+      300,
+      18
+    ],
+    "quick_sell_slot": [
+      289,
+      184,
+      18,
+      18
+    ],
+    "tabs_anchor": [
+      -27,
+      22
+    ],
+    "tab_step": 30
+  },
+  "shop_widgets": {
+    "card_normal": [
+      0,
+      0,
+      48,
+      52
+    ],
+    "card_hover": [
+      48,
+      0,
+      48,
+      52
+    ],
+    "card_selected": [
+      96,
+      0,
+      48,
+      52
+    ],
+    "card_locked": [
+      144,
+      0,
+      48,
+      52
+    ],
+    "card_deal": [
+      192,
+      0,
+      48,
+      52
+    ],
+    "card_icon_slot": [
+      14,
+      4,
+      20,
+      20
+    ],
+    "card_name_y": 28,
+    "card_price_box": [
+      6,
+      41,
+      36,
+      8
+    ],
+    "deal_ribbon": [
+      0,
+      54,
+      30,
+      11
+    ],
+    "lock_icon": [
+      32,
+      54,
+      12,
+      14
+    ],
+    "coin_9": [
+      46,
+      54,
+      9,
+      9
+    ],
+    "coin_7": [
+      56,
+      54,
+      7,
+      7
+    ],
+    "scroll_thumb": [
+      66,
+      54,
+      6,
+      20
+    ],
+    "scroll_thumb_hover": [
+      72,
+      54,
+      6,
+      20
+    ],
+    "rarity_common": [
+      0,
+      76,
+      26,
+      9
+    ],
+    "rarity_rare": [
+      26,
+      76,
+      26,
+      9
+    ],
+    "rarity_epic": [
+      52,
+      76,
+      26,
+      9
+    ],
+    "rarity_legendary": [
+      78,
+      76,
+      26,
+      9
+    ],
+    "buy_normal": [
+      0,
+      88,
+      84,
+      20
+    ],
+    "buy_hover": [
+      84,
+      88,
+      84,
+      20
+    ],
+    "buy_disabled": [
+      168,
+      88,
+      84,
+      20
+    ],
+    "buy_pressed": [
+      0,
+      108,
+      84,
+      20
+    ],
+    "qty_normal": [
+      84,
+      108,
+      20,
+      14
+    ],
+    "qty_hover": [
+      104,
+      108,
+      20,
+      14
+    ],
+    "qty_pressed": [
+      124,
+      108,
+      20,
+      14
+    ],
+    "qty_disabled": [
+      144,
+      108,
+      20,
+      14
+    ],
+    "sell_slot_hover": [
+      164,
+      108,
+      18,
+      18
+    ],
+    "tab_inactive": [
+      0,
+      130,
+      26,
+      28
+    ],
+    "tab_hover": [
+      26,
+      130,
+      26,
+      28
+    ],
+    "tab_active": [
+      52,
+      130,
+      30,
+      28
+    ],
+    "tab_icons_unlit": {
+      "origin": [
+        0,
+        160
+      ],
+      "size": 16,
+      "order": [
+        "deals",
+        "gear",
+        "boss",
+        "mount",
+        "relic"
+      ]
+    },
+    "tab_icons_lit": {
+      "origin": [
+        0,
+        176
+      ],
+      "size": 16,
+      "order": [
+        "deals",
+        "gear",
+        "boss",
+        "mount",
+        "relic"
+      ]
+    }
+  },
+  "forge_deepslate_screen": {
+    "region": [
+      0,
+      0,
+      348,
+      256
+    ],
+    "body": [
+      24,
+      44,
+      300,
+      200
+    ],
+    "title_plaque": [
+      99,
+      26,
+      150,
+      18
+    ],
+    "portrait": [
+      282,
+      2,
+      58,
+      64
+    ],
+    "altar_panel": [
+      10,
+      12,
+      142,
+      176
+    ],
+    "big_slot": [
+      61,
+      24,
+      40,
+      40
+    ],
+    "support_slots": [
+      [
+        35,
+        146,
+        22,
+        22
+      ],
+      [
+        105,
+        146,
+        22,
+        22
+      ]
+    ],
+    "stat_box": [
+      162,
+      16,
+      126,
+      52
+    ],
+    "prob_bar": [
+      164,
+      86,
+      122,
+      10
+    ],
+    "cost_box": [
+      164,
+      110,
+      122,
+      22
+    ],
+    "forge_button": [
+      169,
+      150,
+      110,
+      26
+    ],
+    "extras": {
+      "big_slot_hover": [
+        360,
+        0,
+        40,
+        40
+      ],
+      "small_slot_hover": [
+        402,
+        0,
+        22,
+        22
+      ],
+      "prob_success": [
+        360,
+        44,
+        4,
+        10
+      ],
+      "prob_keep": [
+        366,
+        44,
+        4,
+        10
+      ],
+      "prob_down": [
+        372,
+        44,
+        4,
+        10
+      ],
+      "warn_icon": [
+        380,
+        44,
+        9,
+        9
+      ],
+      "button_normal": [
+        360,
+        58,
+        110,
+        26
+      ],
+      "button_hover": [
+        360,
+        86,
+        110,
+        26
+      ],
+      "button_pressed": [
+        360,
+        114,
+        110,
+        26
+      ],
+      "button_disabled": [
+        360,
+        142,
+        110,
+        26
+      ],
+      "hammer_frames": {
+        "origin": [
+          360,
+          172
+        ],
+        "size": [
+          32,
+          32
+        ],
+        "count": 3
+      }
+    }
+  },
+  "wardrobe_velvet_screen": {
+    "region": [
+      0,
+      0,
+      412,
+      256
+    ],
+    "body": [
+      36,
+      26,
+      340,
+      220
+    ],
+    "viewport": [
+      14,
+      14,
+      104,
+      192
+    ],
+    "part_slots": {
+      "head": [
+        128,
+        22,
+        26,
+        26
+      ],
+      "face": [
+        164,
+        22,
+        26,
+        26
+      ],
+      "back": [
+        128,
+        64,
+        26,
+        26
+      ],
+      "tail": [
+        164,
+        64,
+        26,
+        26
+      ],
+      "aura": [
+        128,
+        106,
+        26,
+        26
+      ],
+      "footsteps": [
+        164,
+        106,
+        26,
+        26
+      ],
+      "weapon": [
+        128,
+        148,
+        26,
+        26
+      ],
+      "title": [
+        164,
+        148,
+        26,
+        26
+      ]
+    },
+    "collection_panel": [
+      198,
+      14,
+      128,
+      192
+    ],
+    "set_bar": [
+      204,
+      152,
+      116,
+      6
+    ],
+    "toggles": [
+      [
+        204,
+        168,
+        24,
+        12
+      ],
+      [
+        204,
+        186,
+        24,
+        12
+      ]
+    ],
+    "tabs_anchor": [
+      -30,
+      20
+    ],
+    "tab_step": 30,
+    "extras": {
+      "slot_hover": [
+        416,
+        0,
+        26,
+        26
+      ],
+      "slot_selected": [
+        442,
+        0,
+        26,
+        26
+      ],
+      "part_icons": {
+        "origin": [
+          416,
+          28
+        ],
+        "size": 16,
+        "cols": 4,
+        "order": [
+          "head",
+          "face",
+          "back",
+          "tail",
+          "aura",
+          "footsteps",
+          "weapon",
+          "title"
+        ]
+      },
+      "toggle_off": [
+        416,
+        62,
+        24,
+        12
+      ],
+      "toggle_on": [
+        440,
+        62,
+        24,
+        12
+      ],
+      "set_bar_fill": [
+        466,
+        62,
+        4,
+        6
+      ],
+      "rotate_left": [
+        416,
+        76,
+        12,
+        8
+      ],
+      "rotate_right": [
+        428,
+        76,
+        12,
+        8
+      ],
+      "tab_inactive": [
+        416,
+        88,
+        28,
+        28
+      ],
+      "tab_hover": [
+        444,
+        88,
+        28,
+        28
+      ],
+      "tab_active": [
+        416,
+        118,
+        32,
+        28
+      ],
+      "tab_icons_unlit": {
+        "origin": [
+          416,
+          150
+        ],
+        "size": 16,
+        "cols": 5,
+        "order": [
+          "all",
+          "favorite",
+          "set",
+          "new",
+          "shop"
+        ]
+      },
+      "tab_icons_lit": {
+        "origin": [
+          416,
+          166
+        ],
+        "size": 16,
+        "cols": 5,
+        "order": [
+          "all",
+          "favorite",
+          "set",
+          "new",
+          "shop"
+        ]
+      }
+    }
+  },
+  "skill_tree_codex": {
+    "region": [
+      0,
+      0,
+      400,
+      246
+    ],
+    "left_page": [
+      14,
+      12,
+      184,
+      222
+    ],
+    "right_page": [
+      202,
+      12,
+      184,
+      222
+    ],
+    "lane_centers_x": {
+      "warrior": 60,
+      "hunter": 152,
+      "miner": 248,
+      "explorer": 340
+    },
+    "lane_header_y": 22,
+    "extras": {
+      "node_locked": [
+        404,
+        0,
+        22,
+        22
+      ],
+      "node_available": [
+        426,
+        0,
+        22,
+        22
+      ],
+      "node_learned": [
+        448,
+        0,
+        22,
+        22
+      ],
+      "node_ultimate": [
+        470,
+        0,
+        26,
+        26
+      ],
+      "lane_emblems": {
+        "origin": [
+          404,
+          28
+        ],
+        "size": 16,
+        "order": [
+          "warrior",
+          "hunter",
+          "miner",
+          "explorer"
+        ]
+      },
+      "link_h_off": [
+        404,
+        46,
+        4,
+        3
+      ],
+      "link_h_on": [
+        408,
+        46,
+        4,
+        3
+      ],
+      "link_v_off": [
+        412,
+        46,
+        3,
+        4
+      ],
+      "link_v_on": [
+        416,
+        46,
+        3,
+        4
+      ],
+      "skill_point_gem": [
+        420,
+        46,
+        9,
+        9
+      ],
+      "bookmarks": {
+        "origin": [
+          404,
+          58
+        ],
+        "size": [
+          12,
+          40
+        ],
+        "order": [
+          "warrior",
+          "hunter",
+          "miner",
+          "explorer"
+        ]
+      }
+    }
+  },
+  "daily_quest_board": {
+    "size": [
+      320,
+      200
+    ],
+    "header_plate": [
+      100,
+      4,
+      120,
+      20
+    ],
+    "notes": [
+      [
+        20,
+        40,
+        86,
+        128
+      ],
+      [
+        117,
+        40,
+        86,
+        128
+      ],
+      [
+        214,
+        40,
+        86,
+        128
+      ]
+    ],
+    "note_title": [
+      8,
+      14,
+      70,
+      10
+    ],
+    "note_body": [
+      8,
+      30,
+      70,
+      56
+    ],
+    "note_progress": [
+      8,
+      92,
+      70,
+      8
+    ],
+    "note_reward": [
+      8,
+      106,
+      70,
+      14
+    ],
+    "reroll_box": [
+      12,
+      176,
+      90,
+      16
+    ]
+  },
+  "boss_bestiary_tome": {
+    "size": [
+      360,
+      220
+    ],
+    "portrait": [
+      44,
+      26,
+      104,
+      104
+    ],
+    "name_plate": [
+      34,
+      140,
+      124,
+      18
+    ],
+    "subtitle": [
+      34,
+      162,
+      124,
+      10
+    ],
+    "right_lines": {
+      "origin": [
+        204,
+        30
+      ],
+      "step": 14,
+      "count": 8,
+      "width": 132
+    },
+    "reward_box": [
+      202,
+      152,
+      136,
+      40
+    ],
+    "page_turn_left": [
+      18,
+      196
+    ],
+    "page_turn_right": [
+      330,
+      196
+    ]
+  },
+  "dungeon_gate_entry": {
+    "size": [
+      220,
+      220
+    ],
+    "portal": [
+      60,
+      52,
+      100,
+      124
+    ],
+    "plaque": [
+      60,
+      190,
+      100,
+      20
+    ],
+    "difficulty_pips": {
+      "origin": [
+        86,
+        180
+      ],
+      "step": 10,
+      "count": 5
+    }
+  },
+  "bossbar_themes": {
+    "frames": {
+      "moss": [
+        0,
+        0,
+        200,
+        24
+      ],
+      "frost": [
+        0,
+        24,
+        200,
+        24
+      ],
+      "basalt": [
+        0,
+        48,
+        200,
+        24
+      ],
+      "end": [
+        0,
+        72,
+        200,
+        24
+      ],
+      "common": [
+        0,
+        96,
+        224,
+        26
+      ],
+      "twin": [
+        0,
+        122,
+        212,
+        24
+      ]
+    },
+    "bar_offset": {
+      "moss": [
+        9,
+        10
+      ],
+      "frost": [
+        9,
+        10
+      ],
+      "basalt": [
+        9,
+        10
+      ],
+      "end": [
+        9,
+        10
+      ],
+      "common": [
+        33,
+        11
+      ],
+      "twin_left": [
+        9,
+        10
+      ],
+      "twin_right": [
+        113,
+        10
+      ]
+    },
+    "twin_half_width": 90,
+    "emblem_socket_common": [
+      3,
+      5,
+      16,
+      16
+    ],
+    "fills": {
+      "moss": [
+        0,
+        150,
+        182,
+        5
+      ],
+      "frost": [
+        0,
+        156,
+        182,
+        5
+      ],
+      "basalt": [
+        0,
+        162,
+        182,
+        5
+      ],
+      "end": [
+        0,
+        168,
+        182,
+        5
+      ],
+      "common_tintable": [
+        0,
+        174,
+        182,
+        5
+      ],
+      "delay_white": [
+        0,
+        180,
+        182,
+        5
+      ],
+      "empty": [
+        0,
+        186,
+        182,
+        5
+      ],
+      "twin_nebula": [
+        0,
+        192,
+        182,
+        5
+      ],
+      "twin_eclipse": [
+        0,
+        198,
+        182,
+        5
+      ]
+    },
+    "phase_tick": [
+      0,
+      206,
+      3,
+      9
+    ],
+    "awaken_marker": [
+      4,
+      206,
+      7,
+      11
+    ]
+  },
+  "boss_emblems": {
+    "size": 16,
+    "row0": [
+      "cauldron_witch",
+      "sand_pharaoh",
+      "prismarine_abyss",
+      "lantern_wraith",
+      "storm_colossus",
+      "skeleton_lord",
+      "blood_moon_hunter",
+      "nebula_eclipse_twins"
+    ],
+    "row1": [
+      "moss_colossus",
+      "frost_sorcerer",
+      "basalt_scorpion",
+      "end_rift_knight",
+      "nebula_half",
+      "eclipse_half",
+      "boss_hunter",
+      "generic"
+    ]
+  },
+  "tooltip": {
+    "common": {
+      "background": "wildrpg:tooltip/common_background",
+      "frame": "wildrpg:tooltip/common_frame",
+      "border": 6
+    },
+    "rare": {
+      "background": "wildrpg:tooltip/rare_background",
+      "frame": "wildrpg:tooltip/rare_frame",
+      "border": 6
+    },
+    "epic": {
+      "background": "wildrpg:tooltip/epic_background",
+      "frame": "wildrpg:tooltip/epic_frame",
+      "border": 8
+    },
+    "legendary": {
+      "background": "wildrpg:tooltip/legendary_background",
+      "frame": "wildrpg:tooltip/legendary_frame",
+      "border": 8
+    }
+  }
+}
