@@ -1,6 +1,8 @@
 package com.wildrpg.network;
 
+import com.wildrpg.forge.AppraiserService;
 import com.wildrpg.forge.ForgeService;
+import com.wildrpg.skill.SkillService;
 import com.wildrpg.quest.QuestService;
 import com.wildrpg.shop.ShopService;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -21,9 +23,21 @@ public final class ModNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(Payloads.QuestAction.TYPE, Payloads.QuestAction.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Payloads.ForgeAction.TYPE, Payloads.ForgeAction.CODEC);
 
+		PayloadTypeRegistry.serverboundPlay().register(Payloads.RpgAction.TYPE, Payloads.RpgAction.CODEC);
+
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.RequestScreen.TYPE, (payload, context) -> {
 			if ("quests".equals(payload.screen())) {
 				QuestService.open(context.player());
+			} else if ("skills".equals(payload.screen())) {
+				SkillService.open(context.player());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.RpgAction.TYPE, (payload, context) -> {
+			switch (payload.action()) {
+				case "learn_skill" -> SkillService.learn(context.player(), payload.arg());
+				case "appraise" -> AppraiserService.appraise(context.player());
+				default -> {
+				}
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.ShopBuy.TYPE, (payload, context) ->

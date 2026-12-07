@@ -102,6 +102,20 @@ public final class Payloads {
 		}
 	}
 
+	/** 2단계 화면 버튼. action = "learn_skill"(arg = 스킬 id) | "appraise". */
+	public record RpgAction(String action, String arg) implements CustomPacketPayload {
+		public static final Type<RpgAction> TYPE = new Type<>(WildRpgMod.id("rpg_action"));
+		public static final StreamCodec<ByteBuf, RpgAction> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8, RpgAction::action,
+				ByteBufCodecs.STRING_UTF8, RpgAction::arg,
+				RpgAction::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/** 주 손에 든 장비를 강화. 보조 재료는 인벤토리에서 1개씩 소모. */
 	public record ForgeAction(boolean useStone, boolean useLegendaryStone, boolean useProtection) implements CustomPacketPayload {
 		public static final Type<ForgeAction> TYPE = new Type<>(WildRpgMod.id("forge_action"));

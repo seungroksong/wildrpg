@@ -22,6 +22,8 @@ public final class ModBlocks {
 	public static final Block MARKET_STALL = register("market_stall", SoundType.WOOD);
 	public static final Block QUEST_BOARD = register("quest_board", SoundType.WOOD);
 	public static final Block FORGE_ANVIL = register("forge_anvil", SoundType.ANVIL);
+	/** 2단계 감정사 책상 (감정사 NPC 대신). */
+	public static final Block APPRAISER_DESK = register("appraiser_desk", SoundType.WOOD);
 
 	private ModBlocks() {
 	}

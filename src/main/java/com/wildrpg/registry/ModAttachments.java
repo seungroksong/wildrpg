@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wildrpg.WildRpgMod;
 import com.wildrpg.data.PlayerRpgData;
+import com.wildrpg.data.SkillData;
 import com.wildrpg.lobby.LobbyManager;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -20,6 +21,16 @@ public final class ModAttachments {
 					.persistent(PlayerRpgData.CODEC)
 					.copyOnDeath()
 					.syncWith(PlayerRpgData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+	);
+
+	/** 배운 스킬 (2단계). 사망해도 유지, 본인 클라이언트에 동기화. */
+	public static final AttachmentType<SkillData> SKILLS = AttachmentRegistry.create(
+			WildRpgMod.id("skills"),
+			builder -> builder
+					.initializer(() -> SkillData.EMPTY)
+					.persistent(SkillData.CODEC)
+					.copyOnDeath()
+					.syncWith(SkillData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 	);
 
 	/** 오늘 탐험한 청크 목록 (미답지 개척 의뢰용). 서버 전용. */

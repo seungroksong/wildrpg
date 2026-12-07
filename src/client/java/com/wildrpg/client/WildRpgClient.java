@@ -5,7 +5,10 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wildrpg.WildRpgMod;
 import com.wildrpg.client.hud.RpgHud;
+import com.wildrpg.client.screen.AppraiserScreen;
 import com.wildrpg.client.screen.ForgeScreen;
+import com.wildrpg.client.screen.SkillScreen;
+import com.wildrpg.registry.ModComponents;
 import com.wildrpg.client.screen.QuestScreen;
 import com.wildrpg.client.screen.RpgScreen;
 import com.wildrpg.client.screen.ShopScreen;
@@ -35,6 +38,10 @@ public class WildRpgClient implements ClientModInitializer {
 	public static final KeyMapping OPEN_QUESTS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.wildrpg.open_quests", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_J, CATEGORY));
 
+	/** K: 모험 스킬 트리 열기 (2단계). */
+	public static final KeyMapping OPEN_SKILLS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+			"key.wildrpg.open_skills", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_K, CATEGORY));
+
 	@Override
 	public void onInitializeClient() {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, WildRpgMod.id("rpg_hud"), RpgHud::extract);
@@ -51,6 +58,8 @@ public class WildRpgClient implements ClientModInitializer {
 				case "shop" -> mc.gui.setScreen(new ShopScreen(json));
 				case "quests" -> mc.gui.setScreen(new QuestScreen(json));
 				case "forge" -> mc.gui.setScreen(new ForgeScreen(json));
+				case "skills" -> mc.gui.setScreen(new SkillScreen(json));
+				case "appraiser" -> mc.gui.setScreen(new AppraiserScreen(json));
 				default -> WildRpgMod.LOGGER.warn("Unknown screen {}", payload.screen());
 			}
 		});
@@ -65,6 +74,11 @@ public class WildRpgClient implements ClientModInitializer {
 				RpgHud.trackerVisible = !RpgHud.trackerVisible;
 				ClientSounds.tabSwitch();
 			}
+			while (OPEN_SKILLS.consumeClick()) {
+				if (client.getConnection() != null) {
+					ClientPlayNetworking.send(new Payloads.RequestScreen("skills"));
+				}
+			}
 			while (OPEN_QUESTS.consumeClick()) {
 				if (client.getConnection() != null) {
 					ClientPlayNetworking.send(new Payloads.RequestScreen("quests"));
@@ -76,6 +90,14 @@ public class WildRpgClient implements ClientModInitializer {
 			int level = ForgeService.levelOf(stack);
 			if (level > 0) {
 				lines.add(1, Component.translatable("tooltip.wildrpg.enhance_level", level).withStyle(ChatFormatting.GOLD));
+			}
+			String appraisal = stack.get(ModComponents.APPRAISAL);
+			if (appraisal != null) {
+				String[] parts = appraisal.split("\\|");
+				if (parts.length == 3) {
+					lines.add(Math.min(lines.size(), 1), Component.translatable("tooltip.wildrpg.appraisal",
+							Component.translatable("rarity.wildrpg." + parts[2])).withColor(Gfx.rarityColor(parts[2])));
+				}
 			}
 		});
 	}
