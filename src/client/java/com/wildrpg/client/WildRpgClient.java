@@ -1,0 +1,82 @@
+package com.wildrpg.client;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.wildrpg.WildRpgMod;
+import com.wildrpg.client.hud.RpgHud;
+import com.wildrpg.client.screen.ForgeScreen;
+import com.wildrpg.client.screen.QuestScreen;
+import com.wildrpg.client.screen.RpgScreen;
+import com.wildrpg.client.screen.ShopScreen;
+import com.wildrpg.forge.ForgeService;
+import com.wildrpg.network.Payloads;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.sdl.SDLScancode;
+
+public class WildRpgClient implements ClientModInitializer {
+	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(WildRpgMod.id("keys"));
+
+	/** O: 의뢰 트래커 접기/펼치기 (기획서 5-1). */
+	public static final KeyMapping TOGGLE_TRACKER = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+			"key.wildrpg.toggle_tracker", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_O, CATEGORY));
+
+	/** J: 매일 의뢰 창 열기. */
+	public static final KeyMapping OPEN_QUESTS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+			"key.wildrpg.open_quests", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_J, CATEGORY));
+
+	@Override
+	public void onInitializeClient() {
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, WildRpgMod.id("rpg_hud"), RpgHud::extract);
+
+		ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenScreen.TYPE, (payload, context) -> {
+			JsonObject json = JsonParser.parseString(payload.json()).getAsJsonObject();
+			Minecraft mc = context.client();
+			// 같은 화면이 이미 열려 있으면 내용만 새로고침
+			if (mc.screen instanceof RpgScreen current && current.screenId().equals(payload.screen())) {
+				current.update(json);
+				return;
+			}
+			switch (payload.screen()) {
+				case "shop" -> mc.setScreen(new ShopScreen(json));
+				case "quests" -> mc.setScreen(new QuestScreen(json));
+				case "forge" -> mc.setScreen(new ForgeScreen(json));
+				default -> WildRpgMod.LOGGER.warn("Unknown screen {}", payload.screen());
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(Payloads.ForgeResult.TYPE, (payload, context) -> {
+			if (context.client().screen instanceof ForgeScreen forge) {
+				forge.onResult(payload.outcome(), payload.newLevel());
+			}
+		});
+
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			while (TOGGLE_TRACKER.consumeClick()) {
+				RpgHud.trackerVisible = !RpgHud.trackerVisible;
+				ClientSounds.tabSwitch();
+			}
+			while (OPEN_QUESTS.consumeClick()) {
+				if (client.getConnection() != null) {
+					ClientPlayNetworking.send(new Payloads.RequestScreen("quests"));
+				}
+			}
+		});
+
+		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			int level = ForgeService.levelOf(stack);
+			if (level > 0) {
+				lines.add(1, Component.translatable("tooltip.wildrpg.enhance_level", level).withStyle(ChatFormatting.GOLD));
+			}
+		});
+	}
+}
