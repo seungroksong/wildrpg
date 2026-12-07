@@ -351,7 +351,7 @@ HTML/Canvas 프로토타입(minecraft_rpg_ui_prototype.html) 검증을 통해 �
 | **데이터팩 JSON**<br>(data/wildrpg/) | shop_catalog.json(품목·가격·카테고리·해금 보스·특가 가중치), daily_quests.json(토벌/납품 풀·보상 범위), mob_coin_table.json(몹별 기본 코인·야간 배율). |
 | **네트워크 패킷**<br>(CustomPayload) | **S2C:** SyncRpgStatePayload(접속·변동 시 잔액/레벨/의뢰 동기화 + delta 팝업), OpenShopPayload(오늘의 특가 ID 포함).<br>**C2S:** ShopBuyPayload(itemId, qty), ShopQuickSellPayload(slotIndex), ClaimQuestPayload(questId). |
 
-// data/wildrpg/shop_catalog.json 예시 스키마{  "id": "wildrpg:diamond_armor_set",  "category": "gear",  "rarity": "rare",  "price": 900,  "daily_deal_eligible": true,  "unlock_condition": { "type": "boss_defeated", "boss_id": "wildrpg:ancient_moss_colossus" },  "items": [    { "item": "minecraft:diamond_helmet", "count": 1 },    { "item": "minecraft:diamond_chestplate", "count": 1 },    { "item": "minecraft:diamond_leggings", "count": 1 },    { "item": "minecraft:diamond_boots", "count": 1 }  ]}
+// data/wildrpg/shop_catalog.json 예시 스키마{  "id": "wildrpg:diamond_armor_set",  "category": "gear",  "rarity": "rare",  "price": 900,  "daily_deal_eligible": true,  "unlock_condition": { "type": "boss_defeated", "boss_id": "wildrpg:moss_colossus" },  "items": [    { "item": "minecraft:diamond_helmet", "count": 1 },    { "item": "minecraft:diamond_chestplate", "count": 1 },    { "item": "minecraft:diamond_leggings", "count": 1 },    { "item": "minecraft:diamond_boots", "count": 1 }  ]}
 
 ## 14. 작업 기록
 
@@ -370,3 +370,4 @@ HTML/Canvas 프로토타입(minecraft_rpg_ui_prototype.html) 검증을 통해 �
 - 2026-12-07 · Claude · [ChatGPT PR #1 병합 + 날개 기준 확정] 사용자 승인으로 PR #1을 병합하고, 날개 크기 기준을 팔 포함 어깨 폭으로 확정(완전 전개 약 2.5~2.6블록, 반접힘 약 1.5블록, 바깥 관절까지 꺾는 반접힘 포즈 채택). 12-1절에 반영.
 - 2026-12-07 · ChatGPT · [수집 아트 시안] 탈것 11종과 펫 9종의 외형을 구분하고, 꾸미기 48종과 보스 몹 12종을 포함한 아트 도감에 캐릭터 착용 시안을 추가했다. 기존 꾸미기 원본 13장과 제공된 컨셉 아트 14장은 보존했다. [아트 도감](../design/art-catalog/README.md)
 - 2026-12-07 · Claude · [PR #2 병합 + 디자인 정리] 사용자 승인으로 ChatGPT 아트 도감(PR #2)을 병합해 기준 아트로 삼음. 탈것·펫은 ChatGPT 아트만 사용. Claude 복셀 시안(꾸미기 35종, 칭호 명판 6종, 보스 12종)은 design/claude-voxel/에 모델링 참고용으로 추가. 칭호 색은 Claude 명판을 기준으로 함.
+- 2026-12-07 · Claude · [1단계 리소스 패키지 검수·반영] GPT/Gemini 1단계 패키지를 src/main/resources/에 넣으면서 기획서에 맞춰 고침. ① 몹 코인을 기획서대로(일반 1~3, 강한 몹 5~15, 밤 1.5배, 엘리트 2%·5배, 광석 1/2/10) ② 매일 의뢰 보상 20~50 ③ 강화 비용 50~2000 ④ 강화석은 모험 레벨 5, 보호 주문서는 두 번째 보스 처치 후 해금 ⑤ 빠진 상점 품목(빵, 구운 소고기, 회복 물약, 철 장비, 랜덤 인챈트 책, 스킬 초기화) 추가 ⑥ 26.3 형식: items/ 아이템 정의, 툴팁을 gui/sprites/tooltip/으로, 효과음 id를 13-3절대로, 영어 번역 채움, Java 25. 보스 id는 짧은 형태(wildrpg:moss_colossus)로 통일. 사용자 결정: 코인 수치는 기획서대로.

@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "board_theme": "tavern_notice_board",
+  "active_contract_slots": 3,
+  "reset_hour_utc": 15,
+  "reroll_cost_coins": 15,
+  "all_clear_bonus": {
+    "coins": 40,
+    "adventure_xp": 150,
+    "items": [
+      {
+        "item_id": "wildrpg:ancient_relic_chest",
+        "count": 1
+      }
+    ]
+  },
+  "pools": {
+    "slot_1_combat": [
+      {
+        "id": "dq_kill_skeletons",
+        "type": "kill_entity",
+        "title_key": "quest.wildrpg.dq_kill_skeletons.title",
+        "description_key": "quest.wildrpg.dq_kill_skeletons.desc",
+        "target": "minecraft:skeleton",
+        "required_count": 10,
+        "icon": "minecraft:skeleton_skull",
+        "rewards": {
+          "coins": 30,
+          "adventure_xp": 80,
+          "items": [
+            {
+              "item_id": "wildrpg:return_scroll",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "dq_kill_zombies",
+        "type": "kill_entity",
+        "title_key": "quest.wildrpg.dq_kill_zombies.title",
+        "description_key": "quest.wildrpg.dq_kill_zombies.desc",
+        "target": "minecraft:zombie",
+        "required_count": 15,
+        "icon": "minecraft:zombie_head",
+        "rewards": {
+          "coins": 25,
+          "adventure_xp": 75,
+          "items": []
+        }
+      },
+      {
+        "id": "dq_kill_creepers",
+        "type": "kill_entity",
+        "title_key": "quest.wildrpg.dq_kill_creepers.title",
+        "description_key": "quest.wildrpg.dq_kill_creepers.desc",
+        "target": "minecraft:creeper",
+        "required_count": 6,
+        "icon": "minecraft:creeper_head",
+        "rewards": {
+          "coins": 35,
+          "adventure_xp": 95,
+          "items": [
+            {
+              "item_id": "wildrpg:enhancement_stone",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "dq_kill_endermen",
+        "type": "kill_entity",
+        "title_key": "quest.wildrpg.dq_kill_endermen.title",
+        "description_key": "quest.wildrpg.dq_kill_endermen.desc",
+        "target": "minecraft:enderman",
+        "required_count": 4,
+        "icon": "minecraft:ender_pearl",
+        "rewards": {
+          "coins": 45,
+          "adventure_xp": 120,
+          "items": [
+            {
+              "item_id": "wildrpg:enhancement_stone",
+              "count": 1
+            }
+          ]
+        }
+      }
+    ],
+    "slot_2_delivery": [
+      {
+        "id": "dq_deliver_wheat",
+        "type": "deliver_item",
+        "title_key": "quest.wildrpg.dq_deliver_wheat.title",
+        "description_key": "quest.wildrpg.dq_deliver_wheat.desc",
+        "target": "minecraft:wheat",
+        "required_count": 64,
+        "icon": "minecraft:wheat",
+        "rewards": {
+          "coins": 25,
+          "adventure_xp": 70,
+          "items": []
+        }
+      },
+      {
+        "id": "dq_deliver_iron",
+        "type": "deliver_item",
+        "title_key": "quest.wildrpg.dq_deliver_iron.title",
+        "description_key": "quest.wildrpg.dq_deliver_iron.desc",
+        "target": "minecraft:iron_ingot",
+        "required_count": 16,
+        "icon": "minecraft:iron_ingot",
+        "rewards": {
+          "coins": 40,
+          "adventure_xp": 85,
+          "items": [
+            {
+              "item_id": "wildrpg:enhancement_stone",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "dq_deliver_oak_logs",
+        "type": "deliver_item",
+        "title_key": "quest.wildrpg.dq_deliver_oak_logs.title",
+        "description_key": "quest.wildrpg.dq_deliver_oak_logs.desc",
+        "target": "minecraft:oak_log",
+        "required_count": 64,
+        "icon": "minecraft:oak_log",
+        "rewards": {
+          "coins": 20,
+          "adventure_xp": 65,
+          "items": []
+        }
+      },
+      {
+        "id": "dq_deliver_steak",
+        "type": "deliver_item",
+        "title_key": "quest.wildrpg.dq_deliver_steak.title",
+        "description_key": "quest.wildrpg.dq_deliver_steak.desc",
+        "target": "minecraft:cooked_beef",
+        "required_count": 16,
+        "icon": "minecraft:cooked_beef",
+        "rewards": {
+          "coins": 30,
+          "adventure_xp": 75,
+          "items": []
+        }
+      }
+    ],
+    "slot_3_expedition": [
+      {
+        "id": "dq_mine_deepslate_ores",
+        "type": "mine_block_tag",
+        "title_key": "quest.wildrpg.dq_mine_deepslate_ores.title",
+        "description_key": "quest.wildrpg.dq_mine_deepslate_ores.desc",
+        "target": "#c:ores_in_ground/deepslate",
+        "required_count": 20,
+        "icon": "minecraft:deepslate_diamond_ore",
+        "rewards": {
+          "coins": 40,
+          "adventure_xp": 130,
+          "items": [
+            {
+              "item_id": "wildrpg:enhancement_stone",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "dq_defeat_moss_colossus",
+        "type": "kill_entity",
+        "title_key": "quest.wildrpg.dq_defeat_moss_colossus.title",
+        "description_key": "quest.wildrpg.dq_defeat_moss_colossus.desc",
+        "target": "wildrpg:moss_colossus",
+        "required_count": 1,
+        "icon": "wildrpg:moss_summon_stone",
+        "min_adventure_level": 5,
+        "rewards": {
+          "coins": 50,
+          "adventure_xp": 200,
+          "items": [
+            {
+              "item_id": "wildrpg:protection_scroll",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "dq_explore_chunks",
+        "type": "discover_chunks",
+        "title_key": "quest.wildrpg.dq_explore_chunks.title",
+        "description_key": "quest.wildrpg.dq_explore_chunks.desc",
+        "target": "any_overworld_chunk",
+        "required_count": 40,
+        "icon": "minecraft:compass",
+        "rewards": {
+          "coins": 35,
+          "adventure_xp": 110,
+          "items": [
+            {
+              "item_id": "wildrpg:return_scroll",
+              "count": 2
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

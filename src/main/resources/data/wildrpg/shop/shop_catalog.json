@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "currency_id": "wildrpg:coin",
+  "ui_theme": "market_stall",
+  "daily_deal_config": {
+    "enabled": true,
+    "slots": 1,
+    "discount_percent": 30,
+    "reset_hour_utc": 15,
+    "pool_ids": [
+      "diamond_set",
+      "enh_stone",
+      "prot_scroll",
+      "soul_vow",
+      "relic_box"
+    ]
+  },
+  "categories": [
+    {
+      "id": "deals",
+      "order": 1,
+      "name_key": "gui.wildrpg.shop.tab.deals",
+      "icon": "wildrpg:textures/gui/shop/tab_deals.png"
+    },
+    {
+      "id": "gear",
+      "order": 2,
+      "name_key": "gui.wildrpg.shop.tab.gear",
+      "icon": "wildrpg:textures/gui/shop/tab_gear.png"
+    },
+    {
+      "id": "boss",
+      "order": 3,
+      "name_key": "gui.wildrpg.shop.tab.boss",
+      "icon": "wildrpg:textures/gui/shop/tab_boss.png"
+    },
+    {
+      "id": "mount",
+      "order": 4,
+      "name_key": "gui.wildrpg.shop.tab.mount",
+      "icon": "wildrpg:textures/gui/shop/tab_mount.png"
+    },
+    {
+      "id": "relic",
+      "order": 5,
+      "name_key": "gui.wildrpg.shop.tab.relic",
+      "icon": "wildrpg:textures/gui/shop/tab_relic.png"
+    }
+  ],
+  "items": [
+    {
+      "id": "bread",
+      "category": "gear",
+      "item_id": "minecraft:bread",
+      "count": 16,
+      "name_key": "item.wildrpg.shop.bread",
+      "description_key": "item.wildrpg.shop.bread.desc",
+      "rarity": "common",
+      "price": 10,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 16,
+      "unlock_condition": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "beef",
+      "category": "gear",
+      "item_id": "minecraft:cooked_beef",
+      "count": 16,
+      "name_key": "item.wildrpg.shop.cooked_beef",
+      "description_key": "item.wildrpg.shop.cooked_beef.desc",
+      "rarity": "common",
+      "price": 20,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 16,
+      "unlock_condition": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "heal_potion",
+      "category": "gear",
+      "item_id": "minecraft:potion",
+      "name_key": "item.wildrpg.shop.healing_potion",
+      "description_key": "item.wildrpg.shop.healing_potion.desc",
+      "rarity": "common",
+      "price": 30,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 16,
+      "unlock_condition": {
+        "type": "none"
+      },
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_healing"
+        }
+      }
+    },
+    {
+      "id": "iron_set",
+      "category": "gear",
+      "item_id": "minecraft:iron_chestplate",
+      "bundle_items": [
+        "minecraft:iron_helmet",
+        "minecraft:iron_chestplate",
+        "minecraft:iron_leggings",
+        "minecraft:iron_boots"
+      ],
+      "name_key": "item.wildrpg.shop.iron_set",
+      "description_key": "item.wildrpg.shop.iron_set.desc",
+      "rarity": "common",
+      "price": 120,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 1,
+      "unlock_condition": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "enchant_book",
+      "category": "gear",
+      "item_id": "minecraft:enchanted_book",
+      "name_key": "item.wildrpg.shop.random_enchant_book",
+      "description_key": "item.wildrpg.shop.random_enchant_book.desc",
+      "rarity": "rare",
+      "price": 150,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 4,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:moss_colossus"
+      },
+      "note": "랜덤 인챈트 1개 부여 (코드에서 처리)"
+    },
+    {
+      "id": "skill_reset",
+      "category": "gear",
+      "name_key": "item.wildrpg.shop.skill_reset",
+      "description_key": "item.wildrpg.shop.skill_reset.desc",
+      "rarity": "rare",
+      "price": 200,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 1,
+      "unlock_condition": {
+        "type": "adventure_level",
+        "min_level": 10
+      },
+      "service": "skill_reset",
+      "icon": "minecraft:book"
+    },
+    {
+      "id": "diamond_set",
+      "category": "deals",
+      "item_id": "minecraft:diamond_chestplate",
+      "bundle_items": [
+        "minecraft:diamond_helmet",
+        "minecraft:diamond_chestplate",
+        "minecraft:diamond_leggings",
+        "minecraft:diamond_boots"
+      ],
+      "name_key": "item.wildrpg.shop.diamond_set",
+      "description_key": "item.wildrpg.shop.diamond_set.desc",
+      "rarity": "rare",
+      "price": 900,
+      "daily_deal_eligible": true,
+      "max_buy_per_click": 1,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:moss_colossus"
+      }
+    },
+    {
+      "id": "enh_stone",
+      "category": "deals",
+      "item_id": "wildrpg:enhancement_stone",
+      "name_key": "item.wildrpg.enhancement_stone",
+      "description_key": "item.wildrpg.enhancement_stone.desc",
+      "rarity": "rare",
+      "price": 150,
+      "daily_deal_eligible": true,
+      "max_buy_per_click": 64,
+      "unlock_condition": {
+        "type": "adventure_level",
+        "min_level": 5
+      }
+    },
+    {
+      "id": "prot_scroll",
+      "category": "deals",
+      "item_id": "wildrpg:protection_scroll",
+      "name_key": "item.wildrpg.protection_scroll",
+      "description_key": "item.wildrpg.protection_scroll.desc",
+      "rarity": "epic",
+      "price": 400,
+      "daily_deal_eligible": true,
+      "max_buy_per_click": 16,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:frost_lich"
+      }
+    },
+    {
+      "id": "ret_scroll",
+      "category": "gear",
+      "item_id": "wildrpg:return_scroll",
+      "name_key": "item.wildrpg.return_scroll",
+      "description_key": "item.wildrpg.return_scroll.desc",
+      "rarity": "common",
+      "price": 50,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 16,
+      "unlock_condition": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "soul_vow",
+      "category": "gear",
+      "item_id": "wildrpg:soul_protection_vow",
+      "name_key": "item.wildrpg.soul_protection_vow",
+      "description_key": "item.wildrpg.soul_protection_vow.desc",
+      "rarity": "epic",
+      "price": 250,
+      "daily_deal_eligible": true,
+      "max_buy_per_click": 4,
+      "unlock_condition": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "leg_stone",
+      "category": "gear",
+      "item_id": "wildrpg:legendary_enhancement_stone",
+      "name_key": "item.wildrpg.legendary_enhancement_stone",
+      "description_key": "item.wildrpg.legendary_enhancement_stone.desc",
+      "rarity": "legendary",
+      "price": 1500,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 16,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:end_rift_knight"
+      }
+    },
+    {
+      "id": "moss_stone",
+      "category": "boss",
+      "item_id": "wildrpg:moss_summon_stone",
+      "name_key": "item.wildrpg.moss_summon_stone",
+      "description_key": "item.wildrpg.moss_summon_stone.desc",
+      "rarity": "rare",
+      "price": 300,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 4,
+      "unlock_condition": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "frost_stone",
+      "category": "boss",
+      "item_id": "wildrpg:frost_summon_stone",
+      "name_key": "item.wildrpg.frost_summon_stone",
+      "description_key": "item.wildrpg.frost_summon_stone.desc",
+      "rarity": "epic",
+      "price": 450,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 4,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:moss_colossus"
+      }
+    },
+    {
+      "id": "lava_stone",
+      "category": "boss",
+      "item_id": "wildrpg:lava_summon_stone",
+      "name_key": "item.wildrpg.lava_summon_stone",
+      "description_key": "item.wildrpg.lava_summon_stone.desc",
+      "rarity": "epic",
+      "price": 600,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 4,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:frost_lich"
+      }
+    },
+    {
+      "id": "end_stone",
+      "category": "boss",
+      "item_id": "wildrpg:void_summon_stone",
+      "name_key": "item.wildrpg.void_summon_stone",
+      "description_key": "item.wildrpg.void_summon_stone.desc",
+      "rarity": "legendary",
+      "price": 800,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 4,
+      "unlock_condition": {
+        "type": "boss_defeated",
+        "boss_id": "wildrpg:basalt_scorpion"
+      }
+    },
+    {
+      "id": "iron_wolf",
+      "category": "mount",
+      "item_id": "wildrpg:mount_token_dire_wolf",
+      "name_key": "item.wildrpg.mount_token_dire_wolf",
+      "description_key": "item.wildrpg.mount_token_dire_wolf.desc",
+      "rarity": "epic",
+      "price": 1200,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 1,
+      "unlock_condition": {
+        "type": "adventure_level",
+        "min_level": 10
+      }
+    },
+    {
+      "id": "cloud_sheep",
+      "category": "mount",
+      "item_id": "wildrpg:mount_token_cloud_sheep",
+      "name_key": "item.wildrpg.mount_token_cloud_sheep",
+      "description_key": "item.wildrpg.mount_token_cloud_sheep.desc",
+      "rarity": "rare",
+      "price": 600,
+      "daily_deal_eligible": false,
+      "max_buy_per_click": 1,
+      "unlock_condition": {
+        "type": "adventure_level",
+        "min_level": 5
+      }
+    },
+    {
+      "id": "relic_box",
+      "category": "relic",
+      "item_id": "wildrpg:ancient_relic_chest",
+      "name_key": "item.wildrpg.ancient_relic_chest",
+      "description_key": "item.wildrpg.ancient_relic_chest.desc",
+      "rarity": "epic",
+      "price": 100,
+      "daily_deal_eligible": true,
+      "max_buy_per_click": 10,
+      "unlock_condition": {
+        "type": "none"
+      }
+    }
+  ],
+  "quick_sell_rates": [
+    {
+      "item_id": "minecraft:rotten_flesh",
+      "unit_count": 16,
+      "coins": 12
+    },
+    {
+      "item_id": "minecraft:bone",
+      "unit_count": 16,
+      "coins": 16
+    },
+    {
+      "item_id": "minecraft:string",
+      "unit_count": 16,
+      "coins": 14
+    },
+    {
+      "item_id": "minecraft:coal",
+      "unit_count": 16,
+      "coins": 18
+    },
+    {
+      "item_id": "minecraft:copper_ingot",
+      "unit_count": 16,
+      "coins": 24
+    },
+    {
+      "item_id": "minecraft:iron_ingot",
+      "unit_count": 8,
+      "coins": 32
+    },
+    {
+      "item_id": "minecraft:gold_ingot",
+      "unit_count": 8,
+      "coins": 48
+    },
+    {
+      "item_id": "minecraft:emerald",
+      "unit_count": 3,
+      "coins": 75
+    },
+    {
+      "item_id": "minecraft:diamond",
+      "unit_count": 1,
+      "coins": 65
+    }
+  ]
+}
