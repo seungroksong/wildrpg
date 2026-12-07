@@ -1,0 +1,126 @@
+{
+  "texture_spec_version": "V3-Renewed",
+  "pixel_density": "16x16 / 32x32 crisp pixel art (Nearest Neighbor)",
+  "emissive_rule": "Boss & cosmetic emissive pixels strictly under 15% of surface area",
+  "screens": {
+    "hud_profile_card": {
+      "path": "textures/gui/hud/hud_profile_card.png",
+      "size": [
+        140,
+        28
+      ],
+      "scale4_factor": 0.85
+    },
+    "coin_spin": {
+      "path": "textures/gui/hud/coin_spin.png",
+      "size": [
+        12,
+        96
+      ],
+      "frames": 8,
+      "frametime": 3
+    },
+    "shop_stall_screen": {
+      "path": "textures/gui/shop/shop_stall_screen.png",
+      "atlas": [
+        512,
+        256
+      ],
+      "body": [
+        320,
+        210
+      ],
+      "protrusions": [
+        "awning_roof",
+        "lanterns",
+        "left_5_bookmark_tabs"
+      ]
+    },
+    "forge_deepslate_screen": {
+      "path": "textures/gui/forge/forge_deepslate_screen.png",
+      "atlas": [
+        512,
+        256
+      ],
+      "body": [
+        300,
+        200
+      ],
+      "protrusions": [
+        "furnace_flames",
+        "iron_chains",
+        "blacksmith_portrait"
+      ]
+    },
+    "wardrobe_velvet_screen": {
+      "path": "textures/gui/wardrobe/wardrobe_velvet_screen.png",
+      "atlas": [
+        512,
+        256
+      ],
+      "body": [
+        340,
+        220
+      ],
+      "protrusions": [
+        "velvet_curtains",
+        "gold_tassels",
+        "wall_sconces",
+        "left_5_tabs"
+      ]
+    },
+    "skill_tree_codex": {
+      "path": "textures/gui/codex/skill_tree_codex.png",
+      "atlas": [
+        512,
+        256
+      ]
+    },
+    "daily_quest_board": {
+      "path": "textures/gui/codex/daily_quest_board.png",
+      "size": [
+        320,
+        200
+      ]
+    },
+    "boss_bestiary_tome": {
+      "path": "textures/gui/codex/boss_bestiary_tome.png",
+      "size": [
+        360,
+        220
+      ]
+    },
+    "dungeon_gate_entry": {
+      "path": "textures/gui/codex/dungeon_gate_entry.png",
+      "size": [
+        220,
+        220
+      ]
+    },
+    "bossbar_themes": {
+      "path": "textures/gui/bossbar/bossbar_themes.png",
+      "atlas": [
+        256,
+        256
+      ]
+    }
+  },
+  "tooltip_nine_slice": {
+    "common": {
+      "path": "textures/gui/tooltip/tooltip_common.png",
+      "border": 6
+    },
+    "rare": {
+      "path": "textures/gui/tooltip/tooltip_rare.png",
+      "border": 6
+    },
+    "epic": {
+      "path": "textures/gui/tooltip/tooltip_epic.png",
+      "border": 8
+    },
+    "legendary": {
+      "path": "textures/gui/tooltip/tooltip_legendary.png",
+      "border": 8
+    }
+  }
+}

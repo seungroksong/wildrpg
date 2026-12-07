@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wildrpg:item/mount_token_cloud_sheep"
+  }
+}

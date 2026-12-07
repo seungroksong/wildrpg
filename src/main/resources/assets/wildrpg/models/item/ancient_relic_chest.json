@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wildrpg:item/ancient_relic_chest"
+  }
+}

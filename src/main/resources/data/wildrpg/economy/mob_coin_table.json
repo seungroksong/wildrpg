@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "anti_farm_policy": {
+    "spawner_mob_multiplier": 0.25,
+    "player_kill_required": true,
+    "hunter_skill_coin_bonus_percent": 20,
+    "looting_bonus_per_level_percent": 8,
+    "rolling_hud_duration_ms": 350
+  },
+  "vanilla_mobs": [
+    {
+      "entity_id": "minecraft:zombie",
+      "min_coins": 1,
+      "max_coins": 2,
+      "drop_chance": 0.85,
+      "adventure_xp": 10
+    },
+    {
+      "entity_id": "minecraft:skeleton",
+      "min_coins": 1,
+      "max_coins": 3,
+      "drop_chance": 0.85,
+      "adventure_xp": 12
+    },
+    {
+      "entity_id": "minecraft:spider",
+      "min_coins": 1,
+      "max_coins": 2,
+      "drop_chance": 0.8,
+      "adventure_xp": 10
+    },
+    {
+      "entity_id": "minecraft:creeper",
+      "min_coins": 2,
+      "max_coins": 3,
+      "drop_chance": 0.9,
+      "adventure_xp": 16
+    },
+    {
+      "entity_id": "minecraft:enderman",
+      "min_coins": 5,
+      "max_coins": 10,
+      "drop_chance": 0.95,
+      "adventure_xp": 25
+    },
+    {
+      "entity_id": "minecraft:witch",
+      "min_coins": 5,
+      "max_coins": 8,
+      "drop_chance": 0.95,
+      "adventure_xp": 22
+    },
+    {
+      "entity_id": "minecraft:pillager",
+      "min_coins": 2,
+      "max_coins": 3,
+      "drop_chance": 0.9,
+      "adventure_xp": 18
+    },
+    {
+      "entity_id": "minecraft:blaze",
+      "min_coins": 6,
+      "max_coins": 10,
+      "drop_chance": 0.95,
+      "adventure_xp": 28
+    },
+    {
+      "entity_id": "minecraft:wither_skeleton",
+      "min_coins": 8,
+      "max_coins": 12,
+      "drop_chance": 1.0,
+      "adventure_xp": 34
+    },
+    {
+      "entity_id": "minecraft:ravager",
+      "min_coins": 10,
+      "max_coins": 15,
+      "drop_chance": 1.0,
+      "adventure_xp": 75
+    },
+    {
+      "entity_id": "minecraft:warden",
+      "min_coins": 80,
+      "max_coins": 120,
+      "drop_chance": 1.0,
+      "adventure_xp": 300
+    },
+    {
+      "entity_id": "minecraft:wither",
+      "min_coins": 120,
+      "max_coins": 160,
+      "drop_chance": 1.0,
+      "adventure_xp": 350
+    },
+    {
+      "entity_id": "minecraft:ender_dragon",
+      "min_coins": 180,
+      "max_coins": 220,
+      "drop_chance": 1.0,
+      "adventure_xp": 500
+    }
+  ],
+  "wildrpg_bosses": [
+    {
+      "code": "B01",
+      "entity_id": "wildrpg:moss_colossus",
+      "coins": 200,
+      "first_clear_bonus": 100,
+      "adventure_xp": 220
+    },
+    {
+      "code": "B02",
+      "entity_id": "wildrpg:frost_lich",
+      "coins": 400,
+      "first_clear_bonus": 150,
+      "adventure_xp": 380
+    },
+    {
+      "code": "B03",
+      "entity_id": "wildrpg:basalt_scorpion",
+      "coins": 700,
+      "first_clear_bonus": 250,
+      "adventure_xp": 600
+    },
+    {
+      "code": "B04",
+      "entity_id": "wildrpg:end_rift_knight",
+      "coins": 1000,
+      "first_clear_bonus": 400,
+      "adventure_xp": 950
+    },
+    {
+      "code": "S01",
+      "entity_id": "wildrpg:cauldron_witch",
+      "coins": 300,
+      "first_clear_bonus": 120,
+      "adventure_xp": 280
+    },
+    {
+      "code": "S02",
+      "entity_id": "wildrpg:sandstorm_pharaoh",
+      "coins": 450,
+      "first_clear_bonus": 180,
+      "adventure_xp": 420
+    },
+    {
+      "code": "S03",
+      "entity_id": "wildrpg:prismarine_kraken",
+      "coins": 500,
+      "first_clear_bonus": 200,
+      "adventure_xp": 480
+    },
+    {
+      "code": "S04",
+      "entity_id": "wildrpg:lantern_wraith",
+      "coins": 400,
+      "first_clear_bonus": 160,
+      "adventure_xp": 360
+    },
+    {
+      "code": "S05",
+      "entity_id": "wildrpg:tempest_colossus",
+      "coins": 600,
+      "first_clear_bonus": 220,
+      "adventure_xp": 560
+    },
+    {
+      "code": "S06",
+      "entity_id": "wildrpg:deepslate_skeleton_lord",
+      "coins": 650,
+      "first_clear_bonus": 240,
+      "adventure_xp": 620
+    },
+    {
+      "code": "S07",
+      "entity_id": "wildrpg:blood_moon_hunter",
+      "coins": 500,
+      "first_clear_bonus": 200,
+      "adventure_xp": 500
+    },
+    {
+      "code": "S08",
+      "entity_id": "wildrpg:nebula_eclipse_twins",
+      "coins": 1500,
+      "first_clear_bonus": 600,
+      "adventure_xp": 1400
+    }
+  ],
+  "modifiers": {
+    "night_multiplier": 1.5,
+    "elite_spawn_chance": 0.02,
+    "elite_coin_multiplier": 5
+  },
+  "ore_rewards": [
+    {
+      "block_tag": "c:ores/iron",
+      "coins": 1
+    },
+    {
+      "block_tag": "c:ores/gold",
+      "coins": 2
+    },
+    {
+      "block_tag": "c:ores/diamond",
+      "coins": 10
+    }
+  ],
+  "ore_rewards_ignore_player_placed": true
+}

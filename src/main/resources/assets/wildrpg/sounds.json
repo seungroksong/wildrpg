@@ -1,0 +1,92 @@
+{
+  "coin.gain": {
+    "subtitle": "subtitles.wildrpg.coin_gain",
+    "sounds": [
+      {
+        "name": "minecraft:entity.experience_orb.pickup",
+        "type": "event",
+        "pitch": 1.35
+      }
+    ]
+  },
+  "coin.spend": {
+    "subtitle": "subtitles.wildrpg.coin_spend",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "ui.tab_switch": {
+    "subtitle": "subtitles.wildrpg.ui_tab_switch",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.0
+      }
+    ]
+  },
+  "ui.locked_deny": {
+    "subtitle": "subtitles.wildrpg.ui_locked_deny",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "quest.complete": {
+    "subtitle": "subtitles.wildrpg.quest_complete",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.levelup",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "scroll.return": {
+    "subtitle": "subtitles.wildrpg.scroll_return",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 1.0
+      }
+    ]
+  },
+  "forge.strike": {
+    "subtitle": "subtitles.wildrpg.forge_strike",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.use",
+        "type": "event",
+        "pitch": 1.0
+      }
+    ]
+  },
+  "forge.success": {
+    "subtitle": "subtitles.wildrpg.forge_success",
+    "sounds": [
+      {
+        "name": "minecraft:ui.toast.challenge_complete",
+        "type": "event",
+        "pitch": 1.15
+      }
+    ]
+  },
+  "forge.fail": {
+    "subtitle": "subtitles.wildrpg.forge_fail",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  }
+}

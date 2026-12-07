@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "ui_theme": "deepslate_lava_forge",
+  "max_level": 10,
+  "anvil_strike_animation_ms": 800,
+  "anvil_strike_count": 3,
+  "stone_bonus_percent": 10,
+  "legendary_stone_bonus_percent": 20,
+  "levels": [
+    {
+      "target_level": 1,
+      "cost_coins": 50,
+      "success_percent": 90,
+      "drop_percent": 0,
+      "attack_bonus_flat": 1.5
+    },
+    {
+      "target_level": 2,
+      "cost_coins": 80,
+      "success_percent": 82,
+      "drop_percent": 0,
+      "attack_bonus_flat": 3.0
+    },
+    {
+      "target_level": 3,
+      "cost_coins": 130,
+      "success_percent": 74,
+      "drop_percent": 0,
+      "attack_bonus_flat": 4.5
+    },
+    {
+      "target_level": 4,
+      "cost_coins": 200,
+      "success_percent": 66,
+      "drop_percent": 0,
+      "attack_bonus_flat": 6.0
+    },
+    {
+      "target_level": 5,
+      "cost_coins": 300,
+      "success_percent": 58,
+      "drop_percent": 0,
+      "attack_bonus_flat": 7.5
+    },
+    {
+      "target_level": 6,
+      "cost_coins": 450,
+      "success_percent": 50,
+      "drop_percent": 0,
+      "attack_bonus_flat": 9.0
+    },
+    {
+      "target_level": 7,
+      "cost_coins": 650,
+      "success_percent": 42,
+      "drop_percent": 10,
+      "attack_bonus_flat": 10.5
+    },
+    {
+      "target_level": 8,
+      "cost_coins": 950,
+      "success_percent": 34,
+      "drop_percent": 20,
+      "attack_bonus_flat": 12.0
+    },
+    {
+      "target_level": 9,
+      "cost_coins": 1400,
+      "success_percent": 26,
+      "drop_percent": 30,
+      "attack_bonus_flat": 13.5
+    },
+    {
+      "target_level": 10,
+      "cost_coins": 2000,
+      "success_percent": 18,
+      "drop_percent": 40,
+      "attack_bonus_flat": 15.0
+    }
+  ]
+}

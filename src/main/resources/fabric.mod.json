@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wildrpg",
+  "version": "0.1.0-stage1",
+  "name": "WildRPG",
+  "description": "PC Minecraft Java RPG Mod — Custom Market Stall Shop, Deepslate Lava Forge, Velvet Wardrobe, Daily Quests, Skill Tree & 12 Bosses.",
+  "authors": [
+    "WildRPG Team"
+  ],
+  "license": "MIT",
+  "icon": "assets/wildrpg/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.wildrpg.WildRpgMod"
+    ],
+    "client": [
+      "com.wildrpg.client.WildRpgClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
