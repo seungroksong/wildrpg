@@ -55,6 +55,7 @@ public final class BossRewards {
 			int coins = reward.coins() + (first ? reward.firstClearBonus() : 0);
 			RpgState.addCoins(p, coins);
 			RpgState.addXp(p, reward.xp());
+			com.wildrpg.collection.CollectionService.onBossCleared(p, bossId);
 			ItemStack loot = loot(bossId);
 			Component name = loot.getHoverName();
 			InventoryUtil.give(p, loot);
