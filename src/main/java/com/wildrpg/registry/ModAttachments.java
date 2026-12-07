@@ -3,6 +3,7 @@ package com.wildrpg.registry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wildrpg.WildRpgMod;
+import com.wildrpg.data.CollectionData;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.data.SkillData;
 import com.wildrpg.lobby.LobbyManager;
@@ -31,6 +32,12 @@ public final class ModAttachments {
 					.persistent(SkillData.CODEC)
 					.copyOnDeath()
 					.syncWith(SkillData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+	);
+
+	/** 탈것·펫·꾸미기 수집과 착용 (4단계). 서버 전용, 화면은 JSON 으로 받음. */
+	public static final AttachmentType<CollectionData> COLLECTION = AttachmentRegistry.create(
+			WildRpgMod.id("collection"),
+			builder -> builder.initializer(() -> CollectionData.EMPTY).persistent(CollectionData.CODEC).copyOnDeath()
 	);
 
 	/** 거신의 포자 심장을 먹었는지 (3단계). */

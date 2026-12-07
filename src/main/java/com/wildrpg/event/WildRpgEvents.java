@@ -3,6 +3,10 @@ package com.wildrpg.event;
 import com.wildrpg.boss.BossBrain;
 import com.wildrpg.boss.BossSpawner;
 import com.wildrpg.boss.WildBoss;
+import com.wildrpg.collection.CollectionService;
+import com.wildrpg.collection.CosmeticEffects;
+import com.wildrpg.collection.MountService;
+import com.wildrpg.collection.PetService;
 import com.wildrpg.data.GameData;
 import com.wildrpg.data.GameData.BossReward;
 import com.wildrpg.data.GameData.MobCoinTable;
@@ -28,6 +32,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -61,12 +66,28 @@ public final class WildRpgEvents {
 	public static void init() {
 		ServerPlayerEvents.JOIN.register(QuestService::ensureToday);
 		ServerPlayerEvents.JOIN.register(SkillService::applyAttributes);
+		ServerPlayerEvents.JOIN.register(p -> {
+			PetService.summon(p);
+			CollectionService.refreshTitle(p);
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			PetService.dismiss(handler.player);
+			MountService.dismiss(handler.player);
+		});
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> PetService.summon(newPlayer));
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> SkillService.applyAttributes(newPlayer));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) ->
-				SkillService.afterDamage(entity, source, blocked));
+		{
+			SkillService.afterDamage(entity, source, blocked);
+			CosmeticEffects.onHit(entity, source);
+		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof AbstractArrow arrow) {
 				SkillService.onArrowSpawn(arrow);
+			}
+			// 서버를 껐다 켜서 주인을 잃은 탈것·펫은 치움
+			if (entity.entityTags().contains(MountService.TAG) && !MountService.isTracked(entity) && !PetService.isTracked(entity)) {
+				entity.discard();
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(WildRpgEvents::onEntityDeath);
@@ -121,6 +142,9 @@ public final class WildRpgEvents {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ReturnScroll.tick(server);
 			LobbyManager.tick(server);
+			MountService.tick(server);
+			PetService.tick(server);
+			CosmeticEffects.tick(server);
 			int tick = server.getTickCount();
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				SkillService.tick(player, tick);

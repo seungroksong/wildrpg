@@ -38,6 +38,10 @@ public final class WildRpgCommands {
 						QuestService.open(ctx.getSource().getPlayerOrException());
 						return 1;
 					}))
+					.then(literal("wardrobe").executes(ctx -> {
+						com.wildrpg.collection.CollectionService.open(ctx.getSource().getPlayerOrException());
+						return 1;
+					}))
 					.then(literal("skills").executes(ctx -> {
 						com.wildrpg.skill.SkillService.open(ctx.getSource().getPlayerOrException());
 						return 1;
@@ -77,6 +81,13 @@ public final class WildRpgCommands {
 												StringArgumentType.getString(ctx, "boss"), p.position().add(look.x * 8, 0, look.z * 8));
 										return 1;
 									})))
+							.then(literal("unlockall").executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayerOrException();
+								for (com.wildrpg.collection.Collectibles.Entry e : com.wildrpg.collection.Collectibles.ALL) {
+									com.wildrpg.collection.CollectionService.unlock(p, e.id());
+								}
+								return 1;
+							}))
 							.then(literal("newquests").executes(ctx -> {
 								ServerPlayer p = ctx.getSource().getPlayerOrException();
 								RpgState.set(p, RpgState.get(p).withQuests(java.util.List.of(), -1, false));

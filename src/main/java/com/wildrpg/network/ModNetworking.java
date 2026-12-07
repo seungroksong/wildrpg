@@ -30,12 +30,18 @@ public final class ModNetworking {
 				QuestService.open(context.player());
 			} else if ("skills".equals(payload.screen())) {
 				SkillService.open(context.player());
+			} else if ("wardrobe".equals(payload.screen())) {
+				com.wildrpg.collection.CollectionService.open(context.player());
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.RpgAction.TYPE, (payload, context) -> {
 			switch (payload.action()) {
 				case "learn_skill" -> SkillService.learn(context.player(), payload.arg());
 				case "appraise" -> AppraiserService.appraise(context.player());
+				case "cos_buy" -> com.wildrpg.collection.CollectionService.buy(context.player(), payload.arg());
+				case "cos_equip" -> com.wildrpg.collection.CollectionService.equip(context.player(), payload.arg());
+				case "cos_unequip" -> com.wildrpg.collection.CollectionService.unequip(context.player(), payload.arg());
+				case "mount_skill" -> com.wildrpg.collection.MountService.skill(context.player());
 				default -> {
 				}
 			}

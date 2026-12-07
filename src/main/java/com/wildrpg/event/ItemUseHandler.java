@@ -1,6 +1,7 @@
 package com.wildrpg.event;
 
 import com.wildrpg.boss.BossSpawner;
+import com.wildrpg.collection.CollectionService;
 import com.wildrpg.economy.RpgState;
 import com.wildrpg.skill.SkillService;
 import com.wildrpg.registry.ModItems;
@@ -57,8 +58,17 @@ final class ItemUseHandler {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (item == ModItems.MOUNT_TOKEN_DIRE_WOLF || item == ModItems.MOUNT_TOKEN_CLOUD_SHEEP) {
-			player.sendSystemMessage(Component.translatable("message.wildrpg.coming_in_stage", 4).withStyle(ChatFormatting.GRAY));
+		String collect = item == ModItems.MOUNT_TOKEN_DIRE_WOLF ? "dire_wolf"
+				: item == ModItems.MOUNT_TOKEN_CLOUD_SHEEP ? "cloud_sheep"
+				: item == ModItems.SCULK_ECLIPSE_CROWN ? "sculk_eclipse"
+				: item == ModItems.VOID_RIFT_SCYTHE ? "void_scythe" : null;
+		if (collect != null) {
+			// 토큰을 쓰면 옷장(J)에 등록됩니다. 이미 있으면 토큰은 그대로.
+			if (CollectionService.unlock(player, collect)) {
+				stack.shrink(1);
+			} else {
+				player.sendSystemMessage(Component.translatable("message.wildrpg.collect.already").withStyle(ChatFormatting.GRAY));
+			}
 			return InteractionResult.SUCCESS;
 		}
 		return InteractionResult.PASS;
