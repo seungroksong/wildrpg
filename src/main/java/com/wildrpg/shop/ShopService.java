@@ -9,6 +9,7 @@ import com.wildrpg.data.GameData.ShopItem;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
 import com.wildrpg.network.ModNetworking;
+import com.wildrpg.skill.SkillService;
 import com.wildrpg.util.InventoryUtil;
 import java.util.List;
 import java.util.Optional;
@@ -144,8 +145,21 @@ public final class ShopService {
 			return;
 		}
 		if (item.service() != null) {
-			// 스킬 초기화 같은 서비스는 2단계(스킬 트리)에서 열립니다. 코인은 받지 않습니다.
-			player.sendSystemMessage(Component.translatable("message.wildrpg.coming_in_stage", 2).withStyle(ChatFormatting.GRAY));
+			if ("skill_reset".equals(item.service())) {
+				if (!SkillService.hasSpent(player)) {
+					player.sendSystemMessage(Component.translatable("message.wildrpg.skill_reset_nothing").withStyle(ChatFormatting.GRAY));
+					return;
+				}
+				int price = priceOf(item);
+				if (!RpgState.trySpend(player, price)) {
+					player.sendSystemMessage(Component.translatable("message.wildrpg.not_enough_coins", price).withStyle(ChatFormatting.RED));
+					return;
+				}
+				SkillService.reset(player);
+				open(player);
+				return;
+			}
+			player.sendSystemMessage(Component.translatable("message.wildrpg.coming_in_stage", 3).withStyle(ChatFormatting.GRAY));
 			return;
 		}
 

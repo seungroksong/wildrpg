@@ -15,6 +15,13 @@ public final class ModComponents {
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build()
 	);
 
+	/** 감정사 재감정 결과 "속성키|값|등급" (예: "attack_damage|2.3|rare"). 표시용, 실제 수치는 속성 수정치. */
+	public static final DataComponentType<String> APPRAISAL = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE,
+			WildRpgMod.id("appraisal"),
+			DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build()
+	);
+
 	private ModComponents() {
 	}
 

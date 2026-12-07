@@ -7,7 +7,11 @@ import com.wildrpg.data.GameData.MobReward;
 import com.wildrpg.data.GameData.OreReward;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
+import com.wildrpg.forge.AppraiserService;
 import com.wildrpg.forge.ForgeService;
+import com.wildrpg.skill.SkillService;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import com.wildrpg.lobby.LobbyManager;
 import com.wildrpg.quest.QuestService;
 import com.wildrpg.registry.ModAttachments;
@@ -53,6 +57,15 @@ public final class WildRpgEvents {
 
 	public static void init() {
 		ServerPlayerEvents.JOIN.register(QuestService::ensureToday);
+		ServerPlayerEvents.JOIN.register(SkillService::applyAttributes);
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> SkillService.applyAttributes(newPlayer));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) ->
+				SkillService.afterDamage(entity, source, blocked));
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof AbstractArrow arrow) {
+				SkillService.onArrowSpawn(arrow);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(WildRpgEvents::onEntityDeath);
 		ServerPlayerEvents.ALLOW_DEATH.register(WildRpgEvents::onPlayerDeath);
 		ServerPlayerEvents.AFTER_RESPAWN.register(WildRpgEvents::onRespawn);
@@ -67,13 +80,16 @@ public final class WildRpgEvents {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			BlockState state = level.getBlockState(hit.getBlockPos());
 			Block block = state.getBlock();
-			boolean ours = block == ModBlocks.MARKET_STALL || block == ModBlocks.QUEST_BOARD || block == ModBlocks.FORGE_ANVIL;
+			boolean ours = block == ModBlocks.MARKET_STALL || block == ModBlocks.QUEST_BOARD || block == ModBlocks.FORGE_ANVIL
+					|| block == ModBlocks.APPRAISER_DESK;
 			if (ours && !player.isShiftKeyDown()) {
 				if (player instanceof ServerPlayer sp) {
 					if (block == ModBlocks.MARKET_STALL) {
 						ShopService.open(sp);
 					} else if (block == ModBlocks.QUEST_BOARD) {
 						QuestService.open(sp);
+					} else if (block == ModBlocks.APPRAISER_DESK) {
+						AppraiserService.open(sp);
 					} else {
 						ForgeService.open(sp);
 					}
@@ -103,6 +119,9 @@ public final class WildRpgEvents {
 			ReturnScroll.tick(server);
 			LobbyManager.tick(server);
 			int tick = server.getTickCount();
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				SkillService.tick(player, tick);
+			}
 			if (tick % 20 == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					trackExploration(player);
@@ -144,7 +163,7 @@ public final class WildRpgEvents {
 					if (isNight(killer.level())) {
 						coins = (int) Math.round(coins * table.nightMultiplier());
 					}
-					RpgState.addCoins(killer, coins);
+					RpgState.addCoins(killer, SkillService.mobCoins(killer, coins));
 				}
 				RpgState.addXp(killer, m.xp());
 			}
@@ -245,10 +264,11 @@ public final class WildRpgEvents {
 		}
 		for (OreReward ore : GameData.mobCoins.ores()) {
 			if (state.is(tag(ore.blockTag()))) {
-				RpgState.addCoins(player, ore.coins());
+				RpgState.addCoins(player, SkillService.oreCoins(player, ore.coins()));
 				break;
 			}
 		}
+		SkillService.onOreBroken(player, pos, state);
 		QuestService.progress(player, QuestService.MINE, target -> matchesBlock(state, target), 1);
 	}
 

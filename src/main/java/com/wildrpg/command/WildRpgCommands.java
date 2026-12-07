@@ -38,7 +38,15 @@ public final class WildRpgCommands {
 						QuestService.open(ctx.getSource().getPlayerOrException());
 						return 1;
 					}))
+					.then(literal("skills").executes(ctx -> {
+						com.wildrpg.skill.SkillService.open(ctx.getSource().getPlayerOrException());
+						return 1;
+					}))
 					.then(literal("admin")
+							.then(literal("appraiser").executes(ctx -> {
+								com.wildrpg.forge.AppraiserService.open(ctx.getSource().getPlayerOrException());
+								return 1;
+							}))
 							.requires(WildRpgCommands::isTester)
 							.then(literal("coins").then(argument("amount", LongArgumentType.longArg(0)).executes(ctx -> {
 								ServerPlayer p = ctx.getSource().getPlayerOrException();
