@@ -105,7 +105,7 @@ public final class LobbyManager {
 		if (!lobby.getBlockState(MARKER).isAir()) {
 			return true;
 		}
-		Optional<StructureTemplate> template = lobby.getStructureManager().get(TOWN);
+		Optional<StructureTemplate> template = lobby.getStructureTemplateManager().get(TOWN);
 		if (template.isEmpty()) {
 			WildRpgMod.LOGGER.error("Lobby structure {} not found", TOWN);
 			return false;
