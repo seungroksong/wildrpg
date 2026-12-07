@@ -47,7 +47,8 @@ public abstract class RpgScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		this.extractBackground(g, mouseX, mouseY, delta);
+		// 배경(흐림)은 26.3 의 Screen 이 이 메서드를 부르기 전에 이미 그립니다. 여기서 또 그리면
+		// "Can only blur once per frame" 으로 게임이 꺼집니다.
 		extractPanel(g, mouseX, mouseY, delta);
 		super.extractRenderState(g, mouseX, mouseY, delta);
 		extractOverlay(g, mouseX, mouseY, delta);
