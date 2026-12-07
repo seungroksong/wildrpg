@@ -173,5 +173,15 @@
   "message.wildrpg.return.no_bed": "이 차원에 저장된 침대가 없어요.",
   "item.wildrpg.spore_heart": "거신의 포자 심장",
   "item.wildrpg.sculk_eclipse_crown": "스컬크 월식관",
-  "item.wildrpg.void_rift_scythe": "공허 균열 대낫"
+  "item.wildrpg.void_rift_scythe": "공허 균열 대낫",
+  "message.wildrpg.lobby.welcome": "로비에 왔어요! 북쪽 보라색 차원문으로 들어가면 야생으로 나가요. 언제든 /lobby 로 돌아올 수 있어요.",
+  "message.wildrpg.lobby.to_wild": "야생으로 떠납니다!",
+  "message.wildrpg.lobby.missing": "로비 차원을 찾을 수 없어요.",
+  "sign.wildrpg.lobby.gate": "야생으로",
+  "sign.wildrpg.lobby.gate_sub": "↓ 걸어 들어가기",
+  "sign.wildrpg.lobby.shop": "상점",
+  "sign.wildrpg.lobby.forge": "대장간",
+  "sign.wildrpg.lobby.forge_sub": "무기 들고 우클릭",
+  "sign.wildrpg.lobby.quests": "의뢰 게시판",
+  "sign.wildrpg.lobby.click": "블록 우클릭"
 }

@@ -44,12 +44,13 @@ gradlew.bat runClient      (Mac/Linux: ./gradlew runClient)
 
 | 하는 일 | 방법 |
 |---|---|
+| 로비 | 처음 접속하면 로비에서 시작. 서쪽 상점, 동쪽 대장간, 남쪽 의뢰 게시판. 북쪽 보라색 차원문으로 걸어 들어가면 야생으로 (/lobby 를 쓴 자리, 없으면 월드 스폰). 언제든 `/lobby` 로 복귀 |
 | 상점 | **목재 노점 가판대** 블록 설치 후 우클릭 (금 주괴·에메랄드·통·판자로 제작) |
 | 매일 의뢰 | **의뢰 게시판** 블록 우클릭, 또는 **J** 키 |
 | 강화 | 무기를 손에 들고 **대장간 모루** 블록 우클릭 |
 | 의뢰 트래커 접기 | **O** 키 |
 | 내 코인·레벨 | `/rpg` |
-| 테스트용 (크리에이티브 모드) | `/rpg admin addcoins 1000`, `/rpg admin level 10`, `/rpg admin boss wildrpg:moss_colossus`, `/rpg admin newquests`, `/rpg admin shop`, `/rpg admin forge` |
+| 테스트용 (크리에이티브 모드) | `/rpg admin addcoins 1000`, `/rpg admin level 10`, `/rpg admin boss wildrpg:moss_colossus`, `/rpg admin newquests`, `/rpg admin shop`, `/rpg admin forge`, `/rpg admin rebuildlobby` (로비 다시 짓기) |
 
 ## 빌드가 실패하면
 

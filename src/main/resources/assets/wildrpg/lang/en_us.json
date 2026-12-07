@@ -173,5 +173,15 @@
   "message.wildrpg.return.no_bed": "No bed saved in this dimension.",
   "item.wildrpg.spore_heart": "Colossus Spore Heart",
   "item.wildrpg.sculk_eclipse_crown": "Sculk Eclipse Crown",
-  "item.wildrpg.void_rift_scythe": "Void Rift Scythe"
+  "item.wildrpg.void_rift_scythe": "Void Rift Scythe",
+  "message.wildrpg.lobby.welcome": "Welcome to the lobby! Walk into the purple gate to the north to head into the wild. Use /lobby to come back anytime.",
+  "message.wildrpg.lobby.to_wild": "Heading into the wild!",
+  "message.wildrpg.lobby.missing": "The lobby dimension is missing.",
+  "sign.wildrpg.lobby.gate": "To the Wild",
+  "sign.wildrpg.lobby.gate_sub": "Walk in",
+  "sign.wildrpg.lobby.shop": "Shop",
+  "sign.wildrpg.lobby.forge": "Forge",
+  "sign.wildrpg.lobby.forge_sub": "Right-click with weapon",
+  "sign.wildrpg.lobby.quests": "Quest Board",
+  "sign.wildrpg.lobby.click": "Right-click the block"
 }

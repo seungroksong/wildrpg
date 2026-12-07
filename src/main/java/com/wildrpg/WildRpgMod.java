@@ -3,6 +3,7 @@ package com.wildrpg;
 import com.wildrpg.command.WildRpgCommands;
 import com.wildrpg.data.GameData;
 import com.wildrpg.event.WildRpgEvents;
+import com.wildrpg.lobby.Lobby;
 import com.wildrpg.network.ModNetworking;
 import com.wildrpg.registry.ModAttachments;
 import com.wildrpg.registry.ModBlocks;
@@ -33,6 +34,7 @@ public class WildRpgMod implements ModInitializer {
 		GameData.init();
 		WildRpgEvents.init();
 		WildRpgCommands.init();
+		Lobby.init();
 		LOGGER.info("WildRPG stage 1 loaded");
 	}
 

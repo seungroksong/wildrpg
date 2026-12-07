@@ -8,6 +8,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.item.ItemStack;
 
 public final class ModAttachments {
@@ -40,6 +41,18 @@ public final class ModAttachments {
 	public static final AttachmentType<List<Long>> PLACED_ORES = AttachmentRegistry.createPersistent(
 			WildRpgMod.id("placed_ores"),
 			Codec.LONG.listOf()
+	);
+
+	/** /lobby 를 쓴 자리. 로비 차원문으로 나가면 여기로 돌아갑니다. */
+	public static final AttachmentType<GlobalPos> LOBBY_RETURN = AttachmentRegistry.create(
+			WildRpgMod.id("lobby_return"),
+			builder -> builder.persistent(GlobalPos.CODEC).copyOnDeath()
+	);
+
+	/** 처음 접속해서 로비를 한 번 거쳤는지. */
+	public static final AttachmentType<Boolean> LOBBY_SEEN = AttachmentRegistry.create(
+			WildRpgMod.id("lobby_seen"),
+			builder -> builder.persistent(Codec.BOOL).copyOnDeath()
 	);
 
 	private ModAttachments() {

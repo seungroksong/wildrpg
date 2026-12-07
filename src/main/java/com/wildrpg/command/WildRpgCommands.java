@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
 import com.wildrpg.forge.ForgeService;
+import com.wildrpg.lobby.Lobby;
 import com.wildrpg.quest.QuestService;
 import com.wildrpg.shop.ShopService;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -69,6 +70,10 @@ public final class WildRpgCommands {
 							}))
 							.then(literal("forge").executes(ctx -> {
 								ForgeService.open(ctx.getSource().getPlayerOrException());
+								return 1;
+							}))
+							.then(literal("rebuildlobby").executes(ctx -> {
+								Lobby.rebuild(ctx.getSource().getServer());
 								return 1;
 							})));
 			dispatcher.register(root);
