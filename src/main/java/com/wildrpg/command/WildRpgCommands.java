@@ -1,0 +1,90 @@
+package com.wildrpg.command;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.wildrpg.data.PlayerRpgData;
+import com.wildrpg.economy.RpgState;
+import com.wildrpg.forge.ForgeService;
+import com.wildrpg.quest.QuestService;
+import com.wildrpg.shop.ShopService;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * /rpg 명령어.
+ * - 누구나: /rpg 코인 정보, /rpg quests (의뢰 화면)
+ * - 테스트용(크리에이티브 모드 또는 콘솔): /rpg admin ...
+ */
+public final class WildRpgCommands {
+	private WildRpgCommands() {
+	}
+
+	public static void init() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
+			LiteralArgumentBuilder<CommandSourceStack> root = literal("rpg")
+					.executes(WildRpgCommands::info)
+					.then(literal("quests").executes(ctx -> {
+						QuestService.open(ctx.getSource().getPlayerOrException());
+						return 1;
+					}))
+					.then(literal("admin")
+							.requires(WildRpgCommands::isTester)
+							.then(literal("coins").then(argument("amount", LongArgumentType.longArg(0)).executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayerOrException();
+								RpgState.set(p, RpgState.get(p).withCoins(LongArgumentType.getLong(ctx, "amount")));
+								return 1;
+							})))
+							.then(literal("addcoins").then(argument("amount", LongArgumentType.longArg(1)).executes(ctx -> {
+								RpgState.addCoins(ctx.getSource().getPlayerOrException(), LongArgumentType.getLong(ctx, "amount"));
+								return 1;
+							})))
+							.then(literal("level").then(argument("level", IntegerArgumentType.integer(1, PlayerRpgData.MAX_LEVEL)).executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayerOrException();
+								RpgState.set(p, RpgState.get(p).withLevelXp(IntegerArgumentType.getInteger(ctx, "level"), 0));
+								return 1;
+							})))
+							.then(literal("boss").then(argument("boss_id", StringArgumentType.greedyString()).executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayerOrException();
+								RpgState.set(p, RpgState.get(p).withBossUnlocked(StringArgumentType.getString(ctx, "boss_id")));
+								return 1;
+							})))
+							.then(literal("newquests").executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayerOrException();
+								RpgState.set(p, RpgState.get(p).withQuests(java.util.List.of(), -1, false));
+								QuestService.ensureToday(p);
+								return 1;
+							}))
+							.then(literal("shop").executes(ctx -> {
+								ShopService.open(ctx.getSource().getPlayerOrException());
+								return 1;
+							}))
+							.then(literal("forge").executes(ctx -> {
+								ForgeService.open(ctx.getSource().getPlayerOrException());
+								return 1;
+							})));
+			dispatcher.register(root);
+		});
+	}
+
+	private static boolean isTester(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		return player == null || player.isCreative();
+	}
+
+	private static int info(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer p = ctx.getSource().getPlayerOrException();
+		PlayerRpgData d = RpgState.get(p);
+		ctx.getSource().sendSuccess(() -> Component.translatable("message.wildrpg.info", d.coins(), d.adventureLevel(),
+				d.adventureXp(), PlayerRpgData.xpToNext(d.adventureLevel())), false);
+		return 1;
+	}
+}

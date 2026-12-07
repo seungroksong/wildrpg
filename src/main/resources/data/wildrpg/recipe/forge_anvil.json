@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "BAB",
+    "DDD"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:blast_furnace",
+    "A": "minecraft:anvil",
+    "D": "minecraft:polished_deepslate"
+  },
+  "result": {
+    "id": "wildrpg:forge_anvil",
+    "count": 1
+  }
+}
