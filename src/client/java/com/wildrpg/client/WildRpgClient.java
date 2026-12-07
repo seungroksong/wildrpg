@@ -44,6 +44,7 @@ public class WildRpgClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		BossRenderers.init();
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, WildRpgMod.id("rpg_hud"), RpgHud::extract);
 
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenScreen.TYPE, (payload, context) -> {

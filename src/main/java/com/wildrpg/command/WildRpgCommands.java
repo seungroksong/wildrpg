@@ -67,6 +67,16 @@ public final class WildRpgCommands {
 								RpgState.set(p, RpgState.get(p).withBossUnlocked(StringArgumentType.getString(ctx, "boss_id")));
 								return 1;
 							})))
+							.then(literal("summon").then(argument("boss", StringArgumentType.word())
+									.suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+											com.wildrpg.boss.BossRegistry.TYPES.keySet().stream().filter(k -> !k.equals("eclipse_twin")), b))
+									.executes(ctx -> {
+										ServerPlayer p = ctx.getSource().getPlayerOrException();
+										net.minecraft.world.phys.Vec3 look = p.getLookAngle();
+										com.wildrpg.boss.BossSpawner.spawn((net.minecraft.server.level.ServerLevel) p.level(),
+												StringArgumentType.getString(ctx, "boss"), p.position().add(look.x * 8, 0, look.z * 8));
+										return 1;
+									})))
 							.then(literal("newquests").executes(ctx -> {
 								ServerPlayer p = ctx.getSource().getPlayerOrException();
 								RpgState.set(p, RpgState.get(p).withQuests(java.util.List.of(), -1, false));

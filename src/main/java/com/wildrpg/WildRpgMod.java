@@ -1,5 +1,6 @@
 package com.wildrpg;
 
+import com.wildrpg.boss.BossRegistry;
 import com.wildrpg.command.WildRpgCommands;
 import com.wildrpg.data.GameData;
 import com.wildrpg.event.WildRpgEvents;
@@ -28,12 +29,13 @@ public class WildRpgMod implements ModInitializer {
 		ModSounds.init();
 		ModBlocks.init();
 		ModItems.init();
+		BossRegistry.init();
 		ModAttachments.init();
 		ModNetworking.init();
 		GameData.init();
 		WildRpgEvents.init();
 		WildRpgCommands.init();
-		LOGGER.info("WildRPG stage 1 loaded");
+		LOGGER.info("WildRPG loaded");
 	}
 
 	public static Identifier id(String path) {

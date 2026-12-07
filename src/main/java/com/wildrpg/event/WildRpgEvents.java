@@ -1,5 +1,8 @@
 package com.wildrpg.event;
 
+import com.wildrpg.boss.BossBrain;
+import com.wildrpg.boss.BossSpawner;
+import com.wildrpg.boss.WildBoss;
 import com.wildrpg.data.GameData;
 import com.wildrpg.data.GameData.BossReward;
 import com.wildrpg.data.GameData.MobCoinTable;
@@ -128,6 +131,7 @@ public final class WildRpgEvents {
 				}
 			}
 			if (tick % 1200 == 0) {
+				BossSpawner.naturalTick(server);
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					QuestService.ensureToday(player);
 				}
@@ -139,6 +143,11 @@ public final class WildRpgEvents {
 
 	private static void onEntityDeath(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
 		if (entity instanceof ServerPlayer) {
+			return;
+		}
+		// 보스 보상은 BossRewards 가 참가자 전원에게 줍니다. 분신·졸개는 보상 없음.
+		if (entity instanceof WildBoss || entity.entityTags().contains(BossBrain.DECOY_TAG)
+				|| entity.entityTags().contains(BossBrain.ADD_TAG)) {
 			return;
 		}
 		if (!(source.getEntity() instanceof ServerPlayer killer)) {
