@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 꾸미기 연출 (기획서 12절). 능력치 없음.
  * 머리·얼굴·등·허리는 입은 id 를 WORN 으로 모든 클라이언트에 보내 복셀 모델로 그리고(클라이언트 CosmeticLayer), 파티클은 곁들임.
- * shortcut: 무기 스킨은 아직 타격 파티클로만 보입니다.
+ * 무기 스킨도 같은 첨부 데이터로 동기화되며 타격 파티클을 함께 사용한다.
  */
 public final class CosmeticEffects {
 	private static final ParticleOptions SET_A = new DustParticleOptions(0x9B4DFF, 1.2F);
@@ -28,14 +28,11 @@ public final class CosmeticEffects {
 	public static void tick(MinecraftServer server) {
 		int tick = server.getTickCount();
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			if (p.isSpectator() || p.isInvisible()) {
-				continue;
-			}
 			CollectionData d = CollectionService.get(p);
 			if (tick % 10 == 0) {
 				syncWorn(p, d);
 			}
-			if (d.equipped().isEmpty()) {
+			if (p.isSpectator() || p.isInvisible() || d.equipped().isEmpty()) {
 				continue;
 			}
 			ServerLevel level = (ServerLevel) p.level();
@@ -108,7 +105,7 @@ public final class CosmeticEffects {
 		}
 	}
 
-	private static final String[] WORN_TABS = {"head", "face", "back", "waist"};
+	private static final String[] WORN_TABS = {"head", "face", "back", "waist", "weapon"};
 
 	private static void syncWorn(ServerPlayer p, CollectionData d) {
 		java.util.List<String> worn = new java.util.ArrayList<>();

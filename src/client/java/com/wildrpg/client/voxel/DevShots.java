@@ -1,8 +1,15 @@
 package com.wildrpg.client.voxel;
 
+import com.wildrpg.boss.BossElderGuardian;
+import com.wildrpg.collection.WeaponSkins;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.EntityHitResult;
+import org.slf4j.LoggerFactory;
 import net.minecraft.world.entity.Entity;
 import com.wildrpg.boss.BossDef;
 import com.wildrpg.boss.BossDefs;
@@ -13,6 +20,8 @@ import java.util.Locale;
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
  * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆), mount:<id>+armor(철 말 갑옷 입혀서) (예: frost_lich,mount:dire_wolf).
  * wing-motion:<id> 는 지상·이륙·날갯짓·착지를, roll:<탈것 id>는 움직이는 전차를 연속 촬영한다.
+ * weapon:<스킨 id>는 손에 든 아트(+tool은 비호환 곡괭이), hitbox:prismarine_kraken은 타격 범위 상부를 확인한다.
+ * mount:<id>+armor_<재질>로 말 갑옷 재질을 지정할 수 있다.
  * 결과는 run/screenshots/ 에 저장한다.
  */
 public final class DevShots {
@@ -27,6 +36,8 @@ public final class DevShots {
 	private static float camYaw;
 	private static int tick;
 	private static int pending;
+	private static BossElderGuardian hitKraken;
+	private static float krakenHealth;
 	private static int x;
 	private static int y;
 	private static int z;
@@ -122,6 +133,14 @@ public final class DevShots {
 			}
 			return;
 		}
+		if (id.startsWith("weapon:")) {
+			weapon(mc, id.substring(7), k);
+			return;
+		}
+		if (id.equals("hitbox:prismarine_kraken")) {
+			krakenHitbox(mc, k);
+			return;
+		}
 		if (id.startsWith("roll:")) {
 			wheelMotion(mc, id.substring(5), k);
 			return;
@@ -147,11 +166,10 @@ public final class DevShots {
 		switch (k) {
 			case 0 -> {
 				if (id.contains(":")) {
-					// mount:<id>+armor 면 몸통 칸에 철 말 갑옷을 입혀 세움
-					boolean armored = id.endsWith("+armor");
-					String model = id.substring(id.indexOf(':') + 1).replace("+armor", "");
+					String model = companionModel(id);
+					String armor = armorItem(id);
 					cmd(mc, "summon wildrpg:" + types(id).get(0) + " " + (x + 0.5) + " " + y + " " + (z + 12.5) + " {NoAI:1b,NoGravity:1b,Rotation:[180f,0f],Model:\"" + model
-							+ "\"" + (armored ? ",Tame:1b,equipment:{body:{id:\"minecraft:iron_horse_armor\",count:1}}" : "") + "}");
+							+ "\"" + (armor == null ? "" : ",Tame:1b,equipment:{body:{id:\"minecraft:" + armor + "\",count:1}}") + "}");
 				} else {
 					cmd(mc, "rpg admin summon " + id);
 				}
@@ -244,9 +262,127 @@ public final class DevShots {
 		Screenshot.grab(mc.gameDirectory, name, mc.gameRenderer.mainRenderTarget(), 1, ignored -> {});
 	}
 
+	private static String companionModel(String id) {
+		int suffix = id.indexOf("+armor");
+		return id.substring(id.indexOf(':') + 1, suffix < 0 ? id.length() : suffix);
+	}
+
+	private static String armorItem(String id) {
+		int suffix = id.indexOf("+armor");
+		if (!id.startsWith("mount:") || suffix < 0) {
+			return null;
+		}
+		return switch (id.substring(suffix + 6)) {
+			case "_leather" -> "leather_horse_armor";
+			case "_copper" -> "copper_horse_armor";
+			case "_golden" -> "golden_horse_armor";
+			case "_diamond" -> "diamond_horse_armor";
+			case "_netherite" -> "netherite_horse_armor";
+			default -> "iron_horse_armor";
+		};
+	}
+
+	private static void weapon(Minecraft mc, String shotId, int k) {
+		boolean mismatched = shotId.endsWith("+tool");
+		String skin = mismatched ? shotId.substring(0, shotId.length() - 5) : shotId;
+		Item item = shotId.equals("off") ? Items.IRON_SWORD
+				: mismatched ? Items.IRON_PICKAXE : WeaponSkins.example(skin);
+		if (item == null) {
+			return;
+		}
+		switch (k) {
+			case 0 -> {
+				setFlying(mc, false);
+				cmd(mc, "rpg admin unequipall");
+				cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 160 8");
+				cmd(mc, "attribute @s minecraft:camera_distance base set 2.5");
+				cmd(mc, "item replace entity @s weapon.mainhand with " + BuiltInRegistries.ITEM.getKey(item));
+			}
+			case 8 -> {
+				if (!skin.equals("off")) {
+					cmd(mc, "rpg admin equip " + skin);
+				}
+			}
+			case 32 -> {
+				prepareWeaponCamera(mc);
+				pending = 12;
+			}
+			case 53 -> {
+				aimWearer(mc, 160, -27);
+				shot(mc, CameraType.THIRD_PERSON_FRONT);
+			}
+			case 72 -> {
+				if (item == Items.BOW) {
+					prepareWeaponCamera(mc);
+					mc.player.setXRot(8);
+					mc.options.keyUse.setDown(true);
+				}
+			}
+			case 92 -> {
+				if (item == Items.BOW) {
+					pending = 1;
+				}
+			}
+			case 99 -> {
+				mc.options.keyUse.setDown(false);
+				body = Float.NaN;
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void prepareWeaponCamera(Minecraft mc) {
+		prepareCamera(mc, CameraType.FIRST_PERSON);
+		// 26.3에서는 HUD를 숨기면 1인칭 손도 그리지 않는다.
+		mc.gui.hud.toggle();
+		mc.gui.hud.getChat().clearMessages(false);
+	}
+
+	private static void krakenHitbox(Minecraft mc, int k) {
+		switch (k) {
+			case 0 -> {
+				hitKraken = null;
+				cmd(mc, "rpg admin summon prismarine_kraken");
+			}
+			case 5 -> {
+				cmd(mc, "data merge entity @e[type=wildrpg:prismarine_kraken,limit=1] {NoAI:1b,NoGravity:1b}");
+				cmd(mc, "tp @e[type=wildrpg:prismarine_kraken,limit=1] " + (x + 0.5) + " " + y + " " + (z + 12.5) + " 180 0");
+				cmd(mc, "item replace entity @s weapon.mainhand with minecraft:iron_sword");
+			}
+			case 20 -> {
+				setFlying(mc, true);
+				// 시점을 기존 히트박스보다 높은 곳에 두고 수평으로 조준한다.
+				cmd(mc, "tp @s " + (x + 0.5) + " " + (y + 1.61) + " " + (z + 9.15) + " 0 0");
+				prepareWeaponCamera(mc);
+				pending = 12;
+			}
+			case 38 -> {
+				for (BossElderGuardian target : mc.level.getEntitiesOfClass(BossElderGuardian.class, mc.player.getBoundingBox().inflate(8))) {
+					LoggerFactory.getLogger("wildrpg-devshots").info("Kraken box: {}. Scale: {}. Player eye: {}",
+							target.getBoundingBox(), target.getScale(), mc.player.getEyePosition());
+				}
+				if (mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof BossElderGuardian kraken) {
+					hitKraken = kraken;
+					krakenHealth = kraken.getHealth();
+					mc.gameMode.attack(mc.player, kraken);
+				}
+			}
+			case 53 -> {
+				boolean landed = hitKraken != null && hitKraken.getHealth() < krakenHealth;
+				LoggerFactory.getLogger("wildrpg-devshots").info("Kraken upper mantle attack hit: {} ({} -> {})", landed,
+						hitKraken == null ? null : krakenHealth, hitKraken == null ? null : hitKraken.getHealth());
+				view(mc, 3.4, 3.2, 7.5, 0, 1.85, 12);
+			}
+			case 85 -> cmd(mc, "kill @e[type=wildrpg:prismarine_kraken]");
+			default -> {
+			}
+		}
+	}
+
 	private static List<String> types(String id) {
 		if (id.startsWith("mount:")) {
-			String m = id.substring(6).replace("+armor", "");
+			String m = companionModel(id);
 			return List.of(m.equals("void_wyvern") || m.equals("storm_griffon") ? "flying_mount" : "ground_mount");
 		}
 		if (id.startsWith("pet:")) {

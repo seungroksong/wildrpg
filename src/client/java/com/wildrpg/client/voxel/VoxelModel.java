@@ -45,6 +45,10 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	/** 등 꾸미기인지 (JSON "attach":"back", 몸통을 따라감). 겉날개를 입으면 숨김. */
 	public final boolean onBack;
 
+	public boolean hasArmorPlates() {
+		return !armor.isEmpty();
+	}
+
 	private VoxelModel(ModelPart root, Map<String, ModelPart> parts, boolean glow, float scale, String attach) {
 		super(root, RenderTypes::entityCutout);
 		this.parts = parts;

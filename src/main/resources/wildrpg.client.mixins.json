@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "com.wildrpg.client.mixin",
+  "client": ["ItemModelResolverMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

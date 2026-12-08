@@ -36,7 +36,9 @@ public final class BossRegistry {
 				case WITHER_SKELETON -> reg(def, EntityType.Builder.of(BossWitherSkeleton::new, MobCategory.MONSTER).sized(0.7F, 2.4F).fireImmune(), BossWitherSkeleton.attributes());
 				case WITCH -> reg(def, EntityType.Builder.of(BossWitch::new, MobCategory.MONSTER).sized(0.6F, 1.95F), BossWitch.attributes());
 				case HUSK -> reg(def, EntityType.Builder.of(BossHusk::new, MobCategory.MONSTER).sized(0.6F, 1.95F), BossHusk.attributes());
-				case ELDER_GUARDIAN -> reg(def, EntityType.Builder.of(BossElderGuardian::new, MobCategory.MONSTER).sized(1.9975F, 1.9975F), BossElderGuardian.attributes());
+				// 크라켄의 1.4배 크기 적용 후 맨틀 높이 3.92블록, 단안 높이 1.33블록.
+				case ELDER_GUARDIAN -> reg(def, EntityType.Builder.of(BossElderGuardian::new, MobCategory.MONSTER)
+						.sized(1.9975F, 2.8F).eyeHeight(0.95F), BossElderGuardian.attributes());
 				case VEX -> reg(def, EntityType.Builder.of(BossVex::new, MobCategory.MONSTER).sized(0.4F, 0.8F).fireImmune(), BossVex.attributes());
 				case SKELETON -> reg(def, EntityType.Builder.of(BossSkeleton::new, MobCategory.MONSTER).sized(0.6F, 1.99F), BossSkeleton.attributes());
 				case VINDICATOR -> reg(def, EntityType.Builder.of(BossVindicator::new, MobCategory.MONSTER).sized(0.6F, 1.95F), BossVindicator.attributes());

@@ -16,6 +16,8 @@ public class BossElderGuardian extends ElderGuardian implements WildBoss {
 		this.brain = new BossBrain(this, BossRegistry.defOf(type));
 		this.setPersistenceRequired();
 		this.xpReward = 60;
+		// Entity는 속성이 초기화되기 전 타입의 기본 크기로 첫 히트박스를 만든다.
+		refreshDimensions();
 	}
 
 	public static AttributeSupplier.Builder attributes() {
