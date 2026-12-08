@@ -2,9 +2,9 @@ package com.wildrpg.client.voxel;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wildrpg.registry.ModAttachments;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -26,8 +26,11 @@ import net.minecraft.world.item.Items;
  */
 public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	private final VoxelRenderState anim = new VoxelRenderState();
-	/** 플레이어별 날개 펼침 정도 (프레임마다 목표값으로 서서히). */
-	private final Map<Integer, Float> spread = new HashMap<>();
+	/** 틱 기준으로 보간해 렌더링 FPS에 따라 날개 전환 속도가 바뀌지 않게 한다. */
+	private final Map<Entity, WingPose> spread = new WeakHashMap<>();
+
+	private record WingPose(float ageInTicks, float spread) {
+	}
 
 	public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
@@ -51,10 +54,16 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		anim.walkAnimationPos = s.walkAnimationPos;
 		anim.walkAnimationSpeed = s.walkAnimationSpeed;
 		boolean airborne = !e.onGround() || e.isSprinting() || (e instanceof LivingEntity le && le.isFallFlying());
-		float cur = spread.getOrDefault(s.id, 0F);
-		cur += ((airborne ? 1F : 0F) - cur) * 0.12F;
-		spread.put(s.id, cur);
-		anim.spread = cur;
+		float target = airborne ? 1F : 0F;
+		WingPose previous = spread.get(e);
+		float current = target;
+		if (previous != null) {
+			float elapsed = Math.max(0F, s.ageInTicks - previous.ageInTicks());
+			// 60 FPS에서 쓰던 프레임당 0.88 잔여 비율을 게임 틱(초당 20)으로 환산.
+			current += (previous.spread() - target) * (float) Math.pow(0.88, elapsed * 3F);
+		}
+		spread.put(e, new WingPose(s.ageInTicks, current));
+		anim.spread = current;
 		// 겉날개(엘리트라)를 입었으면 등 꾸미기는 숨김 (기획서 12-1 겉날개 충돌)
 		boolean elytra = e instanceof LivingEntity le2 && le2.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
 		for (String id : worn) {

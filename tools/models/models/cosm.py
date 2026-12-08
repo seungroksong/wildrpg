@@ -220,17 +220,17 @@ def plane_box(m, bone, side, x0, x1, y0, y1, z, mat):
 
 def lava_wings(m):
     """용암비늘 비룡익: 위로 솟은 날개 끝(머리보다 높이), 손목에서 부채꼴로 퍼지는 뼈 손가락 5개, 손가락 사이 물결 피막,
-    손목 뼈 발톱, 피막의 녹은 균열(용암 혈관)만 발광. 피막 2겹(앞 진홍·뒤 검붉음)으로 깊이."""
-    k = 0.85
+    손목 뼈 발톱, 용암 균열만 발광하는 검붉은 피막."""
     S = (2, 21)
 
     def P(x, y):
-        return (S[0] + x * k, S[1] + y * k)
-    wrist = P(10, 13)
-    tips = [P(19, 24), P(24, 14), P(24.5, 3), P(20, -6), P(12, -11)]
+        # 펼친 양 끝은 어깨 16px 기준 약 2.5~2.6블록으로 잡는다.
+        return (S[0] + x * 0.73, S[1] + y * 0.85)
+    wrist = P(10.8, 13.4)
+    tips = [P(20.5, 24), P(24.6, 15), P(24, 3.6), P(20, -6.7), P(12.2, -11)]
     body = P(0.5, -9)
     # 피막 윤곽: 손가락 끝 사이를 손목 쪽으로 파인 호로 이음 (물결 끝)
-    def scallop(a, b, n=6, sag=0.28):
+    def scallop(a, b, sag, n=6):
         out = []
         for i in range(1, n):
             u = i / n
@@ -241,27 +241,33 @@ def lava_wings(m):
     outline = [S, wrist]
     chain = tips + [body]
     outline.append(tips[0])
-    for a, b in zip(chain, chain[1:]):
-        outline += scallop(a, b) + [b]
+    for a, b, sag in zip(chain, chain[1:], (0.19, 0.31, 0.22, 0.29, 0.20)):
+        outline += scallop(a, b, sag) + [b]
     inside = lambda x, y: poly_in(outline, x, y)
-    MEM, MEM2, LAVA, HOT = R('#b8321e'), R('#3a1214'), R('#ff7a24'), R('#ffd060')
-
-    def crack(x, y):
-        # 손가락 사이 가운데로 갈라진 녹은 균열 (가지 친 번개 모양)
-        a = math.atan2(y - wrist[1], x - wrist[0])
-        r = math.hypot(x - wrist[0], y - wrist[1])
-        wob = math.sin(r * 1.3 + a * 7) * 0.05
-        return any(abs(a - (math.atan2(t1[1] - wrist[1], t1[0] - wrist[0]) + math.atan2(t2[1] - wrist[1], t2[0] - wrist[0])) / 2 - wob) < 0.02 + 0.003 * r / 3
-                   for t1, t2 in zip(tips, tips[1:])) and 3 < r
+    MEM, MEM2, LAVA, HOT = R('#853124'), R('#421b20'), R('#f7732a'), R('#ffd27c')
+    arcs = []
+    for i, (upper, lower) in enumerate(zip(tips, tips[1:])):
+        tx, ty = (upper[0] + lower[0]) / 2, (upper[1] + lower[1]) / 2
+        dx, dy = tx - wrist[0], ty - wrist[1]
+        length = math.hypot(dx, dy)
+        nx, ny = -dy / length, dx / length
+        points = [(wrist[0] + dx * u + nx * turn, wrist[1] + dy * u + ny * turn)
+                  for u, turn in ((0.22, 0.2), (0.4, -0.65), (0.52, 0.35), (0.73, -0.25))]
+        arcs.extend(zip(points, points[1:]))
+        if i in (1, 3):
+            arcs.append((points[2], (points[2][0] + dx * 0.09 + nx * 1.4, points[2][1] + dy * 0.09 + ny * 1.4)))
 
     def fill_front(t, x, y):
-        # 바깥(등 뒤에서 보이는) 피막: 손목 근처 진홍 → 끝으로 갈수록 검붉게 식음, 녹은 균열은 손목 쪽이 노랗게 뜨거움
+        # 뒤에서 보이는 피막에 갈라진 균열과 손가락 주변의 어두운 고랑을 칠한다.
         d = math.hypot(x - wrist[0], y - wrist[1])
-        if crack(x, y):
-            return pick(HOT if d < 6 else LAVA, 0.9 - 0.04 * d), True
-        if d < 13 and h3(math.floor(x), math.floor(y), 0, 77) > 0.985:
-            return pick(LAVA, 0.4), True  # 피막 속 불씨 점
-        return pick(MEM if d < 11 else MEM2, (0.2 - 0.07 * d if d < 11 else 0.9 - 0.04 * d) + form(t, 0.2, 0.2, 0.1) + tex_jitter(t, 5, 0.3)), False
+        vein = min(seg_d(x, y, a, b) for a, b in arcs)
+        if vein < 0.48:
+            return pick(HOT if d < 5 else LAVA, 0.75 - 0.03 * d), True
+        rib = min(seg_d(x, y, wrist, tp) for tp in tips)
+        texture = form(t, 0.21, 0.18, 0.05) + tex_jitter(t, 4, 0.16)
+        if vein < 1.25:
+            return pick(MEM, 0.56 + texture), False
+        return pick(MEM if d < 13 else MEM2, texture + 0.26 - 0.025 * d - (0.27 if rib < 1.5 else 0)), False
 
     def fill_back(t, x, y):
         d = math.hypot(x - wrist[0], y - wrist[1])
@@ -273,27 +279,30 @@ def lava_wings(m):
         tip = m.bone(f'cwing_{s}_tip', w, pivot=(side * wrist[0], wrist[1], WZ))
         ins_in = lambda x, y: inside(x, y) and x < split
         ins_out = lambda x, y: inside(x, y) and x >= split
-        for bone_, ins, x0, x1 in ((w, ins_in, 1, split), (tip, ins_out, split, 23)):
-            plane_box(m, bone_, side, x0, x1, 8, 44, WZ + 1, plane(ins, fill_back, '#1a0808'))
-            plane_box(m, bone_, side, x0, x1, 8, 44, WZ + 2, plane(ins, fill_front, '#ff6a1a', edge_glow=True))
+        for bone_, ins, x0, x1 in ((w, ins_in, 1, split), (tip, ins_out, split, 21)):
+            plane_box(m, bone_, side, x0, x1, 8, 44, WZ + 0.65, plane(ins, fill_back, '#1a1017'))
+            plane_box(m, bone_, side, x0, x1, 8, 44, WZ + 2.25, plane(ins, fill_front, '#471a22'))
         # 팔뼈 (어깨→손목) 2칸 굵기, 손가락 뼈 1칸: 피막 앞에 도드라지게
         L = math.hypot(wrist[0] - S[0], wrist[1] - S[1])
         arm = m.bone(f'arm_{s}w', w, pivot=(side * S[0], S[1], WZ), rot=(0, 0, side * math.degrees(math.atan2(wrist[1] - S[1], wrist[0] - S[0]))))
-        m.box(arm, (side_x(side, S[0], L), S[1] - 1, WZ + 1.5), (L, 2, 2), bone('#3a2a2a', 1))
+        m.box(arm, (side_x(side, S[0], L), S[1] - 1, WZ + 1.5), (L, 2, 2), bone('#42292d', 1))
+        m.box(arm, (side_x(side, S[0] + 1, L - 2), S[1] + 0.3, WZ + 3.05), (L - 2, 1, 1), bone('#72504a', 17))
         for k in (0.35, 0.65):  # 앞날 가시
-            m.box(arm, (side_x(side, S[0] + L * k, 1), S[1] + 1, WZ + 2), (1, 2, 1), bone('#e8dcc4', 20 + int(k * 10)))
-        m.box(tip, (side_x(side, wrist[0] - 1.5, 4), wrist[1] - 1.5, WZ + 1), (4, 4, 3), bone('#4a3434', 2))  # 손목 마디
-        m.box(tip, (side_x(side, wrist[0] - 1, 1), wrist[1] + 2.5, WZ + 2), (1, 4, 1), bone('#f0e4cc', 3))  # 뼈 발톱 (위로)
+            m.box(arm, (side_x(side, S[0] + L * k, 1), S[1] + 1, WZ + 2), (1, 2, 1), bone('#b39279', 20 + int(k * 10)))
+        m.box(tip, (side_x(side, wrist[0] - 1.5, 3), wrist[1] - 1.4, WZ + 1), (3, 3, 3), bone('#513338', 2))
+        m.box(tip, (side_x(side, wrist[0] - 0.8, 1), wrist[1] + 1.6, WZ + 2.35), (1, 3, 1), bone('#d3a88d', 3))
+        m.box(tip, (side_x(side, wrist[0] - 1.15, 1), wrist[1] + 4.25, WZ + 2.1), (1, 1, 1), bone('#e0baa0', 23))
         for i, tp in enumerate(tips):
             ln = math.hypot(tp[0] - wrist[0], tp[1] - wrist[1])
             ang = math.degrees(math.atan2(tp[1] - wrist[1], tp[0] - wrist[0]))
             f = m.bone(f'finger_{s}{i}', tip, pivot=(side * wrist[0], wrist[1], WZ), rot=(0, 0, side * ang))
-            m.box(f, (side_x(side, wrist[0], ln), wrist[1] - 0.5, WZ + 2.4), (ln, 1, 1), bone('#3a2a2a', 4 + i))
-            m.box(f, (side_x(side, wrist[0] + ln - 0.5, 2), wrist[1] - 0.5, WZ + 2.2), (2, 1, 1), bone('#f0e4cc', 10 + i))  # 끝 발톱
+            m.box(f, (side_x(side, wrist[0], ln), wrist[1] - 0.5, WZ + 3.05), (ln, 1, 1), bone('#533237', 4 + i))
+            m.box(f, (side_x(side, wrist[0] + 1, ln * 0.5), wrist[1] - 0.45, WZ + 3.5), (ln * 0.5, 1, 0.5), bone('#795048', 30 + i))
+            m.box(f, (side_x(side, wrist[0] + ln - 0.35, 1), wrist[1] - 0.5, WZ + 2.9), (1, 1, 1), bone('#cba58c', 10 + i))
         body_l = math.hypot(body[0] - wrist[0], body[1] - wrist[1])
         f = m.bone(f'finger_{s}5', w, pivot=(side * wrist[0], wrist[1], WZ),
                    rot=(0, 0, side * math.degrees(math.atan2(body[1] - wrist[1], body[0] - wrist[0]))))
-        m.box(f, (side_x(side, wrist[0], body_l), wrist[1] - 0.5, WZ + 2.4), (body_l, 1, 1), bone('#3a2a2a', 9))
+        m.box(f, (side_x(side, wrist[0], body_l), wrist[1] - 0.5, WZ + 3.05), (body_l, 1, 1), bone('#533237', 9))
 
 
 def glass_butterfly(m):
@@ -461,20 +470,26 @@ def quiver_belt(m):
         m.box(q, (x - 0.25, 25, z - 0.25), (1, 1.5, 1), plain('#f0f0f0'))
 
 
-def tail(m, cols, segs, up):
+def tail(m, cols, segs, turns):
     prev, z, y = None, 2, 12.5
-    for i, (w, ln) in enumerate(segs):
-        prev = m.bone(f'tail{i}', prev, pivot=(0, y, z), rot=(up[i], 0, 0))
-        m.box(prev, (-w / 2, y - w / 2, z), (w, w, ln), fur(cols[i], 1 + i))
+    for i, ((w, ln), (pitch, yaw), color) in enumerate(zip(segs, turns, cols, strict=True)):
+        prev = m.bone(f'tail{i}', prev, pivot=(0, y, z), rot=(pitch, yaw, 0))
+        m.box(prev, (-w / 2, y - w / 2, z), (w, w, ln), fur(color, 1 + i))
         z += ln
 
 
 def fox_tail(m):
-    tail(m, ['#ff8a3d', '#ff8a3d', '#ff9a50', '#f4ecdc'], [(2, 2), (3, 3), (3.5, 3), (2.5, 2)], [-10, -15, -10, -5])
+    # 허리에서 대각선으로 내려오며 풍성해지고, 넓은 크림색 끝이 뒤에서도 남는다.
+    tail(m, ['#d76631', '#eb7734', '#ff9a50', '#f4ecdc', '#e9dcc9'],
+         [(2, 2), (3, 3), (4, 3), (3, 2), (2, 1)],
+         [(16, 30), (9, 14), (10, -3), (7, -9), (3, -7)])
 
 
 def cat_tail(m):
-    tail(m, ['#1a1a1a'] * 5, [(1.5, 3), (1.5, 3), (1.5, 3), (1.5, 2), (1.5, 2)], [20, -25, -30, -30, -20])
+    # 여우와 반대쪽에서 늘어졌다가 꼬리 끝만 위로 둥글게 말린다.
+    tail(m, ['#211f27', '#28242f', '#2f2838', '#3a2f42', '#3e3346'],
+         [(2, 2), (2, 3), (1, 3), (1, 2), (1, 2)],
+         [(27, -32), (14, -13), (-26, -5), (-37, 4), (-35, 15)])
 
 
 def pixel_balloon(m):
