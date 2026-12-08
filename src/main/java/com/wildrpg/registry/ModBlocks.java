@@ -25,6 +25,9 @@ public final class ModBlocks {
 	/** 2단계 감정사 책상 (감정사 NPC 대신). */
 	public static final Block APPRAISER_DESK = register("appraiser_desk", SoundType.WOOD);
 
+	/** 은행 금고: 예금·출금 화면. */
+	public static final Block BANK_VAULT = register("bank_vault", SoundType.METAL);
+
 	private ModBlocks() {
 	}
 

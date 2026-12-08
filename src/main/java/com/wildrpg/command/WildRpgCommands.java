@@ -42,6 +42,10 @@ public final class WildRpgCommands {
 						com.wildrpg.collection.CollectionService.open(ctx.getSource().getPlayerOrException());
 						return 1;
 					}))
+					.then(literal("bank").executes(ctx -> {
+						com.wildrpg.economy.BankService.open(ctx.getSource().getPlayerOrException());
+						return 1;
+					}))
 					.then(literal("skills").executes(ctx -> {
 						com.wildrpg.skill.SkillService.open(ctx.getSource().getPlayerOrException());
 						return 1;

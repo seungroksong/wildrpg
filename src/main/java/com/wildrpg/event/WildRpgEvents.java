@@ -14,6 +14,7 @@ import com.wildrpg.data.GameData.MobReward;
 import com.wildrpg.data.GameData.OreReward;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
+import com.wildrpg.economy.BankService;
 import com.wildrpg.forge.AppraiserService;
 import com.wildrpg.forge.ForgeService;
 import com.wildrpg.skill.SkillService;
@@ -105,7 +106,7 @@ public final class WildRpgEvents {
 			BlockState state = level.getBlockState(hit.getBlockPos());
 			Block block = state.getBlock();
 			boolean ours = block == ModBlocks.MARKET_STALL || block == ModBlocks.QUEST_BOARD || block == ModBlocks.FORGE_ANVIL
-					|| block == ModBlocks.APPRAISER_DESK;
+					|| block == ModBlocks.APPRAISER_DESK || block == ModBlocks.BANK_VAULT;
 			if (ours && !player.isShiftKeyDown()) {
 				if (player instanceof ServerPlayer sp) {
 					if (block == ModBlocks.MARKET_STALL) {
@@ -114,6 +115,8 @@ public final class WildRpgEvents {
 						QuestService.open(sp);
 					} else if (block == ModBlocks.APPRAISER_DESK) {
 						AppraiserService.open(sp);
+					} else if (block == ModBlocks.BANK_VAULT) {
+						BankService.open(sp);
 					} else {
 						ForgeService.open(sp);
 					}
@@ -156,6 +159,7 @@ public final class WildRpgEvents {
 			}
 			if (tick % 1200 == 0) {
 				BossSpawner.naturalTick(server);
+				BankService.tick(server);
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					QuestService.ensureToday(player);
 				}

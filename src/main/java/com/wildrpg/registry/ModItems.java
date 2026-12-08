@@ -63,6 +63,8 @@ public final class ModItems {
 					output.accept(ModBlocks.MARKET_STALL);
 					output.accept(ModBlocks.QUEST_BOARD);
 					output.accept(ModBlocks.FORGE_ANVIL);
+					output.accept(ModBlocks.APPRAISER_DESK);
+					output.accept(ModBlocks.BANK_VAULT);
 					for (Item item : ALL) {
 						output.accept(item);
 					}

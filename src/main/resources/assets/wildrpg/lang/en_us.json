@@ -490,5 +490,15 @@
   "message.wildrpg.boss.pat.gust": "Gust — sidestep the blast!",
   "message.wildrpg.boss.pat.bats": "Bat swarm",
   "message.wildrpg.boss.pat.decoys": "Decoys — find the real one!",
-  "message.wildrpg.boss.pat.summon": "Summon — kill the minions first!"
+  "message.wildrpg.boss.pat.summon": "Summon — kill the minions first!",
+  "block.wildrpg.bank_vault": "Bank Vault",
+  "gui.wildrpg.bank.title": "Village Bank",
+  "gui.wildrpg.bank.wallet": "Wallet",
+  "gui.wildrpg.bank.balance": "Savings",
+  "gui.wildrpg.bank.next": "Tomorrow's interest: +%s coins",
+  "gui.wildrpg.bank.rule": "1%% a day · up to %s · safe on death",
+  "gui.wildrpg.bank.deposit": "Deposit",
+  "gui.wildrpg.bank.withdraw": "Withdraw",
+  "gui.wildrpg.bank.all": "All",
+  "message.wildrpg.bank.interest": "Bank interest +%s coins (savings %s)"
 }

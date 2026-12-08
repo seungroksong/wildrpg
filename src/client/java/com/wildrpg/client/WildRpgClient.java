@@ -83,6 +83,7 @@ public class WildRpgClient implements ClientModInitializer {
 				case "forge" -> mc.gui.setScreen(new ForgeScreen(json));
 				case "skills" -> mc.gui.setScreen(new SkillScreen(json));
 				case "appraiser" -> mc.gui.setScreen(new AppraiserScreen(json));
+				case "bank" -> mc.gui.setScreen(new com.wildrpg.client.screen.BankScreen(json));
 				case "wardrobe" -> mc.gui.setScreen(new com.wildrpg.client.screen.WardrobeScreen(json));
 				default -> WildRpgMod.LOGGER.warn("Unknown screen {}", payload.screen());
 			}

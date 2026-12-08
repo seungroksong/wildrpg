@@ -84,6 +84,12 @@ public final class ModAttachments {
 					.copyOnDeath()
 	);
 
+	/** 은행 계좌 (잔액, 마지막으로 이자를 계산한 게임 날짜). 사망해도 유지, 서버 전용. */
+	public static final AttachmentType<BankAccount> BANK = AttachmentRegistry.create(
+			WildRpgMod.id("bank"),
+			builder -> builder.initializer(() -> BankAccount.EMPTY).persistent(BankAccount.CODEC).copyOnDeath()
+	);
+
 	private ModAttachments() {
 	}
 
@@ -96,5 +102,13 @@ public final class ModAttachments {
 				Codec.LONG.fieldOf("day").forGetter(ExploreLog::day),
 				Codec.LONG.listOf().fieldOf("chunks").forGetter(ExploreLog::chunks)
 		).apply(i, ExploreLog::new));
+	}
+
+	public record BankAccount(long balance, long lastDay) {
+		public static final BankAccount EMPTY = new BankAccount(0, -1);
+		public static final Codec<BankAccount> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.LONG.fieldOf("balance").forGetter(BankAccount::balance),
+				Codec.LONG.fieldOf("last_day").forGetter(BankAccount::lastDay)
+		).apply(i, BankAccount::new));
 	}
 }

@@ -139,6 +139,14 @@ public final class DevShots {
 			weapon(mc, id.substring(7), k);
 			return;
 		}
+		if (id.startsWith("gui:")) {
+			gui(mc, id.substring(4), k);
+			return;
+		}
+		if (id.startsWith("block:")) {
+			block(mc, id.substring(6), k);
+			return;
+		}
 		if (id.equals("hitbox:prismarine_kraken")) {
 			krakenHitbox(mc, k);
 			return;
@@ -329,6 +337,43 @@ public final class DevShots {
 				mc.options.keyUse.setDown(false);
 				body = Float.NaN;
 			}
+			default -> {
+			}
+		}
+	}
+
+	/**
+	 * gui:<rpg 하위 명령>[><동작>=<값>] — /rpg 명령으로 화면을 열고(필요하면 동작 패킷 하나 보내고) 화면째 찍음.
+	 * 예: gui:bank>bank_deposit=1000
+	 */
+	private static void gui(Minecraft mc, String spec, int k) {
+		String[] parts = spec.split(">", 2);
+		switch (k) {
+			case 0 -> {
+				cmd(mc, "rpg admin addcoins 5000");
+				prepareWeaponCamera(mc);
+			}
+			case 10 -> cmd(mc, "rpg " + parts[0]);
+			case 25 -> {
+				if (parts.length > 1) {
+					String[] act = parts[1].split("=", 2);
+					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+							new com.wildrpg.network.Payloads.RpgAction(act[0], act.length > 1 ? act[1] : ""));
+				}
+			}
+			case 45 -> pending = 1;
+			case 60 -> mc.gui.setScreen(null);
+			default -> {
+			}
+		}
+	}
+
+	/** block:<블록 id> — 블록을 3칸 앞에 놓고 비스듬히 가까이 1장. */
+	private static void block(Minecraft mc, String blockId, int k) {
+		switch (k) {
+			case 0 -> cmd(mc, "setblock " + x + " " + y + " " + (z + 4) + " " + blockId);
+			case 10 -> view(mc, 1.4, 2.0, 6.0, 0, -1.1, 4); // tp facing 은 발 기준이라 목표를 눈높이 차만큼 낮춤
+			case 40 -> cmd(mc, "setblock " + x + " " + y + " " + (z + 4) + " air");
 			default -> {
 			}
 		}
