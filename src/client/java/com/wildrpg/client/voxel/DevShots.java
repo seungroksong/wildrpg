@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
- * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆) (예: frost_lich,mount:dire_wolf).
+ * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆), mount:<id>+armor(철 말 갑옷 입혀서) (예: frost_lich,mount:dire_wolf).
  * 결과는 run/screenshots/ 에 찍힌 순서대로 보스마다 넓게·가까이 두 장.
  */
 public final class DevShots {
@@ -135,7 +135,11 @@ public final class DevShots {
 		switch (k) {
 			case 0 -> {
 				if (id.contains(":")) {
-					cmd(mc, "summon wildrpg:" + types(id).get(0) + " " + (x + 0.5) + " " + y + " " + (z + 12.5) + " {NoAI:1b,NoGravity:1b,Rotation:[180f,0f],Model:\"" + id.substring(id.indexOf(':') + 1) + "\"}");
+					// mount:<id>+armor 면 몸통 칸에 철 말 갑옷을 입혀 세움
+					boolean armored = id.endsWith("+armor");
+					String model = id.substring(id.indexOf(':') + 1).replace("+armor", "");
+					cmd(mc, "summon wildrpg:" + types(id).get(0) + " " + (x + 0.5) + " " + y + " " + (z + 12.5) + " {NoAI:1b,NoGravity:1b,Rotation:[180f,0f],Model:\"" + model
+							+ "\"" + (armored ? ",Tame:1b,equipment:{body:{id:\"minecraft:iron_horse_armor\",count:1}}" : "") + "}");
 				} else {
 					cmd(mc, "rpg admin summon " + id);
 				}
@@ -174,7 +178,7 @@ public final class DevShots {
 
 	private static List<String> types(String id) {
 		if (id.startsWith("mount:")) {
-			String m = id.substring(6);
+			String m = id.substring(6).replace("+armor", "");
 			return List.of(m.equals("void_wyvern") || m.equals("storm_griffon") ? "flying_mount" : "ground_mount");
 		}
 		if (id.startsWith("pet:")) {
