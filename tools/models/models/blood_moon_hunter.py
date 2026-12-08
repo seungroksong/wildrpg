@@ -1,5 +1,5 @@
-"""핏빛 달의 사냥꾼 (보스, 변명자 뼈대, 크기 1.2). 긴 붉은 코트, 챙 넓은 모자, 붉은 눈, 오른손 낫과 왼손 사냥총."""
-from kit import plain, cloth, plate, glow, face, wood, humanoid, trim
+"""핏빛 달의 사냥꾼 (보스, 변명자 뼈대, 크기 1.8). 긴 붉은 코트, 챙 넓은 모자, 붉은 눈, 오른손 낫과 왼손 사냥총."""
+from kit import plain, cloth, plate, glow, face, wood, humanoid, trim, Scaled
 from vox import Model
 
 COAT = '#7a2630'
@@ -10,7 +10,8 @@ STEEL = '#8a8e96'
 
 
 def build():
-    m = Model('blood_moon_hunter', 'bosses', seed=20, scale=1 / 1.2)
+    m0 = Model('blood_moon_hunter', 'bosses', seed=20, scale=1 / 1.8)
+    m = Scaled(m0, 1.8 / 1.2)  # 보스 크기를 1.2→1.8 로 키움: 픽셀 수를 늘려 도트 크기 유지
     g = humanoid(m, 37, {'head': face(plain(SKIN), [(1, 5, 2, 1, BLOOD, True)]),
                          'body': trim(cloth(COAT, 1), '#c9a24a', top=False), 'arm': cloth(COAT, 2), 'leg': plain('#2a2430')})
     yb, bw, bh, bd, hs, top, ax, aw = g['yb'], g['bw'], g['bh'], g['bd'], g['hs'], g['top'], g['ax'], g['aw']
@@ -30,4 +31,9 @@ def build():
     gun = m.bone('gun', 'arm_l', pivot=(ax, yb + bh - 13, 0), rot=(-70, 0, 0))
     m.box(gun, (ax - 1, yb + bh - 22, -1), (2, 10, 2), plate('#3a3a40', 8, rivet=False))
     m.box(gun, (ax - 1.5, yb + bh - 15, -1.5), (3, 4, 3), wood('#5a3d26', 9))
-    return m
+    # 보스 실루엣: 땅까지 끌리는 찢어진 코트 자락 + 큰 낫날
+    cape = m.bone('cape', 'body', pivot=(0, yb + bh - 2, bd / 2))
+    m.box(cape, (-bw / 2 - 2, 0, bd / 2 + 0.5), (bw + 4, yb + bh - 2, 1), cloth(COAT, 20, ragged=True, lv=-0.3))
+    m.box(sc, (-ax - 1, yb + bh + 1, -20), (2, 3, 9), plate(STEEL, 21, rivet=False))
+    m.box(sc, (-ax - 1, yb + bh - 3, -22), (2, 5, 3), plate(STEEL, 22, rivet=False))
+    return m0

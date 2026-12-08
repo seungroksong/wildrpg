@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 
 /**
  * tools/models 가 만든 JSON (assets/wildrpg/voxel/&lt;id&gt;.json) 으로 뼈대를 짓고, 뼈 이름 규칙으로 움직임:
- * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동) · leg_[lr]N(여러 다리) · tentacleI_J · orbit(회전) · cape · crown · lantern.
+ * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동) · leg_[lr]N(여러 다리) · tentacleI_J · orbit(회전) · cape · crown · lantern · cwing_l/r(_tip)(등 날개 펼침·접힘).
  */
 public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	private final List<ModelPart> legsA = new ArrayList<>();
@@ -39,13 +39,16 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	public final float scale;
 	/** 꾸미기 모델이 플레이어 머리를 따라가는지 (JSON "attach":"head"), 아니면 몸통. */
 	public final boolean onHead;
+	/** 등 꾸미기인지 (JSON "attach":"back", 몸통을 따라감). 겉날개를 입으면 숨김. */
+	public final boolean onBack;
 
-	private VoxelModel(ModelPart root, Map<String, ModelPart> parts, boolean glow, float scale, boolean onHead) {
+	private VoxelModel(ModelPart root, Map<String, ModelPart> parts, boolean glow, float scale, String attach) {
 		super(root, RenderTypes::entityCutout);
 		this.parts = parts;
 		this.glow = glow;
 		this.scale = scale;
-		this.onHead = onHead;
+		this.onHead = "head".equals(attach);
+		this.onBack = "back".equals(attach);
 		for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
 			String n = e.getKey();
 			// 대각선 다리끼리 같은 박자 (네발) / 왼·오른 반대 박자 (두발)
@@ -96,7 +99,7 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 			Map<String, ModelPart> parts = new HashMap<>();
 			collect(root, names, parts);
 			return new VoxelModel(root, parts, o.has("glow") && o.get("glow").getAsBoolean(), o.has("scale") ? o.get("scale").getAsFloat() : 1F,
-					o.has("attach") && o.get("attach").getAsString().equals("head"));
+					o.has("attach") ? o.get("attach").getAsString() : "");
 		} catch (Exception e) {
 			throw new IllegalStateException("복셀 모델을 못 읽음: " + id, e);
 		}
@@ -163,6 +166,22 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 		ModelPart crown = parts.get("crown");
 		if (crown != null) {
 			crown.y += Mth.sin(t * 0.1F) * 0.6F;
+		}
+		// 등 날개 꾸미기 cwing_l/r(+_tip): 완전 전개 모양으로 그려 두고, 접을 때 뿌리는 뒤로 젖히고 바깥 관절은 더 꺾음 (기획서 12-1)
+		float fold = 1F - s.spread;
+		float flapC = Mth.sin(t * 0.35F) * 0.22F * s.spread;
+		for (int side = -1; side <= 1; side += 2) {
+			String n = side > 0 ? "cwing_l" : "cwing_r";
+			ModelPart w = parts.get(n);
+			if (w != null) {
+				w.yRot -= side * fold * 0.45F;
+				w.zRot -= side * (flapC - fold * 0.25F);
+			}
+			ModelPart tip = parts.get(n + "_tip");
+			if (tip != null) {
+				tip.yRot -= side * fold * 0.8F;
+				tip.zRot -= side * flapC * 0.6F;
+			}
 		}
 		ModelPart lantern = parts.get("lantern");
 		if (lantern != null) {

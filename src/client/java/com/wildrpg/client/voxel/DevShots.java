@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
- * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(입고 앞·뒤 3인칭) (예: frost_lich,mount:dire_wolf).
+ * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆) (예: frost_lich,mount:dire_wolf).
  * 결과는 run/screenshots/ 에 찍힌 순서대로 보스마다 넓게·가까이 두 장.
  */
 public final class DevShots {
@@ -19,7 +19,10 @@ public final class DevShots {
 	private static final List<String> BOSSES = ENV == null || ENV.equals("1")
 			? BossDefs.ALL.stream().map(BossDef::id).filter(id -> !id.equals("eclipse_twin")).toList()
 			: List.of(ENV.split(","));
-	private static final int PER = 90;
+	private static final int PER = 110;
+	/** NaN 이 아니면 매 틱 몸통·머리를 이 방향으로 고정 (카메라는 yRot 방향): 뒤 3/4·옆 모습을 찍으려고. */
+	private static float body = Float.NaN;
+	private static float camYaw;
 	private static int tick;
 	private static int pending;
 	private static int x;
@@ -63,15 +66,49 @@ public final class DevShots {
 			return;
 		}
 		String id = BOSSES.get(i);
-		if (id.startsWith("wear:")) {
+		if (!Float.isNaN(body)) {
+			mc.player.setYRot(camYaw);
+			mc.player.yRotO = camYaw;
+			mc.player.yBodyRot = mc.player.yBodyRotO = mc.player.yHeadRot = mc.player.yHeadRotO = body;
+		}
+		if (id.startsWith("wear:") || id.startsWith("wing:")) {
+			boolean wing = id.startsWith("wing:");
 			switch (k) {
 				case 0 -> {
+					body = Float.NaN;
 					cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 160 10");
 					mc.player.getAbilities().flying = false;
+					cmd(mc, "rpg admin unequipall");
+					boolean big = wing || id.endsWith("_wings") || id.endsWith("butterfly");
+					cmd(mc, "attribute @s minecraft:camera_distance base set " + (big ? 2.6 : id.endsWith("_tail") ? 2.4 : 1.7));
 				}
-				case 5 -> cmd(mc, "rpg admin equip " + id.substring(5));
-				case 30 -> shot(mc, CameraType.THIRD_PERSON_FRONT);
-				case 55 -> shot(mc, CameraType.THIRD_PERSON_BACK);
+				case 8 -> {
+					cmd(mc, "rpg admin equip " + id.substring(5));
+					// tp 직후 몸통이 늦게 돌아 날개가 비틀려 보이지 않게 고정
+					body = 160;
+					camYaw = 160;
+				}
+				default -> {
+				}
+			}
+			if (!wing) {
+				if (k == 30) {
+					shot(mc, CameraType.THIRD_PERSON_FRONT);
+				} else if (k == 55) {
+					shot(mc, CameraType.THIRD_PERSON_BACK);
+				}
+				return;
+			}
+			// 접힘(땅) 뒤 3/4 · 옆 → 공중에 띄워 펼침 뒤 3/4 · 옆
+			switch (k) {
+				case 22, 70 -> pose(mc, 160, 35);
+				case 40, 90 -> pose(mc, 160, 90);
+				case 55 -> {
+					body = Float.NaN;
+					cmd(mc, "tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 6.5) + " 160 10");
+					mc.player.getAbilities().flying = true;
+				}
+				case 105 -> body = Float.NaN;
 				default -> {
 				}
 			}
@@ -163,6 +200,14 @@ public final class DevShots {
 		// tp 는 발 위치: 눈높이(1.62)만큼 내려서 카메라가 dy 에 오게
 		cmd(mc, "tp @s " + (x + 0.5 + dx) + " " + (y + Math.max(0, dy - 1.62)) + " " + (z + 0.5 + dz) + " facing " + (x + 0.5 + fx) + " " + (y + fy) + " " + (z + 0.5 + fz));
 		shot(mc, CameraType.FIRST_PERSON);
+	}
+
+	/** 몸은 bodyYaw 로 두고 카메라만 off 도 돌려 3인칭 뒤에서 찍음 (35 = 뒤 3/4, 90 = 옆). */
+	private static void pose(Minecraft mc, float bodyYaw, float off) {
+		body = bodyYaw;
+		camYaw = bodyYaw + off;
+		mc.player.setXRot(12);
+		shot(mc, CameraType.THIRD_PERSON_BACK);
 	}
 
 	private static void cmd(Minecraft mc, String c) {

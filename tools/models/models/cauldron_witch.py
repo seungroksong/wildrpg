@@ -1,5 +1,5 @@
-"""진흙늪의 가마솥 마녀 (보스, 마녀 뼈대, 크기 1.4). 등에 끓는 가마솥을 맨 굽은 실루엣, 맹그로브 지팡이, 솥의 독거품만 발광."""
-from kit import plain, plate, cloth, glow, face, wood, humanoid
+"""진흙늪의 가마솥 마녀 (보스, 마녀 뼈대, 크기 1.8). 등에 끓는 가마솥을 맨 굽은 실루엣, 맹그로브 지팡이, 솥의 독거품만 발광."""
+from kit import plain, plate, cloth, glow, face, wood, humanoid, Scaled
 from vox import Model
 
 SKIN = '#86a05e'
@@ -10,7 +10,8 @@ IRON = '#2e2e33'
 
 
 def build():
-    m = Model('cauldron_witch', 'bosses', seed=14, scale=1 / 1.4)
+    m0 = Model('cauldron_witch', 'bosses', seed=14, scale=1 / 1.8)
+    m = Scaled(m0, 1.8 / 1.4)  # 보스 크기를 1.4→1.8 로 키움: 픽셀 수를 늘려 도트 크기 유지
     g = humanoid(m, 34, {'head': face(plain(SKIN), [(1, 4, 2, 1, '#f2e25a', True)], mouth=(3, 7, '#3a2a22', 1)),
                          'body': cloth(ROBE, 1), 'arm': cloth(ROBE, 2), 'leg': cloth('#3b3328', 3)}, wide=1.1)
     m.by['body'].rot = (-14, 0, 0)
@@ -43,4 +44,9 @@ def build():
     m.box(st, (ax - 1, 0, -5), (2, 36, 2), wood('#6b3f2a', 11))
     m.box(st, (ax - 2, 34, -6), (4, 4, 4), wood('#5a3322', 12))
     m.box(st, (ax + 1, 37, -5), (3, 2, 2), wood('#5a3322', 13))
-    return m
+    # 보스 실루엣: 솥에 꽂힌 큰 국자 + 솥 둘레 해골 장식
+    m.box(pot, (3, yb + 9, z0 + 4), (2, 14, 2), wood('#6b3f2a', 20))
+    m.box(pot, (2, yb + 22, z0 + 3), (4, 2, 4), plate(IRON, 21, rivet=False))
+    for x in (-6, 4):
+        m.box(pot, (x, yb + 2, z0 + 13), (3, 3, 1), plain('#e0d6c0', 0.4))
+    return m0

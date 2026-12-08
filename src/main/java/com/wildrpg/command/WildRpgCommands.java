@@ -91,6 +91,13 @@ public final class WildRpgCommands {
 										com.wildrpg.collection.CollectionService.equip(p, id);
 										return 1;
 									})))
+							.then(literal("unequipall").executes(ctx -> {
+								ServerPlayer p = ctx.getSource().getPlayerOrException();
+								for (String tab : com.wildrpg.collection.Collectibles.TABS) {
+									com.wildrpg.collection.CollectionService.unequip(p, tab);
+								}
+								return 1;
+							}))
 							.then(literal("unlockall").executes(ctx -> {
 								ServerPlayer p = ctx.getSource().getPlayerOrException();
 								for (com.wildrpg.collection.Collectibles.Entry e : com.wildrpg.collection.Collectibles.ALL) {
