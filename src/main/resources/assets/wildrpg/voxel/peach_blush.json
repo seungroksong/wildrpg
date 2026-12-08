@@ -1,0 +1,1 @@
+{"texture":[64,32],"bones":[{"name":"blush","parent":null,"pivot":[0.0,-2.0,0.0],"rot":[-0.0,0.0,-0.0],"cubes":[[-4.0,-1.0,-4.6,2,1,1,0,0],[2.0,-1.0,-4.6,2,1,1,7,0]]}],"glow":false,"scale":1.0,"attach":"head"}

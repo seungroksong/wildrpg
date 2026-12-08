@@ -2,6 +2,7 @@ package com.wildrpg.collection;
 
 import com.wildrpg.collection.Collectibles.Entry;
 import com.wildrpg.data.CollectionData;
+import com.wildrpg.registry.ModAttachments;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.MinecraftServer;
@@ -14,7 +15,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 꾸미기 연출 (기획서 12절). 능력치 없음.
- * shortcut: 머리·얼굴·등·허리·무기 스킨은 복셀 모델 없이 부위 자리의 테마 파티클로만 보입니다. 모델이 나오면 렌더 레이어로 교체.
+ * 머리·얼굴·등·허리는 입은 id 를 WORN 으로 모든 클라이언트에 보내 복셀 모델로 그리고(클라이언트 CosmeticLayer), 파티클은 곁들임.
+ * shortcut: 무기 스킨은 아직 타격 파티클로만 보입니다.
  */
 public final class CosmeticEffects {
 	private static final ParticleOptions SET_A = new DustParticleOptions(0x9B4DFF, 1.2F);
@@ -30,6 +32,9 @@ public final class CosmeticEffects {
 				continue;
 			}
 			CollectionData d = CollectionService.get(p);
+			if (tick % 10 == 0) {
+				syncWorn(p, d);
+			}
 			if (d.equipped().isEmpty()) {
 				continue;
 			}
@@ -97,6 +102,21 @@ public final class CosmeticEffects {
 		Entry w = entry(CollectionService.get(p), "weapon");
 		if (w != null) {
 			level.sendParticles(w.fx(), victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
+		}
+	}
+
+	private static final String[] WORN_TABS = {"head", "face", "back", "waist"};
+
+	private static void syncWorn(ServerPlayer p, CollectionData d) {
+		java.util.List<String> worn = new java.util.ArrayList<>();
+		for (String tab : WORN_TABS) {
+			String id = d.equipped(tab);
+			if (id != null) {
+				worn.add(id);
+			}
+		}
+		if (!worn.equals(p.getAttachedOrElse(ModAttachments.WORN, java.util.List.of()))) {
+			p.setAttached(ModAttachments.WORN, java.util.List.copyOf(worn));
 		}
 	}
 

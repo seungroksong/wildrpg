@@ -35,7 +35,7 @@ public class VoxelRenderer<T extends Mob> extends MobRenderer<T, VoxelRenderStat
 		return MODELS.computeIfAbsent(id, k -> Optional.ofNullable(VoxelModel.load(k))).isPresent();
 	}
 
-	private static VoxelModel get(String id) {
+	static VoxelModel get(String id) {
 		if (!exists(id)) {
 			throw new IllegalStateException("복셀 모델 없음: " + id);
 		}

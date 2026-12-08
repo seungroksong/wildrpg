@@ -37,12 +37,15 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	public final boolean glow;
 	/** 모델 전체 크기 배율 (JSON 의 scale). */
 	public final float scale;
+	/** 꾸미기 모델이 플레이어 머리를 따라가는지 (JSON "attach":"head"), 아니면 몸통. */
+	public final boolean onHead;
 
-	private VoxelModel(ModelPart root, Map<String, ModelPart> parts, boolean glow, float scale) {
+	private VoxelModel(ModelPart root, Map<String, ModelPart> parts, boolean glow, float scale, boolean onHead) {
 		super(root, RenderTypes::entityCutout);
 		this.parts = parts;
 		this.glow = glow;
 		this.scale = scale;
+		this.onHead = onHead;
 		for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
 			String n = e.getKey();
 			// 대각선 다리끼리 같은 박자 (네발) / 왼·오른 반대 박자 (두발)
@@ -92,7 +95,8 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 			ModelPart root = LayerDefinition.create(mesh, tex.get(0).getAsInt(), tex.get(1).getAsInt()).bakeRoot();
 			Map<String, ModelPart> parts = new HashMap<>();
 			collect(root, names, parts);
-			return new VoxelModel(root, parts, o.has("glow") && o.get("glow").getAsBoolean(), o.has("scale") ? o.get("scale").getAsFloat() : 1F);
+			return new VoxelModel(root, parts, o.has("glow") && o.get("glow").getAsBoolean(), o.has("scale") ? o.get("scale").getAsFloat() : 1F,
+					o.has("attach") && o.get("attach").getAsString().equals("head"));
 		} catch (Exception e) {
 			throw new IllegalStateException("복셀 모델을 못 읽음: " + id, e);
 		}

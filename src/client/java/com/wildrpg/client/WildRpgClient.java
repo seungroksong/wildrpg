@@ -11,7 +11,10 @@ import com.wildrpg.client.screen.QuestScreen;
 import com.wildrpg.client.screen.RpgScreen;
 import com.wildrpg.client.screen.ShopScreen;
 import com.wildrpg.client.screen.SkillScreen;
+import com.wildrpg.client.voxel.CosmeticLayer;
 import com.wildrpg.client.voxel.VoxelRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import com.wildrpg.collection.CompanionEntities;
 import com.wildrpg.forge.ForgeService;
 import com.wildrpg.network.Payloads;
@@ -58,6 +61,11 @@ public class WildRpgClient implements ClientModInitializer {
 		BossRenderers.init();
 		EntityRendererRegistry.register(CompanionEntities.FLYING_MOUNT, ctx -> new VoxelRenderer<>(ctx, "void_wyvern", 1.6F));
 		EntityRendererRegistry.register(CompanionEntities.GROUND_MOUNT, ctx -> new VoxelRenderer<>(ctx, "dire_wolf", 0.8F));
+		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+			if (renderer instanceof AvatarRenderer<?> avatar) {
+				helper.register(new CosmeticLayer(avatar));
+			}
+		});
 		EntityRendererRegistry.register(CompanionEntities.PET, ctx -> new VoxelRenderer<>(ctx, "spore_buddy", 0.35F));
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, WildRpgMod.id("rpg_hud"), RpgHud::extract);
 

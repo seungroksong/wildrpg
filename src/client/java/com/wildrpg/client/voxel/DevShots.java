@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
- * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭) (예: frost_lich,mount:dire_wolf).
+ * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(입고 앞·뒤 3인칭) (예: frost_lich,mount:dire_wolf).
  * 결과는 run/screenshots/ 에 찍힌 순서대로 보스마다 넓게·가까이 두 장.
  */
 public final class DevShots {
@@ -38,6 +38,7 @@ public final class DevShots {
 		}
 		tick++;
 		if (tick == 40) {
+			mc.options.pauseOnLostFocus = false; // 창이 뒤로 가도 일시정지 메뉴가 안 뜨게
 			x = mc.player.getBlockX();
 			y = mc.player.getBlockY();
 			z = mc.player.getBlockZ();
@@ -62,6 +63,20 @@ public final class DevShots {
 			return;
 		}
 		String id = BOSSES.get(i);
+		if (id.startsWith("wear:")) {
+			switch (k) {
+				case 0 -> {
+					cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 160 10");
+					mc.player.getAbilities().flying = false;
+				}
+				case 5 -> cmd(mc, "rpg admin equip " + id.substring(5));
+				case 30 -> shot(mc, CameraType.THIRD_PERSON_FRONT);
+				case 55 -> shot(mc, CameraType.THIRD_PERSON_BACK);
+				default -> {
+				}
+			}
+			return;
+		}
 		if (id.startsWith("ride:")) {
 			switch (k) {
 				case 0 -> {

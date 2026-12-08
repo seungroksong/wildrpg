@@ -56,9 +56,10 @@ class Bone:
 
 
 class Model:
-    def __init__(self, name, group, seed=1, scale=1.0):
+    def __init__(self, name, group, seed=1, scale=1.0, attach=None):
         """scale: 게임에서 모델 전체 크기 배율 (텍셀 밀도는 그대로 두고 크기만 키울 때)."""
         self.name, self.group, self.seed, self.scale = name, group, seed, scale
+        self.attach = attach  # 꾸미기: 'head' 면 플레이어 머리를, 'body' 면 몸통을 따라감
         self.bones = []
         self.by = {}
         self.tex_w = self.tex_h = 0
@@ -188,7 +189,7 @@ class Model:
         d = os.path.join(ASSETS, 'voxel')
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, self.name + '.json'), 'w', encoding='utf-8') as f:
-            json.dump({**self.to_json(), 'glow': bool((self.glow[..., 3] > 0).any()), 'scale': self.scale}, f, separators=(',', ':'))
+            json.dump({**self.to_json(), 'glow': bool((self.glow[..., 3] > 0).any()), 'scale': self.scale, **({'attach': self.attach} if self.attach else {})}, f, separators=(',', ':'))
         td = os.path.join(ASSETS, 'textures', 'entity', 'voxel')
         os.makedirs(td, exist_ok=True)
         Image.fromarray(self.tex, 'RGBA').save(os.path.join(td, self.name + '.png'))
