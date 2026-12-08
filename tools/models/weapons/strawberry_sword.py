@@ -92,6 +92,6 @@ def build():
                       ((13.2, 30.0, 8.2), 'sprinkle2', 45)):
         w.cbox(p, (.5, 1.4, .5), mat, ('z', a))
 
-    w.hold(third_rot=(0, -90, 12), third_scale=.72, first_rot=(0, -90, 20), first_scale=.5,
+    w.hold(third_rot=(0, -90, -35), third_scale=.55, first_rot=(0, -90, 20), first_scale=.38,
            first_shift=(1.1, 2.6, 1.1), third_shift=(0, 2.0, .5))
     return w
