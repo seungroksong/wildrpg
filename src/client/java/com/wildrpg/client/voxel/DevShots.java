@@ -257,8 +257,11 @@ public final class DevShots {
 		return id.equals("nebula_eclipse_twins") ? List.of(id, "eclipse_twin") : List.of(id);
 	}
 
-	/** 세워 둔 보스 중 가장 큰 키 (크기 속성 포함). 못 찾으면 2. */
+	/** 촬영 거리를 정할 기준 높이. 전갈은 키보다 앞뒤 길이가 훨씬 길다. */
 	private static float height(Minecraft mc, String id) {
+		if (id.equals("basalt_scorpion")) {
+			return 4.8F;
+		}
 		float h = 0;
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e != mc.player && e.distanceToSqr(x + 0.5, y, z + 12.5) < 30) {
