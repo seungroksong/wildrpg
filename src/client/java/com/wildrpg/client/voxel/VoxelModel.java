@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 
 /**
  * tools/models 가 만든 JSON (assets/wildrpg/voxel/&lt;id&gt;.json) 으로 뼈대를 짓고, 뼈 이름 규칙으로 움직임:
- * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동) · leg_[lr]N(여러 다리) · tentacleI_J · orbit(회전) · cape · crown · lantern · cwing_l/r(_tip)(등 날개 펼침·접힘).
+ * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동) · leg_[lr]N(여러 다리) · tentacleI_J · orbit(회전) · cape · crown · lantern · cwing_l/r(_tip)(등 날개 펼침·접힘) · armor*(갑옷 입으면 보임) · wheel_*(구르기).
  */
 public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	private final List<ModelPart> legsA = new ArrayList<>();
@@ -34,6 +34,9 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	/** 촉수 tentacle{i}_{j}: 위상 i, 마디 j. */
 	private final Map<ModelPart, float[]> tentacles = new java.util.HashMap<>();
 	private final Map<String, ModelPart> parts;
+	/** armor* 뼈: 갑옷 입었을 때만 보임. wheel_* 뼈: 걸음에 맞춰 굴러감. */
+	private final List<ModelPart> armor = new ArrayList<>();
+	private final List<ModelPart> wheels = new ArrayList<>();
 	public final boolean glow;
 	/** 모델 전체 크기 배율 (JSON 의 scale). */
 	public final float scale;
@@ -51,6 +54,11 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 		this.onBack = "back".equals(attach);
 		for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
 			String n = e.getKey();
+			if (n.startsWith("armor")) {
+				armor.add(e.getValue());
+			} else if (n.startsWith("wheel_")) {
+				wheels.add(e.getValue());
+			}
 			// 대각선 다리끼리 같은 박자 (네발) / 왼·오른 반대 박자 (두발)
 			if (n.equals("leg_r") || n.equals("leg_fl") || n.equals("leg_br")) {
 				legsA.add(e.getValue());
@@ -127,6 +135,12 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 		}
 		for (ModelPart p : legsB) {
 			p.xRot -= walk;
+		}
+		for (ModelPart p : armor) {
+			p.visible = s.armored;
+		}
+		for (ModelPart p : wheels) {
+			p.xRot -= pos * 0.8F;
 		}
 		ModelPart head = parts.get("head");
 		if (head != null) {

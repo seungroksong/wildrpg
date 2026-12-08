@@ -56,6 +56,7 @@ public class VoxelRenderer<T extends Mob> extends MobRenderer<T, VoxelRenderStat
 		super.extractRenderState(e, s, partial);
 		String id = e instanceof CompanionEntities.Modelled m ? m.model() : "";
 		s.model = id.isEmpty() || !exists(id) ? fixed : id;
+		s.armored = e.isWearingBodyArmor();
 		s.attackTicks = e instanceof IronGolem g && g.getAttackAnimationTick() > 0 ? g.getAttackAnimationTick() - partial : 0;
 	}
 
