@@ -1,0 +1,147 @@
+"""이끼 거인 (보스, 골렘 뼈대). 이끼 낀 조약돌 몸, 비대칭 팔(오른쪽 바위 주먹 / 왼쪽 수정 팔), 가슴의 초록 수정 코어."""
+from paint import ramp, pick, form, tex_jitter, cells, vnoise, h3, ao, with_decal
+from vox import Model
+
+STONE = ramp('#7b7f75', spread=0.17)
+DEEP = ramp('#4e524c', spread=0.18)
+MOSS = ramp('#557a3a', spread=0.15, hue=0.06)
+VINE = ramp('#3f6e2c', spread=0.16)
+CRYSTAL = ramp('#4fe08a', spread=0.2, hue=0.03)
+FLOWER = ramp('#e8d36a', spread=0.15)
+
+
+def stone(moss=1.0, base=STONE, cell=5.5, seed=3):
+    """조약돌 + 이끼 덮개. moss: 위에서 얼마나 깊이 이끼가 흘러내리는지 (0 = 없음)."""
+    def m(t):
+        p = t.p
+        if moss > 0 and t.face != 'bottom':
+            if t.face == 'top':
+                cover = vnoise(p, 3, seed + 7) > 0.55 - 0.12 * moss
+                depth = 0
+            else:
+                depth = t.cube.top() - p[1]
+                drip = 5 if h3(p[0] + 0.5 * (t.face in ('front', 'back')), 0, p[2] + 0.5 * (t.face in ('west', 'east')), seed + 9) > 0.86 else 0
+                thr = moss * (0.6 + 2.4 * vnoise(p, 2.6, seed + 5) + drip)
+                cover = depth < thr
+            if cover:
+                lv = (vnoise(p, 2.2, seed + 11) - 0.5) * 2.2 + tex_jitter(t, seed, 0.4)
+                lv += 0.6 if t.face == 'top' else (0.3 if t.fy == 0 else -0.2)
+                if t.face != 'top' and depth > thr - 1.2:
+                    lv -= 0.9
+                return pick(MOSS, lv), False
+        d1, d2, cid = cells(p, cell, seed)
+        if d2 - d1 < 0.9:
+            return pick(base, -2.0 + form(t, 0.3, 0.3, 0) * 0.5), False
+        lv = (cid - 0.5) * 0.8 + (0.7 - d1 / cell) * 0.9 + form(t, 0.6, 0.6, 0.3) + tex_jitter(t, seed, 0.18) + ao(t, 0, 8, 0.6)
+        if d2 - d1 < 1.6 and h3(cid * 97, 0, 0) > 0.4:
+            lv -= 0.5
+        return pick(base, lv), False
+    return m
+
+
+def crystal(t):
+    """테두리는 어두운 수정, 안쪽만 발광."""
+    if t.face == 'bottom':
+        return pick(CRYSTAL, -1.5), False
+    edge = t.fx == 0 or t.fx == t.fw - 1
+    lv = 1.0 if t.face == 'top' else (0.4 - 1.6 * t.fy / max(1, t.fh) - (0.6 if edge else 0))
+    return pick(CRYSTAL, lv + (0.8 if t.fy == 0 and not edge else 0)), True
+
+
+def vine(t):
+    leaf = h3(t.p[0], t.p[1], t.p[2], 21) > 0.62
+    if leaf:
+        return pick(MOSS, 1.2 + tex_jitter(t, 4, 0.3)), False
+    return pick(VINE, form(t, 0.4, 0.3, 0) + tex_jitter(t, 5, 0.5)), False
+
+
+def flower(t):
+    if t.face == 'top':
+        return pick(FLOWER, 0.5 + (0.8 if (t.fx + t.fy) % 2 else 0)), False
+    return pick(VINE, 0.4), False
+
+
+def eyes(t):
+    """얼굴 앞면: 가로로 긴 발광 눈 두 개 + 아래 어두운 입 틈."""
+    if t.face != 'front':
+        return None
+    fx, fy, fw = t.fx, t.fy, t.fw
+    if fy == 3 and (1 <= fx <= 3 or fw - 4 <= fx <= fw - 2):
+        return pick(CRYSTAL, 1.6), True
+    if fy == 4 and (fx in (2, fw - 3)):
+        return pick(CRYSTAL, 0.2), True
+    if fy == 7 and 3 <= fx <= fw - 4:
+        return pick(DEEP, -2), False
+    return None
+
+
+def build():
+    m = Model('moss_colossus', 'bosses', seed=3)
+    body = m.bone('body', pivot=(0, 16, 1))
+    # 골반·허리는 좁게, 가슴은 넓고 앞으로 굽은 골렘 체형
+    m.box(body, (-8, 13, -3), (16, 6, 9), stone(0.2, DEEP))
+    m.box(body, (-9, 18, -4), (18, 6, 11), stone(0.3))
+    chest = m.bone('chest', body, pivot=(0, 23, 1), rot=(-8, 0, 0))
+    m.box(chest, (-12, 23, -6), (24, 13, 14), stone(0.9))
+    m.box(chest, (-10, 35, 0), (20, 3, 9), stone(2.0, seed=5))
+    # 가슴 수정 코어: 어두운 돌 테두리 + 수정 세 개
+    m.box(chest, (-5, 22, -8), (10, 2, 2), stone(0, DEEP))
+    m.box(chest, (-5, 30, -8), (10, 2, 2), stone(0.6, DEEP))
+    m.box(chest, (-5, 24, -8), (2, 6, 2), stone(0, DEEP))
+    m.box(chest, (3, 24, -8), (2, 6, 2), stone(0, DEEP))
+    m.box(chest, (-3, 24, -7), (6, 6, 1), lambda t: (pick(CRYSTAL, -1.6), False))
+    core = m.bone('core', chest, pivot=(0, 24, -8))
+    m.box(core, (-1.5, 24.5, -10), (3, 5, 3), crystal)
+    shard = m.bone('core_shard_r', chest, pivot=(-2, 25, -8), rot=(0, 0, 30))
+    m.box(shard, (-3, 25, -9), (2, 3, 2), crystal)
+    shard = m.bone('core_shard_l', chest, pivot=(2, 25, -8), rot=(0, 0, -25))
+    m.box(shard, (1, 25, -9), (2, 3, 2), crystal)
+    # 등 바위 + 등에서 솟은 수정
+    m.box(chest, (-10, 27, 8), (8, 9, 4), stone(1.2, seed=8))
+    m.box(chest, (2, 25, 8), (8, 11, 4), stone(1.2, seed=9))
+    for i, (x, z, h, r) in enumerate([(-5, 3, 7, (-20, 0, 20)), (5, 5, 5, (-25, 0, -25)), (0, 8, 4, (-40, 0, 5))]):
+        b = m.bone(f'back_crystal_{i}', chest, pivot=(x, 38, z), rot=r)
+        m.box(b, (x - 1, 38, z - 1), (2, h, 2), crystal)
+    # 덩굴: 가슴 아래에서 늘어짐
+    for x, y0, h in [(-11, 17, 6), (-7, 20, 3), (8, 18, 5)]:
+        m.box(chest, (x, y0, -7), (1, h, 1), vine)
+    # 머리: 어깨 사이 앞쪽에 낮게 박힌 머리
+    head = m.bone('head', chest, pivot=(0, 35, -5))
+    m.box(head, (-5, 33, -14), (10, 10, 9), with_decal(stone(0.5, seed=12), eyes))
+    m.box(head, (-6, 40, -15), (12, 2, 3), stone(1.5, seed=13))
+    m.box(head, (-4, 31, -13), (8, 2, 6), stone(0, DEEP))
+    m.box(head, (-4, 43, -12), (8, 1, 6), stone(3))
+    for x, h in [(-3, 3), (2, 4)]:
+        m.box(head, (x, 31 - h, -13), (1, h, 1), vine)
+    sprout = m.bone('sprout', head, pivot=(1, 44, -9), rot=(0, 0, -15))
+    m.box(sprout, (1, 44, -9), (1, 4, 1), vine)
+    m.box(sprout, (-1, 47, -9), (2, 1, 1), lambda t: (pick(MOSS, 1.3), False))
+    m.box(sprout, (2, 48, -9), (2, 1, 1), lambda t: (pick(MOSS, 1.6), False))
+    m.box(head, (-3, 44, -8), (1, 1, 1), flower)
+    # 다리
+    for side, name in ((-1, 'leg_r'), (1, 'leg_l')):
+        leg = m.bone(name, body, pivot=(6 * side, 15, 1))
+        x0 = -10 if side < 0 else 2
+        m.box(leg, (x0, 3, -3), (8, 12, 8), stone(0.4, seed=20 + side))
+        m.box(leg, (x0 - 1, 0, -5), (10, 4, 10), stone(0.2, DEEP, seed=22 + side))
+        for k in range(3):
+            m.box(leg, (x0 - 0.5 + k * 3.5, 0, -7), (3, 3, 2), stone(0, DEEP, cell=2.5, seed=24))
+    # 오른팔: 이끼 덮인 어깨받이 + 큰 바위 주먹
+    arm = m.bone('arm_r', chest, pivot=(-15, 34, 1), rot=(0, 0, -6))
+    m.box(arm, (-24, 29, -6), (12, 7, 13), stone(2.5, seed=30))
+    m.box(arm, (-21, 20, -3), (7, 12, 7), stone(0.5, seed=31))
+    m.box(arm, (-22, 11, -4), (9, 10, 9), stone(0.6, seed=32))
+    m.box(arm, (-24, 0, -6), (13, 12, 12), stone(0.8, seed=33))
+    for k in range(3):
+        m.box(arm, (-23 + k * 4, 4, -7), (3, 4, 1), stone(0, cell=2.5, seed=34))
+    m.box(arm, (-23, 23, -6), (1, 8, 1), vine)
+    # 왼팔: 수정이 돋은 팔
+    arm = m.bone('arm_l', chest, pivot=(15, 34, 1), rot=(0, 0, 6))
+    m.box(arm, (12, 29, -5), (10, 6, 11), stone(2.0, seed=40))
+    m.box(arm, (13, 20, -3), (7, 12, 7), stone(0.4, seed=41))
+    m.box(arm, (12, 11, -4), (9, 10, 9), stone(0.4, seed=42))
+    m.box(arm, (11, 1, -5), (11, 10, 11), stone(0.5, seed=43))
+    for i, (y, z, h, r) in enumerate([(15, -1, 6, (0, 0, -40)), (19, 2, 4, (20, 0, -55)), (12, 3, 3, (-15, 0, -35))]):
+        b = m.bone(f'arm_crystal_{i}', arm, pivot=(21, y, z), rot=r)
+        m.box(b, (20, y, z - 1), (2, h, 2), crystal)
+    return m

@@ -4,6 +4,7 @@ import com.wildrpg.boss.BossDef;
 import com.wildrpg.boss.BossDefs;
 import com.wildrpg.boss.BossEvoker;
 import com.wildrpg.boss.BossRegistry;
+import com.wildrpg.client.voxel.VoxelRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.ElderGuardianRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -30,7 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.spider.Spider;
 
-/** 보스 렌더러: 바닐라 뼈대 + 테마 색 입히기 (크기는 SCALE 속성으로). 복셀 모델이 나오면 교체. */
+/** 보스 렌더러: 복셀 모델(assets/wildrpg/voxel/&lt;보스 id&gt;.json)이 있으면 그걸로, 없으면 아직 바닐라 뼈대 + 테마 색 (크기는 SCALE 속성으로). */
 final class BossRenderers {
 	private BossRenderers() {
 	}
@@ -38,6 +39,10 @@ final class BossRenderers {
 	static void init() {
 		for (BossDef def : BossDefs.ALL) {
 			int tint = 0xFF000000 | def.tint();
+			if (VoxelRenderer.exists(def.id())) {
+				reg(def, ctx -> new VoxelRenderer<>(ctx, def.id(), 1.0F));
+				continue;
+			}
 			switch (def.base()) {
 				case GOLEM -> reg(def, ctx -> new IronGolemRenderer(ctx) {
 					@Override

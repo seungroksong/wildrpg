@@ -181,7 +181,8 @@ public final class BossBrain {
 	}
 
 	public void onDeath(DamageSource source) {
-		if (decoy) {
+		// die() 는 클라이언트에서도 (사망 엔티티 이벤트로) 불림: 보상·정리는 서버에서만
+		if (decoy || !(mob.level() instanceof ServerLevel)) {
 			return;
 		}
 		if (source.getEntity() instanceof ServerPlayer p && !participants.contains(p.getUUID())) {
