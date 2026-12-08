@@ -217,6 +217,7 @@ public final class WildRpgEvents {
 			}
 		}
 		QuestService.progress(killer, QuestService.KILL, target -> target.equals(entityId), 1);
+		com.wildrpg.collection.CodexService.onMobKilled(killer, entityId);
 	}
 
 	/** 밤 배율(기획서 6절). 26.x 의 시간 API 이름이 바뀌면 여기만 고치면 됩니다. */

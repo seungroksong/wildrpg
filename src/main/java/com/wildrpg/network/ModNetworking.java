@@ -30,6 +30,8 @@ public final class ModNetworking {
 				QuestService.open(context.player());
 			} else if ("skills".equals(payload.screen())) {
 				SkillService.open(context.player());
+			} else if ("codex".equals(payload.screen())) {
+				com.wildrpg.collection.CodexService.open(context.player());
 			} else if ("wardrobe".equals(payload.screen())) {
 				com.wildrpg.collection.CollectionService.open(context.player());
 			}
@@ -38,6 +40,7 @@ public final class ModNetworking {
 			switch (payload.action()) {
 				case "learn_skill" -> SkillService.learn(context.player(), payload.arg());
 				case "appraise" -> AppraiserService.appraise(context.player());
+				case "codex_claim" -> com.wildrpg.collection.CodexService.claim(context.player(), payload.arg());
 				case "bank_deposit" -> com.wildrpg.economy.BankService.deposit(context.player(), payload.arg());
 				case "bank_withdraw" -> com.wildrpg.economy.BankService.withdraw(context.player(), payload.arg());
 				case "cos_buy" -> com.wildrpg.collection.CollectionService.buy(context.player(), payload.arg());

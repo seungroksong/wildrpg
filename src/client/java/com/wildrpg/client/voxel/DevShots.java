@@ -139,6 +139,15 @@ public final class DevShots {
 			weapon(mc, id.substring(7), k);
 			return;
 		}
+		if (id.startsWith("cmd:")) {
+			// 촬영 준비용 명령 묶음 ('|' 로 구분), 사진은 안 찍음
+			if (k == 0) {
+				for (String c : id.substring(4).split("[|]")) {
+					cmd(mc, c);
+				}
+			}
+			return;
+		}
 		if (id.startsWith("gui:")) {
 			gui(mc, id.substring(4), k);
 			return;
@@ -359,7 +368,9 @@ public final class DevShots {
 			}
 			case 10 -> cmd(mc, "rpg " + parts[0]);
 			case 25 -> {
-				if (parts.length > 1) {
+				if (parts.length > 1 && parts[1].startsWith("tab=")) {
+					com.wildrpg.client.screen.CodexScreen.showTab(parts[1].substring(4));
+				} else if (parts.length > 1) {
 					String[] act = parts[1].split("=", 2);
 					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
 							new com.wildrpg.network.Payloads.RpgAction(act[0], act.length > 1 ? act[1] : ""));
