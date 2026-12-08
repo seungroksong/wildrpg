@@ -23,12 +23,16 @@ import net.minecraft.util.Mth;
 
 /**
  * tools/models 가 만든 JSON (assets/wildrpg/voxel/&lt;id&gt;.json) 으로 뼈대를 짓고, 뼈 이름 규칙으로 움직임:
- * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동).
+ * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동) · leg_[lr]N(여러 다리) · tentacleI_J · orbit(회전) · cape · crown · lantern.
  */
 public final class VoxelModel extends EntityModel<VoxelRenderState> {
 	private final List<ModelPart> legsA = new ArrayList<>();
 	private final List<ModelPart> legsB = new ArrayList<>();
 	private final List<ModelPart> tail = new ArrayList<>();
+	/** 거미·전갈 다리 leg_l0, leg_r1 … : 번호·좌우가 엇갈리게 앞뒤로 휘두름. */
+	private final Map<ModelPart, Float> spiderLegs = new java.util.HashMap<>();
+	/** 촉수 tentacle{i}_{j}: 위상 i, 마디 j. */
+	private final Map<ModelPart, float[]> tentacles = new java.util.HashMap<>();
 	private final Map<String, ModelPart> parts;
 	public final boolean glow;
 	/** 모델 전체 크기 배율 (JSON 의 scale). */
@@ -46,6 +50,11 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 				legsA.add(e.getValue());
 			} else if (n.equals("leg_l") || n.equals("leg_fr") || n.equals("leg_bl")) {
 				legsB.add(e.getValue());
+			} else if (n.matches("leg_[lr][0-9]")) {
+				spiderLegs.put(e.getValue(), ((n.charAt(5) - '0') + (n.charAt(4) == 'l' ? 1 : 0)) % 2 == 0 ? 1F : -1F);
+			} else if (n.matches("tentacle[0-9]+_[0-9]+")) {
+				String[] ij = n.substring(8).split("_");
+				tentacles.put(e.getValue(), new float[] {Integer.parseInt(ij[0]), Integer.parseInt(ij[1])});
 			}
 		}
 		for (int i = 0; parts.containsKey("tail" + i); i++) {
@@ -129,6 +138,31 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 		for (int i = 0; i < tail.size(); i++) {
 			tail.get(i).yRot += Mth.sin(t * 0.12F - i * 0.7F) * (0.08F + 0.05F * i);
 			tail.get(i).xRot += Mth.sin(t * 0.09F - i * 0.5F) * 0.04F;
+		}
+		for (Map.Entry<ModelPart, Float> e : spiderLegs.entrySet()) {
+			e.getKey().yRot += e.getValue() * (Mth.cos(pos * 0.9F) * 0.4F * spd);
+		}
+		for (Map.Entry<ModelPart, float[]> e : tentacles.entrySet()) {
+			float i = e.getValue()[0];
+			float j = e.getValue()[1];
+			e.getKey().xRot += Mth.sin(t * 0.08F + i * 1.1F - j * 0.6F) * 0.12F;
+			e.getKey().zRot += Mth.cos(t * 0.07F + i * 1.3F - j * 0.6F) * 0.12F;
+		}
+		ModelPart orbit = parts.get("orbit");
+		if (orbit != null) {
+			orbit.yRot += t * 0.05F;
+		}
+		ModelPart cape = parts.get("cape");
+		if (cape != null) {
+			cape.xRot += 0.08F + Mth.sin(t * 0.07F) * 0.05F + spd * 0.3F;
+		}
+		ModelPart crown = parts.get("crown");
+		if (crown != null) {
+			crown.y += Mth.sin(t * 0.1F) * 0.6F;
+		}
+		ModelPart lantern = parts.get("lantern");
+		if (lantern != null) {
+			lantern.zRot += Mth.sin(t * 0.09F) * 0.1F;
 		}
 		ModelPart jaw = parts.get("jaw");
 		if (jaw != null) {
