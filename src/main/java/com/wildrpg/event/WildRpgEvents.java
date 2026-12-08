@@ -80,6 +80,7 @@ public final class WildRpgEvents {
 		{
 			SkillService.afterDamage(entity, source, blocked);
 			CosmeticEffects.onHit(entity, source);
+			EliteMobs.afterDamage(entity, source, damageTaken);
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof AbstractArrow arrow) {
@@ -149,6 +150,9 @@ public final class WildRpgEvents {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				SkillService.tick(player, tick);
 			}
+			if (tick % 10 == 0) {
+				EliteMobs.tick(server);
+			}
 			if (tick % 20 == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					trackExploration(player);
@@ -191,12 +195,19 @@ public final class WildRpgEvents {
 			Optional<MobReward> mob = table.mobs().stream().filter(m -> m.entityId().equals(entityId)).findFirst();
 			if (mob.isPresent()) {
 				MobReward m = mob.get();
-				if (killer.getRandom().nextDouble() < m.dropChance()) {
+				boolean elite = EliteMobs.isElite(entity);
+				if (elite || killer.getRandom().nextDouble() < m.dropChance()) {
 					int coins = m.minCoins() + killer.getRandom().nextInt(Math.max(1, m.maxCoins() - m.minCoins() + 1));
 					if (isNight(killer.level())) {
 						coins = (int) Math.round(coins * table.nightMultiplier());
 					}
+					if (elite) {
+						coins *= EliteMobs.COIN_MULTIPLIER;
+					}
 					RpgState.addCoins(killer, SkillService.mobCoins(killer, coins));
+				}
+				if (elite) {
+					EliteMobs.onKilled(entity, killer);
 				}
 				RpgState.addXp(killer, m.xp());
 			}

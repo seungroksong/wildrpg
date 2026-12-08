@@ -490,5 +490,11 @@
   "message.wildrpg.boss.pat.gust": "Gust — sidestep the blast!",
   "message.wildrpg.boss.pat.bats": "Bat swarm",
   "message.wildrpg.boss.pat.decoys": "Decoys — find the real one!",
-  "message.wildrpg.boss.pat.summon": "Summon — kill the minions first!"
+  "message.wildrpg.boss.pat.summon": "Summon — kill the minions first!",
+  "entity.wildrpg.elite": "★ Elite %s",
+  "elite.wildrpg.fire": "[Blaze]",
+  "elite.wildrpg.frost": "[Frost]",
+  "elite.wildrpg.thorns": "[Thorns]",
+  "elite.wildrpg.vampire": "[Vampire]",
+  "elite.wildrpg.swift": "[Swift]"
 }

@@ -18,7 +18,7 @@
       "com.wildrpg.client.WildRpgClient"
     ]
   },
-  "mixins": [{"config": "wildrpg.client.mixins.json", "environment": "client"}],
+  "mixins": ["wildrpg.mixins.json", {"config": "wildrpg.client.mixins.json", "environment": "client"}],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
