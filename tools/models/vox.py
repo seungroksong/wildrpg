@@ -56,8 +56,9 @@ class Bone:
 
 
 class Model:
-    def __init__(self, name, group, seed=1):
-        self.name, self.group, self.seed = name, group, seed
+    def __init__(self, name, group, seed=1, scale=1.0):
+        """scale: 게임에서 모델 전체 크기 배율 (텍셀 밀도는 그대로 두고 크기만 키울 때)."""
+        self.name, self.group, self.seed, self.scale = name, group, seed, scale
         self.bones = []
         self.by = {}
         self.tex_w = self.tex_h = 0
@@ -187,7 +188,7 @@ class Model:
         d = os.path.join(ASSETS, 'voxel')
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, self.name + '.json'), 'w', encoding='utf-8') as f:
-            json.dump({**self.to_json(), 'glow': bool((self.glow[..., 3] > 0).any())}, f, separators=(',', ':'))
+            json.dump({**self.to_json(), 'glow': bool((self.glow[..., 3] > 0).any()), 'scale': self.scale}, f, separators=(',', ':'))
         td = os.path.join(ASSETS, 'textures', 'entity', 'voxel')
         os.makedirs(td, exist_ok=True)
         Image.fromarray(self.tex, 'RGBA').save(os.path.join(td, self.name + '.png'))

@@ -34,8 +34,8 @@ public final class CompanionEntities {
 	}
 
 	public static void init() {
-		FLYING_MOUNT = reg("flying_mount", EntityType.Builder.of(FlyingMount::new, MobCategory.CREATURE).sized(2.4F, 1.9F)
-				.passengerAttachments(new Vec3(0, 1.6, 0.05)).clientTrackingRange(10));
+		FLYING_MOUNT = reg("flying_mount", EntityType.Builder.of(FlyingMount::new, MobCategory.CREATURE).sized(3.0F, 2.4F)
+				.passengerAttachments(new Vec3(0, 2.0, 0.05)).clientTrackingRange(10));
 		FabricDefaultAttributeRegistry.register(FLYING_MOUNT, HappyGhast.createAttributes());
 		PET = reg("pet", EntityType.Builder.of(Pet::new, MobCategory.CREATURE).sized(0.6F, 1.0F).clientTrackingRange(10));
 		FabricDefaultAttributeRegistry.register(PET, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.25));

@@ -66,6 +66,13 @@ public class VoxelRenderer<T extends Mob> extends MobRenderer<T, VoxelRenderStat
 	}
 
 	@Override
+	protected void scale(VoxelRenderState s, PoseStack pose) {
+		if (model.scale != 1F) {
+			pose.scale(model.scale, model.scale, model.scale);
+		}
+	}
+
+	@Override
 	public Identifier getTextureLocation(VoxelRenderState s) {
 		return texture(s.model, false);
 	}
