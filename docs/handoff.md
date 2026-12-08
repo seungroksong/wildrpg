@@ -100,6 +100,8 @@
 
 각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사진 직접 확인 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합). plan.md 맨 아래 작업 기록에 한 줄, 이 문서 5~7절도 같이 갱신.
 
+아트 도감과 기존 게임 화면을 비교해 폭풍 그리폰, 아기 고래, 별빛 해파리, 잿빛 군주의 왕관, 폭풍수호자 낡은 망토를 다시 모델링함. [탈것·펫 전후 비교](../design/models/screenshots/asset-polish-companions.jpg)와 [꾸미기 전후 비교](../design/models/screenshots/asset-polish-cosmetics.jpg) 참고.
+
 ## 8. 다른 AI에게 그대로 붙여 넣을 시작 문장
 
 > 깃허브 저장소 github.com/seungroksong/wildrpg 의 `docs/handoff.md`, `docs/ai-collab.md`, `docs/plan.md`를 순서대로 읽고, handoff.md 7절의 남은 일을 1번부터 이어서 해 줘. 마인크래프트 26.3 Fabric 모드이고 빌드는 내 PC에서 `gradlew.bat build`로 해. 바뀐 모습은 4-1절 자동 스크린샷으로 찍어서 보여 줘. 작업은 브랜치를 따로 만들어 PR로 올리고, 커밋 메시지 앞에 `[ChatGPT]`를 붙여. 9절의 함정은 꼭 지켜 줘.

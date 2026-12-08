@@ -17,13 +17,30 @@ def crown_band(m, b, mat, y=31.5, h=2):
 
 def ash_crown(m):
     b = m.bone('crown', pivot=(0, 32, 0))
-    crown_band(m, b, plate(GOLD, 1, rivet=False))
-    for x in (-4.5, -0.5, 3.5):
-        m.box(b, (x, 33.5, -5), (1, 2 if x != -0.5 else 3, 0.5), plate(GOLD, 2, rivet=False))
-        m.box(b, (x, 33.5, 4.5), (1, 2, 0.5), plate(GOLD, 3, rivet=False))
-    for x, z in ((-1, -5.3), (-3.5, -5.3), (2.5, -5.3)):
-        m.box(b, (x, 32, z), (1, 1, 0.5), glow('#ff8a3a'))
-    m.box(b, (-0.5, 36.5, -5), (1, 1, 0.5), glow('#ffc060'))
+    obsidian = rock('#30283d', 11, 2.3)
+    gold = plate('#b58443', 13, rivet=False)
+    for y, inset, rim in ((31.55, 0, gold), (32.55, -.14, obsidian), (33.55, 0, gold)):
+        for side in (-1, 1):
+            m.cbox(b, 0, y, side * (4.5 - inset), (10, 1, 1), rim)
+            m.cbox(b, side * (4.5 - inset), y, 0, (1, 1, 8), rim)
+    for side in (-1, 1):
+        for front in (-1, 1):
+            horn = m.bone(f'ash_horn_{side}_{front}', b, (side * 3.65, 33.3, front * 4.3),
+                          (11 * front, 0, -11 * side))
+            m.cbox(horn, side * 3.65, 33.3, front * 4.1, (3, 3, 2), obsidian)
+            m.cbox(horn, side * 3.85, 35.9, front * 4.15, (2, 2, 2), obsidian)
+            m.cbox(horn, side * 4.05, 37.65, front * 4.12, (1, 1, 1), gold)
+    for z in (-4.8, 4.8):
+        m.cbox(b, 0, 32.2, z, (3, 3, 2), obsidian)
+        m.cbox(b, 0, 34.45, z, (2, 2, 2), obsidian)
+        m.cbox(b, 0, 36.25, z, (1, 1, 1), gold)
+        m.cbox(b, 0, 32.7, z * 1.21, (1, 2, 1), glow('#f1a052', .15))
+    for x in (-5, 5):
+        m.cbox(b, x, 32.15, 0, (1, 2, 3), obsidian)
+        m.cbox(b, x, 33.8, 0, (1, 2, 1), gold)
+    sparks = m.bone('ash_fragments', b, pivot=(0, 35, 0))
+    for x, y, z, height in ((-3, 38.9, -3.4, 1), (1, 39.4, -4.65, 2), (4, 38.5, 1, 1), (-2, 39.05, 3.8, 1)):
+        m.cbox(sparks, x, y, z, (1, height, 1), plain('#f5be6c', .65))
 
 
 def deepslate_horns(m):
@@ -412,12 +429,48 @@ def twin_blades(m):
     m.box(b, (-4.5, 17, 2.1), (9, 1, 0.5), plain('#3a2a20'))
 
 
+def storm_cloth(color, seed, edge, tails):
+    textile = cloth(color, seed)
+
+    def material(t):
+        x, y, _ = t.p
+        hem = tails[min(len(tails) - 1, int(abs(x)))]
+        if y < hem:
+            return None
+        if t.face in ('front', 'back'):
+            if y <= hem + .9 or (abs(x) >= 4.7 and y < 18):
+                return edge, False
+            if t.face == 'back' and 7 <= y <= 15 and abs(x) < 3.8:
+                # 두 갈래 갈고리와 계단식 띠를 후면 천에 직접 수놓음.
+                for sx in (-1, 1):
+                    u = abs(x - 1.8 * sx)
+                    v = abs(y - 10.5 - sx)
+                    if .8 < u + .95 * v < 1.85 or (u < .5 and 2 <= v < 3.3):
+                        return (118, 157, 190), False
+        return textile(t)
+
+    return material
+
+
 def storm_cape(m):
     c = m.bone('cape', pivot=(0, 24, 2.2))
-    m.box(c, (-5, 4, 2.2), (10, 20, 1), trim(cloth('#1f2a5a', 1, ragged=True), '#cfe8ff', top=False))
-    m.box(c, (-5.5, 22.5, 1.5), (11, 1.5, 1.5), plain('#c8a050', 0.2))
-    for y, x in ((18, -2), (14, 1), (10, -1)):
-        m.box(c, (x, y, 3.25), (2, 1, 0.2), glow('#cfe8ff', -0.2))
+    under = storm_cloth('#24274c', 24, (126, 102, 130), (4, 5, 3, 5, 7, 10))
+    outer = storm_cloth('#354377', 25, (194, 154, 123), (7, 7, 8, 6, 9, 11))
+    m.box(c, (-5.5, 3, 2.8), (11, 20, 1), under)
+    m.box(c, (-5.5, 6, 3.95), (11, 16, 1), outer)
+    for i, (x, y, z, h, tilt) in enumerate(((-3.7, 8.5, 4.3, 13, -9), (-1.5, 8.2, 4.1, 14, -4),
+                                        (1.2, 8.5, 4.02, 14, 4), (3.8, 9.5, 4.35, 12, 8))):
+        fold = m.bone(f'mantle_fold_{i}', c, (x, y + h, z), (-5, 0, tilt))
+        m.cbox(fold, x, y, z, (2, h, 1), cloth('#425381', 26, lv=-.05))
+
+    collar = m.bone('mantle_collar', pivot=(0, 23, 2.8), rot=(-9, 0, 0))
+    m.box(collar, (-5.5, 21, 3.65), (11, 3, 2), trim(cloth('#333961', 27), '#bb8d6e', top=False))
+    m.box(collar, (-4.5, 23.5, -.8), (9, 1, 6), cloth('#3e4975', 28))
+    m.box(collar, (1.5, 22.8, -3), (3, 1, 3), cloth('#3e4975', 29))
+    m.cbox(collar, 3, 21.8, -2.9, (3, 3, 1), plate('#aa7353', 30, rivet=False))
+    m.cbox(collar, 3, 22.45, -3.42, (2, 2, 1), plate('#e1ac67', 31, rivet=False))
+    m.cbox(collar, 3, 22.95, -3.88, (1, 1, 1), plain('#ffdb9e', .2))
+    m.cbox(collar, 3.5, 20.2, -2.93, (1, 2, 1), plain('#bd9063'))
 
 
 def bear_backpack(m):
@@ -511,6 +564,6 @@ def make(name):
     m = Model(name, 'cosmetics', seed=sum(map(ord, name)) % 97, attach=TABS.get(name, 'body'))
     box = m.box
     # 텍스처 칸은 정수: 얇은 판(0.5)은 1칸으로
-    m.box = lambda b, frm, size, mat: box(b, frm, tuple(max(1, round(v)) for v in size), mat)
+    m.box = lambda b, frm, size, mat, tag=None: box(b, frm, tuple(max(1, round(v)) for v in size), mat, tag)
     globals()[name](m)
     return m
