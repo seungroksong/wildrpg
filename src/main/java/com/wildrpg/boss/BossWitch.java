@@ -29,6 +29,10 @@ public class BossWitch extends Witch implements WildBoss {
 
 	@Override
 	protected void registerGoals() {
+		// 바닐라 마녀는 aiStep 에서 healRaidersGoal 필드를 씀: 만들어만 두고 목표에서는 빼야 서버가 안 터짐
+		super.registerGoals();
+		this.goalSelector.removeAllGoals(g -> true);
+		this.targetSelector.removeAllGoals(g -> true);
 		BossBrain.goals(this, this.goalSelector, this.targetSelector);
 	}
 

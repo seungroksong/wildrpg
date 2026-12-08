@@ -1,0 +1,42 @@
+"""현무암 용암 전갈 (보스, 거미 뼈대, 크기 2.2). 검은 현무암 마디 사이로 용암이 빛나고, 꼬리 끝 마그마 독침."""
+from kit import rock, seams, glow, face, plain, R
+from vox import Model
+
+BASALT = '#3d3638'
+LAVA = '#ff7a24'
+
+
+def shell(seed):
+    return seams(rock(BASALT, seed, 3.5, lv=0.4), LAVA, seed, 0.2, 3.5)
+
+
+def build():
+    m = Model('basalt_scorpion', 'bosses', seed=12, scale=1 / 2.2)
+    body = m.bone('body', pivot=(0, 14, 0))
+    for i, (z0, w, h) in enumerate([(-20, 20, 11), (-9, 24, 12), (2, 22, 11), (12, 18, 10)]):
+        m.box(body, (-w / 2, 9, z0), (w, h, 11 if i < 3 else 9), shell(i))
+        m.box(body, (-w / 2 + 2, 9 + h, z0 + 1), (w - 4, 2, 9 if i < 3 else 7), shell(i + 10))
+    m.box(body, (-8, 10, -27), (16, 8, 8), face(shell(20), [(2, 3, 2, 1, LAVA, True), (5, 2, 1, 1, LAVA, True)]))
+    # 집게 (팔)
+    for side, s in ((-1, 'r'), (1, 'l')):
+        arm = m.bone(f'arm_{s}', body, pivot=(side * 8, 13, -22), rot=(0, -25 * side, 0))
+        m.box(arm, (side * 8 - 3, 11, -38), (6, 5, 16), shell(30 + side))
+        m.box(arm, (side * 8 - 5, 9, -50), (10, 8, 12), shell(32 + side))
+        m.box(arm, (side * 8 - 4, 10, -60), (3, 5, 10), shell(34 + side))
+        m.box(arm, (side * 8 + 1, 10, -58), (3, 5, 8), shell(36 + side))
+        # 다리 4쌍: 옆으로 뻗었다가 아래로
+        for i, z in enumerate((-14, -5, 4, 12)):
+            leg = m.bone(f'leg_{s}{i}', body, pivot=(side * 11, 13, z), rot=(0, (12 - i * 10) * side, 22 * side))
+            x0 = 11 if side > 0 else -25
+            m.box(leg, (x0, 12, z - 1.5), (14, 3, 3), shell(40 + i))
+            low = m.bone(f'leg_{s}{i}_low', leg, pivot=(side * 24, 13, z), rot=(0, 0, -55 * side))
+            m.box(low, (side * 24 - 1.5, 0, z - 1), (3, 14, 2), shell(50 + i))
+    # 꼬리: 등 위로 말려 올라감 + 마그마 독침
+    prev, z0 = body, 21
+    for i, (w, ln, rx) in enumerate([(12, 9, 30), (10, 9, 35), (9, 9, 35), (8, 8, 35), (7, 8, 30), (6, 7, 30)]):
+        prev = m.bone(f'tail{i}', prev, pivot=(0, 15, z0), rot=(-rx, 0, 0))
+        m.box(prev, (-w / 2, 15 - w / 2 + 1, z0), (w, w - 1, ln), shell(60 + i))
+        z0 += ln
+    m.box(prev, (-3, 12, z0), (6, 6, 6), glow(LAVA))
+    m.box(prev, (-1, 18, z0 + 2), (2, 5, 2), glow('#ffd36a'))
+    return m
