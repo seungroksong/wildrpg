@@ -1,71 +1,96 @@
-"""딸기 롤케이크 대검: 크림을 짜 올린 롤케이크 칼날, 끝은 통딸기, 가드는 크림 구름과 리본."""
+"""딸기 롤케이크 대검: 크림 소용돌이 스펀지 날 양옆에 바삭한 웨하스 날, 초코 시럽 지그재그, 박힌 딸기 조각.
+끝은 크림 얹은 통딸기, 가드는 큰 리본과 마카롱 날개, 주위에 스프링클이 떠다님."""
+import math
+
 from wkit import Mat, Weapon
 
 
 def build():
     w = Weapon('strawberry_sword', '딸기 롤케이크 대검', [
-        Mat('sponge', 'cake', '#f2c27a'),
-        Mat('crust', 'cake', '#c9803f'),
+        Mat('sponge', 'cake', '#f4c67c'),
+        Mat('crust', 'cake', '#c47a3a'),
+        Mat('wafer', 'wrap', '#f3d58f'),
         Mat('cream', 'flat', '#fff6ea'),
-        Mat('pinkcream', 'flat', '#ffb3c8'),
-        Mat('berry', 'seeds', '#e8344e'),
+        Mat('pinkcream', 'flat', '#ffb0c6'),
+        Mat('choco', 'metal', '#5a2e1c'),
+        Mat('berry', 'seeds', '#e5304a'),
         Mat('leaf', 'flat', '#4fb548'),
         Mat('ribbon', 'metal', '#ff6f9e'),
+        Mat('macaron', 'cake', '#a8e0c8'),
         Mat('stick', 'wrap', '#f6d7a6'),
-        Mat('sugar', 'glow', '#fffbe8', glow=True),
+        Mat('sprinkle', 'glow', '#fff4a0', glow=True),
+        Mat('sprinkle2', 'glow', '#8fe9ff', glow=True),
+        Mat('sprinkle3', 'glow', '#ffa0e0', glow=True),
     ], grip=(8, -4, 8))
 
-    # 칼날 = 롤케이크: 스펀지 날, 가장자리는 구운 껍질, 앞뒤로 사선 크림 소용돌이
     def width(y):
-        return 10.5 - (y - 4) * .08
-    w.blade(4, 26.5, width, ('sponge', 'sponge', 'crust'), thick=(4.0, 3.2, 2.0), core=.5)
-    for z in (5.9, 10.1):
-        for y0 in (7.5, 13.5, 19.5):
+        return 8.2 if y < 18 else max(1, 8.2 * (28.5 - y) / 10.5)
+
+    # ---- 칼날: 스펀지 몸통 (가장자리 구운 껍질)
+    w.blade(4, 28.0, width, ('sponge', 'sponge', 'crust'), thick=(4.2, 3.4, 2.4), core=.55)
+    # 웨하스 날 테두리 (얇고 넓게, 위로 갈수록 뾰족 → 칼 모양)
+    def wafer(y):
+        return 11.0 if y < 18 else max(1, 11.0 * (29.5 - y) / 11.5)
+    w.blade(4.6, 29.5, wafer, ('wafer', 'wafer', 'crust'), thick=(1.4, 1.2, .8), core=.8)
+    for z, dz in ((5.85, -1), (10.15, 1)):
+        # 크림 소용돌이 띠 (사선)
+        for y0 in (7.0, 12.0, 17.0):
             wd = width(y0)
-            w.cbox((8, y0, z), (wd * 1.02, 1.7, .2), 'cream', ('z', 24))
-            w.cbox((8.3, y0 + 1.5, z), (wd * .86, 1.0, .16), 'pinkcream', ('z', 24))
-    # 양쪽 날: 크림 방울 + 반 딸기
-    for y in range(6, 26, 3):
-        hw = width(y) / 2
-        for side in (-1, 1):
-            w.cbox((8 + side * (hw + .5), y, 8), (2.0, 2.2, 3.0), 'cream')
-            if y % 6 == 0:
-                w.cbox((8 + side * (hw + 1.3), y + 1.4, 8), (1.6, 1.8, 1.8), 'berry')
-    # 크림 위 슈가 반짝이
-    for p in ((2.4, 9, 7.4), (13.6, 15, 8.6), (2.6, 21, 8.8), (13.5, 23.5, 7.2)):
-        w.cbox(p, (.6, .6, .6), 'sugar')
+            w.cbox((8, y0, z), (wd * 1.0, 1.8, .2), 'cream', ('z', 24))
+            w.cbox((8.3, y0 + 1.5, z), (wd * .84, 1.0, .16), 'pinkcream', ('z', 24))
+        # 초코 시럽 지그재그
+        pts = [(6.4, 24.4), (9.8, 23.0), (5.4, 21.4), (10.6, 19.8), (4.8, 18.4), (11.2, 17.0)]
+        for i in range(len(pts) - 1):
+            w.seg((*pts[i], z + dz * .15), (*pts[i + 1], z + dz * .15), .7, .2, 'choco', extend=.2)
+        # 박힌 딸기 조각 (빨강 테 + 흰 속)
+        for x, y in ((6.0, 9.8), (10.0, 14.6), (8.0, 20.4)):
+            w.box((x - 1.3, y - 1.3, z - .25 + dz * .1), (x + 1.3, y + 1.3, z + .25 + dz * .1), 'berry')
+            w.box((x - .6, y - .6, z - .3 + dz * .12), (x + .6, y + .6, z + .3 + dz * .12), 'pinkcream')
 
-    # 칼끝 = 통딸기 (아래 넓고 위로 뾰족) + 잎 왕관
-    for y, wd in ((26.0, 9.4), (27.4, 8.4), (28.6, 7.0), (29.8, 5.2), (30.8, 3.4), (31.6, 1.8)):
-        h = 1.4 if y < 29 else 1.0
-        w.box((8 - wd / 2, y, 8 - wd / 2.6), (8 + wd / 2, min(32, y + h), 8 + wd / 2.6), 'berry')
+    # ---- 칼끝: 크림 받침 + 통딸기 + 잎 왕관
+    for k, (s, h) in enumerate(((6.6, 1.0), (5.6, .9), (4.4, .8))):
+        y = 27.0 + k * .8
+        w.box((8 - s / 2, y, 8 - s / 2.2), (8 + s / 2, y + h, 8 + s / 2.2), 'cream')
+    for y, wd in ((29.0, 5.4), (29.7, 4.8), (30.4, 3.8), (31.0, 2.8), (31.5, 1.6)):
+        w.box((8 - wd / 2, y, 8 - wd / 2.4), (8 + wd / 2, min(32, y + .75), 8 + wd / 2.4), 'berry')
     for ang in (-60, -25, 25, 60):
-        w.cbox((8, 26.2, 8), (1.2, 4.2, 5.8), 'leaf', ('z', ang))
-    w.cbox((8, 26.4, 8), (5.6, 1.0, 9.6), 'leaf')
+        w.cbox((8, 29.0, 8), (1.0, 3.4, 5.0), 'leaf', ('z', ang))
 
-    # 가드: 크림 구름 + 양쪽 딸기 + 리본
-    w.box((2.0, 1.2, 5.4), (14.0, 4.0, 10.6), 'cream')
-    w.box((3.6, 3.6, 5.8), (12.4, 4.6, 10.2), 'pinkcream')
+    # ---- 가드: 크림 구름 + 큰 리본 + 마카롱 날개
+    w.box((1.6, 1.0, 5.2), (14.4, 4.0, 10.8), 'cream')
+    for x in (3.0, 6.0, 10.0, 13.0):
+        w.cbox((x, 4.2, 8), (2.4, 1.4, 4.6), 'cream')
+    w.box((3.4, 3.6, 5.6), (12.6, 4.4, 10.4), 'pinkcream')
     m = w.mark()
-    w.cbox((15.0, 2.6, 8), (3.4, 3.0, 3.4), 'cream')
-    w.cbox((17.4, 3.4, 8), (3.0, 3.4, 3.0), 'berry')
-    w.cbox((17.4, 5.4, 8), (2.4, .8, 2.4), 'leaf')
-    w.cbox((18.6, 2.0, 8), (1.4, 1.6, 2.6), 'berry')
+    # 마카롱 (두 겹 쿠키 + 크림)
+    for dy, mat in ((0, 'macaron'), (1.3, 'cream'), (2.0, 'macaron')):
+        h = 1.3 if mat == 'macaron' else .7
+        w.box((15.0, 1.0 + dy, 5.4), (19.6, 1.0 + dy + h, 10.6), mat)
+    w.cbox((20.8, 4.6, 8), (2.0, 2.2, 2.0), 'berry')
+    w.cbox((20.8, 6.0, 8), (1.4, .7, 1.4), 'leaf')
     w.mirror_x(w.since(m))
-    # 리본 (앞쪽): 매듭 + 날개 둘 + 꼬리
-    w.box((7.0, 1.4, 4.6), (9.0, 3.4, 5.6), 'ribbon')
-    m = w.mark()
-    w.seg((9, 2.4, 5.0), (12.2, 3.8, 5.0), 2.4, .8, 'ribbon')
-    w.seg((8.6, 1.6, 5.0), (10.2, -2.4, 5.0), 1.2, .7, 'ribbon')
-    w.mirror_x(w.since(m))
+    # 큰 리본 (앞뒤)
+    for z, dz in ((4.4, -1), (11.6, 1)):
+        w.cbox((8, 2.4, z), (1.8, 1.8, 1.2), 'ribbon')
+        m = w.mark()
+        w.seg((9.0, 2.6, z), (12.2, 4.4, z), 2.2, 1.0, 'ribbon', extend=.2)
+        w.seg((12.0, 4.4, z), (12.4, 2.0, z), 1.1, .9, 'ribbon', extend=.2)
+        w.seg((8.6, 1.6, z), (10.0, -2.4, z), 1.1, .8, 'ribbon', extend=.2)
+        w.mirror_x(w.since(m))
 
-    # 손잡이 = 빼빼로 막대 + 마카롱 손잡이끝
-    w.box((6.9, -8.0, 6.9), (9.1, 1.4, 9.1), 'stick')
-    w.box((6.6, -2.0, 6.6), (9.4, 1.0, 9.4), 'pinkcream')
-    w.box((5.2, -11.0, 5.4), (10.8, -9.4, 10.6), 'ribbon')
-    w.box((5.4, -9.6, 5.6), (10.6, -8.4, 10.4), 'cream')
-    w.box((5.2, -8.6, 5.4), (10.8, -7.4, 10.6), 'ribbon')
+    # ---- 손잡이 = 빼빼로 + 마카롱 손잡이끝
+    w.box((6.9, -8.0, 6.9), (9.1, 1.2, 9.1), 'stick')
+    w.box((6.6, -2.4, 6.6), (9.4, 1.0, 9.4), 'choco')
+    for dy, mat in ((-10.8, 'ribbon'), (-9.4, 'cream'), (-8.6, 'ribbon')):
+        h = 1.4 if mat == 'ribbon' else .8
+        w.box((4.8, dy, 5.0), (11.2, dy + h, 11.0), mat)
     w.cbox((8, -11.8, 8), (1.6, 1.6, 1.6), 'berry')
+
+    # ---- 떠다니는 스프링클
+    for p, mat, a in (((0.4, 14.0, 7.2), 'sprinkle', 30), ((15.8, 19.5, 8.8), 'sprinkle2', -40),
+                      ((1.2, 22.5, 8.6), 'sprinkle3', 60), ((15.0, 11.0, 7.4), 'sprinkle', 10),
+                      ((13.2, 30.0, 8.2), 'sprinkle2', 45)):
+        w.cbox(p, (.5, 1.4, .5), mat, ('z', a))
 
     w.hold(third_rot=(0, -90, 12), third_scale=.72, first_rot=(0, -90, 20), first_scale=.5,
            first_shift=(1.1, 2.6, 1.1), third_shift=(0, 2.0, .5))

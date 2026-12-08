@@ -19,60 +19,62 @@ from paint import hx, ramp  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 ASSETS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'wildrpg')
 PREVIEW = os.path.join(ROOT, 'design', 'models', 'weapons')
-TEX = 128          # 텍스처 한 변 (px)
-TILE = 32          # 재질 타일 한 변 (px) → 16 개
-PX = 16 / TEX      # 텍스처 1px 의 uv 크기
 LO, HI = -16, 32
 
 
 # ---------------------------------------------------------------- 재질 무늬
+# 텍셀마다 칠함: 무늬는 작성 좌표(p) 기준이라 붙은 상자끼리 이어지고, 면 테두리는 밝게/어둡게 (도트 베벨).
 
-def _rng(seed):
-    return np.random.default_rng(seed)
-
-
-def _smooth(a, k=2):
-    for _ in range(k):
-        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
-    return a
-
-
-def pattern(kind, base, seed, glow=False):
-    """TILE×TILE RGB 배열. 색 단계를 정수로 골라 도트 느낌을 유지."""
-    r = ramp(base, 7, spread=0.2)
-    rng = _rng(seed)
-    n = rng.random((TILE, TILE))
-    y, x = np.mgrid[0:TILE, 0:TILE]
-    if kind == 'metal':      # 결 따라 긁힌 금속
-        streak = _smooth(rng.random((1, TILE)).repeat(TILE, 0), 1)
-        lv = (streak - .5) * 2.2 + (n - .5) * .8
-    elif kind == 'stone':    # 얼룩 돌·현무암
-        lv = (_smooth(rng.random((TILE, TILE)), 3) - .5) * 9 + (n - .5) * 1.2
-    elif kind == 'glow':     # 발광: 밝은 쪽만
-        lv = 1.2 + (_smooth(n, 1) - .5) * 3
-    elif kind == 'wrap':     # 감은 가죽 (사선 줄)
-        lv = np.where(((x + y) // 3) % 2 == 0, .8, -1.2) + (n - .5) * .6
-    elif kind == 'crystal':  # 수정: 사선 결 + 반짝
-        lv = ((x - y) % 9 < 2) * 1.6 + (n > .965) * 2.2 + (n - .5) * .7 - .3
-    elif kind == 'wood':     # 나뭇결
-        lv = np.sin(y * 1.3 + _smooth(rng.random((TILE, TILE)), 2) * 9) * 1.1 + (n - .5) * .5
-    elif kind == 'cake':     # 스펀지 (구멍 점)
-        lv = (n > .9) * -1.6 + (n < .05) * 1 + (_smooth(rng.random((TILE, TILE)), 2) - .5) * 3
-    elif kind == 'seeds':    # 딸기 (씨 점)
-        lv = ((x % 4 == 1) & (y % 5 == (x // 4) % 5)) * 3.4 + (n - .5) * .7
-    else:                    # flat
-        lv = (n - .5) * .7
-    idx = np.clip(np.floor(3 + lv + .5), 0, 6).astype(int)
-    pal = np.array(r)
-    if kind == 'seeds':
-        pal = pal.copy()
-        pal[6] = hx('#ffe9a8')
-    return pal[idx]
+from paint import cells, h3, vnoise  # noqa: E402
 
 
 class Mat:
-    def __init__(self, name, kind, color, glow=False, seed=0):
-        self.name, self.kind, self.color, self.glow, self.seed = name, kind, color, glow, seed
+    def __init__(self, name, kind, color, glow=False, seed=0, rim=1.0, accent=None):
+        self.name, self.kind, self.color, self.glow, self.seed, self.rim = name, kind, color, glow, seed, rim
+        self.ramp = ramp(color, 7, spread=.26 if not glow else .16)
+        self.accent = hx(accent) if accent else None
+
+    def texel(self, p, fx, fy, fw, fh, face):
+        k, n = self.kind, h3(p[0] * 1.37 + .1, p[1] * 1.37 + .2, p[2] * 1.37 + .3, self.seed)
+        lv = (n - .5) * .7
+        if k == 'stone':
+            d1, d2, cid = cells(p, 3.2, self.seed)
+            lv += (cid - .5) * 1.6 + (vnoise(p, 2.5, self.seed) - .5) * 1.5
+            if d2 - d1 < .35:
+                lv -= 2.6
+        elif k == 'metal':
+            lv += (vnoise((p[0] * .3, p[1] * 2.2, p[2] * .3), 1.5, self.seed) - .5) * 1.6
+        elif k == 'crystal':
+            lv += 1.4 if ((p[0] - p[1] + p[2]) % 5) < 1.2 else -.2
+            lv += 2.4 if n > .95 else 0
+        elif k == 'glow':
+            cx, cy = abs(fx + .5 - fw / 2) / max(1, fw / 2), abs(fy + .5 - fh / 2) / max(1, fh / 2)
+            lv = 1.2 - max(cx, cy) * 1.6 + (n - .5) * 1.4
+        elif k == 'wrap':
+            lv += 1.0 if int(p[1] * 1.0 + p[0] + p[2]) % 3 == 0 else -.5
+        elif k == 'wood':
+            lv += math.sin(p[1] * 1.6 + vnoise(p, 3, self.seed) * 7) * 1.1
+        elif k == 'cake':
+            lv += -2.2 if n > .9 else (vnoise(p, 2, self.seed) - .5) * 2
+        elif k == 'seeds':
+            if n > .86:
+                return self.accent or hx('#ffe9a8')
+        elif k == 'rune':   # 금속 + 빛나는 글자 칸
+            lv += (vnoise((p[0] * .3, p[1] * 2.2, p[2] * .3), 1.5, self.seed) - .5) * 1.2
+        # 테두리 베벨
+        if self.rim and face not in ('up', 'down'):
+            if fh >= 2 and fy == 0:
+                lv += 1.2 * self.rim
+            elif fh >= 3 and fy == fh - 1:
+                lv -= 1.0 * self.rim
+            if fw >= 3 and (fx == 0 or fx == fw - 1):
+                lv -= .5 * self.rim
+        elif face == 'up':
+            lv += .8
+        elif face == 'down':
+            lv -= 1.2
+        i = int(math.floor(3 + lv + .5))
+        return self.ramp[max(0, min(6, i))]
 
 
 # ---------------------------------------------------------------- 상자
@@ -171,6 +173,23 @@ class Weapon:
                 out.append(self.box((cx - ww / 2, max(LO, a - e), z - tt / 2), (cx + ww / 2, min(HI, b + e), z + tt / 2), m))
         return out
 
+    def ring(self, c, r, t, mat, plane='xz', rot=0):
+        """사각 고리 (가운데 c, 안쪽 반지름 r, 굵기 t). plane: 고리가 놓인 평면."""
+        x, y, z = c
+        out = []
+        if plane == 'xz':      # 자루를 감는 고리
+            out.append(self.box((x - r - t, y - t / 2, z - r - t), (x + r + t, y + t / 2, z - r), mat))
+            out.append(self.box((x - r - t, y - t / 2, z + r), (x + r + t, y + t / 2, z + r + t), mat))
+            out.append(self.box((x - r - t, y - t / 2, z - r), (x - r, y + t / 2, z + r), mat))
+            out.append(self.box((x + r, y - t / 2, z - r), (x + r + t, y + t / 2, z + r), mat))
+        else:                  # xy: 앞에서 보이는 고리
+            ro = ('z', rot, [x, y, z]) if rot else None
+            out.append(self.box((x - r - t, y + r, z - t / 2), (x + r + t, y + r + t, z + t / 2), mat, ro))
+            out.append(self.box((x - r - t, y - r - t, z - t / 2), (x + r + t, y - r, z + t / 2), mat, ro))
+            out.append(self.box((x - r - t, y - r, z - t / 2), (x - r, y + r, z + t / 2), mat, ro))
+            out.append(self.box((x + r, y - r, z - t / 2), (x + r + t, y + r, z + t / 2), mat, ro))
+        return out
+
     def mirror_x(self, boxes, cx=8):
         """x = cx 기준 거울상 복사 (z 축 회전만 뒤집음)."""
         for bx in boxes:
@@ -199,34 +218,12 @@ class Weapon:
             raise ValueError(f'{self.name}: 상자 {len(self.boxes)}개 (600 넘음)')
 
     # 내보내기 ----------------------------------------------------------
-    def texture(self):
-        img = np.zeros((TEX, TEX, 4), np.uint8)
-        for i, m in self.mats.values():
-            tx, ty = (i % 4) * TILE, (i // 4) * TILE
-            img[ty:ty + TILE, tx:tx + TILE, :3] = pattern(m.kind, m.color, m.seed, m.glow)
-            img[ty:ty + TILE, tx:tx + TILE, 3] = 255
-        return Image.fromarray(img, 'RGBA')
-
-    def _uv(self, mat, w, h, salt):
-        i, _ = self.mats[mat]
-        tx, ty = (i % 4) * TILE, (i // 4) * TILE
-        pw, ph = max(1, min(TILE, round(w))), max(1, min(TILE, round(h)))
-        rng = _rng(salt)
-        ox = int(rng.integers(0, TILE - pw + 1))
-        oy = int(rng.integers(0, TILE - ph + 1))
-        u0, v0 = (tx + ox) * PX, (ty + oy) * PX
-        return [round(u0, 4), round(v0, 4), round(u0 + pw * PX, 4), round(v0 + ph * PX, 4)]
-
-    def elements(self):
+    def elements(self, atlas):
         out = []
-        for k, bx in enumerate(self.boxes):
-            (x0, y0, z0), (x1, y1, z1) = bx.a, bx.b
-            dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
-            size = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy),
-                    'up': (dx, dz), 'down': (dx, dz)}
-            faces = {f: {'uv': self._uv(bx.mat, *size[f], k * 7 + j), 'texture': '#skin'}
-                     for j, f in enumerate(size)}
-            el = {'from': [round(v, 4) for v in bx.a], 'to': [round(v, 4) for v in bx.b], 'faces': faces}
+        for bx in self.boxes:
+            uv = atlas.uv(bx)
+            el = {'from': [round(v, 4) for v in bx.a], 'to': [round(v, 4) for v in bx.b],
+                  'faces': {f: {'uv': uv[f], 'texture': '#skin'} for f in FACE_ORDER}}
             if bx.rot:
                 axis, ang, org = bx.rot
                 el['rotation'] = {'origin': [round(v, 4) for v in org], 'x': 0, 'y': 0, 'z': 0}
@@ -237,62 +234,81 @@ class Weapon:
             out.append(el)
         return out
 
-    def model_json(self):
+    def model_json(self, atlas):
         tid = f'wildrpg:item/weapon_skin/{self.name}'
         return {'gui_light': 'front', 'ambientocclusion': False,
                 'textures': {'skin': tid, 'particle': tid},
-                'display': self.display, 'elements': self.elements()}
+                'display': self.display, 'elements': self.elements(atlas)}
 
-    # 미리보기 ----------------------------------------------------------
-    def preview(self, path, views=((0, 0), (35, -20)), size=420):
-        imgs = [self._render(yaw, pitch, size) for yaw, pitch in views]
-        W = size * len(imgs)
-        sheet = Image.new('RGB', (W, size + 28), (28, 30, 42))
+    # 미리보기 (텍스처 입힘) ---------------------------------------------
+    def preview(self, path, atlas, views=((0, 0), (35, -20)), size=480, title=None):
+        imgs = [self.render(atlas, yaw, pitch, size) for yaw, pitch in views]
+        sheet = Image.new('RGB', (size * len(imgs), size), (24, 26, 36))
         for i, im in enumerate(imgs):
-            sheet.paste(im, (i * size, 28))
-        ImageDraw.Draw(sheet).text((8, 8), f'{self.name}  ({len(self.boxes)} boxes)', fill=(230, 230, 240))
+            sheet.paste(im, (i * size, 0))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         sheet.save(path)
 
-    def _render(self, yaw, pitch, size):
-        light = np.array([-.4, .8, -.45])
+    def render(self, atlas, yaw, pitch, size, bg=(58, 62, 78)):
+        tex = atlas.image.convert('RGB')
+        S = 3  # 슈퍼샘플
+        W = size * S
+        light = np.array([-.35, .75, -.55])
         light /= np.linalg.norm(light)
-        quads = []
-        face_idx = {'west': (0, 1, 3, 2), 'east': (4, 6, 7, 5), 'down': (0, 4, 5, 1),
-                    'up': (2, 3, 7, 6), 'north': (0, 2, 6, 4), 'south': (1, 5, 7, 3)}
-        avg = {}
-        for name, (i, m) in self.mats.items():
-            p = pattern(m.kind, m.color, m.seed)
-            avg[name] = p.reshape(-1, 3).mean(0)
-        allp = []
+        allp, quads = [], []
         for bx in self.boxes:
             c = bx.corners()
             c = rotate(c - 8, 'y', yaw)
             c = rotate(c, 'x', pitch)
+            c[:, 0] *= -1          # 카메라는 -z 에서 +z 를 봄 → 화면 오른쪽 = -x
             allp.append(c)
-            for f, idx in face_idx.items():
-                q = c[list(idx)]
-                nrm = np.cross(q[1] - q[0], q[3] - q[0])
+            ctr = c.mean(0)
+            uv = atlas.px(bx)
+            for f in FACE_ORDER:
+                q = c[list(FACE_CORNERS[f])]   # 텍스처 (u0,v0) (u1,v0) (u1,v1) (u0,v1) 에 맞는 순서
+                nrm = q.mean(0) - ctr
                 ln = np.linalg.norm(nrm)
-                if ln < 1e-9:
+                if ln < 1e-9 or nrm[2] / ln > -1e-4:
                     continue
                 nrm /= ln
-                if nrm[2] > 0:   # 카메라는 -z 쪽에서 +z 를 봄
-                    continue
-                g = self.mats[bx.mat][1].glow
-                shade = 1.0 if g else .45 + .55 * max(0, float(np.dot(nrm * [1, 1, -1], light * [1, 1, -1])))
-                col = np.clip(avg[bx.mat] * shade * (1.25 if g else 1), 0, 255)
-                quads.append((q[:, 2].mean(), q, tuple(int(v) for v in col)))
+                glow = self.mats[bx.mat][1].glow
+                shade = 1.0 if glow else .5 + .6 * max(0, float(nrm @ light))
+                quads.append((q[:, 2].mean(), q, uv[f], shade, glow))
         allp = np.concatenate(allp)
         lo, hi = allp.min(0), allp.max(0)
-        span = max(hi[0] - lo[0], hi[1] - lo[1]) + 4
-        s = (size - 20) / span
+        span = max(hi[0] - lo[0], hi[1] - lo[1]) + 3
+        sc = (W - 30 * S) / span
         cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
-        im = Image.new('RGB', (size, size), (36, 38, 52))
-        d = ImageDraw.Draw(im)
-        for _, q, col in sorted(quads, key=lambda t: -t[0]):
-            d.polygon([(size / 2 + (p[0] - cx) * s, size / 2 - (p[1] - cy) * s) for p in q], fill=col)
-        return im
+        canvas = Image.new('RGB', (W, W), bg)
+        glowmask = Image.new('L', (W, W), 0)
+        for _, q, (u0, v0, u1, v1), shade, glow in sorted(quads, key=lambda t: -t[0]):
+            pts = [(W / 2 + (p[0] - cx) * sc, W / 2 - (p[1] - cy) * sc) for p in q]
+            src = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            x0, y0 = int(max(0, min(xs))), int(max(0, min(ys)))
+            x1, y1 = int(min(W, max(xs) + 1)), int(min(W, max(ys) + 1))
+            if x1 - x0 < 1 or y1 - y0 < 1:
+                continue
+            loc = [(p[0] - x0, p[1] - y0) for p in pts]
+            try:
+                coef = _persp(loc, src)
+            except np.linalg.LinAlgError:
+                continue
+            patch = tex.transform((x1 - x0, y1 - y0), Image.PERSPECTIVE, coef, Image.NEAREST)
+            if shade != 1.0:
+                patch = Image.eval(patch, lambda v, s=shade: min(255, int(v * s)))
+            mask = Image.new('L', (x1 - x0, y1 - y0), 0)
+            ImageDraw.Draw(mask).polygon(loc, fill=255)
+            canvas.paste(patch, (x0, y0), mask)
+            if glow:
+                glowmask.paste(255, (x0, y0), mask)
+            else:
+                glowmask.paste(0, (x0, y0), mask)
+        # 발광 번짐
+        from PIL import ImageFilter
+        g = Image.composite(canvas, Image.new('RGB', (W, W), 0), glowmask).filter(ImageFilter.GaussianBlur(6 * S))
+        arr = np.clip(np.asarray(canvas, float) + np.asarray(g, float) * .9, 0, 255).astype(np.uint8)
+        return Image.fromarray(arr).resize((size, size), Image.LANCZOS)
 
     # 손에 든 모습 -------------------------------------------------------
     def hold(self, third_rot, third_scale, first_rot, first_scale, first_shift=(1.1, 2.2, 1.1), third_shift=(0, 0, 0)):
@@ -344,15 +360,109 @@ def item_ref(name):
     return {'type': 'minecraft:model', 'model': f'wildrpg:item/weapon_skin/{name}'}
 
 
+FACE_ORDER = ('north', 'south', 'east', 'west', 'up', 'down')
+# corners() 순서: i = ix*4 + iy*2 + iz  (x0/x1, y0/y1, z0/z1)
+# 면마다 텍스처 (u0,v0),(u1,v0),(u1,v1),(u0,v1) 에 오는 꼭짓점 (밖에서 볼 때 위왼, 위오, 아래오, 아래왼)
+FACE_CORNERS = {
+    'north': (6, 2, 0, 4),   # -z 면: 왼쪽 = x1
+    'south': (3, 7, 5, 1),   # +z 면: 왼쪽 = x0
+    'east': (7, 6, 4, 5),    # +x 면: 왼쪽 = z1
+    'west': (2, 3, 1, 0),    # -x 면: 왼쪽 = z0
+    'up': (2, 6, 7, 3),      # 위: 위쪽 = z0
+    'down': (1, 5, 4, 0),    # 아래: 위쪽 = z1
+}
+
+
+def _corner_local(bx, i):
+    return np.array([bx.b[0] if i & 4 else bx.a[0], bx.b[1] if i & 2 else bx.a[1], bx.b[2] if i & 1 else bx.a[2]])
+
+
+def _persp(dst, src):
+    """dst(화면) → src(텍스처) 원근 변환 계수 (PIL PERSPECTIVE)."""
+    A, B = [], []
+    for (x, y), (u, v) in zip(dst, src):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); B.append(v)
+    return tuple(np.linalg.solve(np.array(A, float), np.array(B, float)))
+
+
+class Atlas:
+    """상자의 면마다 자기 텍셀 칸을 줌 (1텍셀 = 1단위). 같은 상자(모양+재질)는 한 번만."""
+
+    def __init__(self, weapon_list):
+        self.slots = {}
+        faces = []
+        for w in weapon_list:
+            for bx in w.boxes:
+                key = self.key(bx)
+                if key in self.slots:
+                    continue
+                self.slots[key] = {}
+                dx, dy, dz = (bx.b[i] - bx.a[i] for i in range(3))
+                dims = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy),
+                        'up': (dx, dz), 'down': (dx, dz)}
+                for f in FACE_ORDER:
+                    fw, fh = (max(1, int(math.ceil(v - .2))) for v in dims[f])
+                    faces.append((fh, fw, key, f, bx, w))
+        faces.sort(key=lambda t: (-t[0], -t[1]))
+        for size in (64, 128, 256, 512):
+            pos = self._pack(faces, size)
+            if pos:
+                break
+        else:
+            raise ValueError('텍스처가 512 를 넘음')
+        self.size = size
+        img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+        px = img.load()
+        for (fh, fw, key, f, bx, w), (x, y) in zip(faces, pos):
+            self.slots[key][f] = (x, y, x + fw, y + fh)
+            mat = w.mats[bx.mat][1]
+            q = [_corner_local(bx, i) for i in FACE_CORNERS[f]]
+            for ty in range(fh):
+                for tx in range(fw):
+                    u, v = (tx + .5) / fw, (ty + .5) / fh
+                    p = q[0] + (q[1] - q[0]) * u + (q[3] - q[0]) * v
+                    r, g, b = mat.texel(p, tx, ty, fw, fh, f)
+                    px[x + tx, y + ty] = (int(r), int(g), int(b), 255)
+        self.image = img
+
+    @staticmethod
+    def key(bx):
+        return (tuple(round(v, 3) for v in bx.a + bx.b), bx.mat)
+
+    @staticmethod
+    def _pack(faces, size):
+        pos, x, y, row = [], 0, 0, 0
+        for fh, fw, *_ in faces:
+            if fw > size:
+                return None
+            if x + fw > size:
+                x, y, row = 0, y + row, 0
+            if y + fh > size:
+                return None
+            pos.append((x, y))
+            x += fw
+            row = max(row, fh)
+        return pos
+
+    def px(self, bx):
+        return self.slots[self.key(bx)]
+
+    def uv(self, bx):
+        k = 16 / self.size
+        return {f: [round(v * k, 5) for v in r] for f, r in self.px(bx).items()}
+
+
 def export(w, stages=None):
-    """stages: 활이면 {'' : Weapon, '_draw_0': Weapon, ...} (모두 같은 텍스처)."""
+    """stages: 활이면 {'' : Weapon, '_draw_0': Weapon, ...} (모두 한 텍스처)."""
     stages = stages or {'': w}
     for st in stages.values():
         st.check()
         st.display = st.display or w.display
-    w.texture().save(os.path.join(ASSETS, 'textures', 'item', 'weapon_skin', w.name + '.png'))
+    atlas = Atlas(list(stages.values()))
+    atlas.image.save(os.path.join(ASSETS, 'textures', 'item', 'weapon_skin', w.name + '.png'))
     for suffix, st in stages.items():
-        dump(os.path.join(ASSETS, 'models', 'item', 'weapon_skin', w.name + suffix + '.json'), st.model_json())
+        dump(os.path.join(ASSETS, 'models', 'item', 'weapon_skin', w.name + suffix + '.json'), st.model_json(atlas))
     model = item_ref(w.name)
     if len(stages) > 1:
         model = {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': model,
@@ -361,7 +471,6 @@ def export(w, stages=None):
                              'entries': [{'threshold': .65, 'model': item_ref(w.name + '_draw_1')},
                                          {'threshold': .9, 'model': item_ref(w.name + '_draw_2')}]}}
     dump(os.path.join(ASSETS, 'items', 'weapon_skin', w.name + '.json'), {'model': model})
-    w.preview(os.path.join(PREVIEW, w.name + '.png'))
+    w.preview(os.path.join(PREVIEW, w.name + '.png'), atlas)
     if len(stages) > 1:
-        st = stages['_draw_2']
-        st.preview(os.path.join(PREVIEW, w.name + '_draw.png'), views=((0, 0),))
+        stages['_draw_2'].preview(os.path.join(PREVIEW, w.name + '_draw.png'), atlas, views=((0, 0),))
