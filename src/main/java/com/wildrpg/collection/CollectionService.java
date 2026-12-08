@@ -189,6 +189,7 @@ public final class CollectionService {
 				.allMatch(b -> RpgState.isBossDefeated(p, WildRpgMod.id(b).toString()));
 		if (all) {
 			unlock(p, "hunter_constellation");
+			unlock(p, "boss_hunter");
 		}
 	}
 

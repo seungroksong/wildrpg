@@ -52,6 +52,10 @@ public class WildRpgClient implements ClientModInitializer {
 	public static final KeyMapping OPEN_WARDROBE = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.wildrpg.open_wardrobe", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_U, CATEGORY));
 
+	/** B: 도감 (보스·몹·수집). */
+	public static final KeyMapping OPEN_CODEX = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+			"key.wildrpg.open_codex", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_B, CATEGORY));
+
 	/** R: 탄 탈것의 기술 (흑철 늑대 포효, 폭풍 그리폰 돌진, 공허 비룡 브레스). */
 	public static final KeyMapping MOUNT_SKILL = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.wildrpg.mount_skill", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_R, CATEGORY));
@@ -83,6 +87,7 @@ public class WildRpgClient implements ClientModInitializer {
 				case "forge" -> mc.gui.setScreen(new ForgeScreen(json));
 				case "skills" -> mc.gui.setScreen(new SkillScreen(json));
 				case "appraiser" -> mc.gui.setScreen(new AppraiserScreen(json));
+				case "codex" -> mc.gui.setScreen(new com.wildrpg.client.screen.CodexScreen(json));
 				case "bank" -> mc.gui.setScreen(new com.wildrpg.client.screen.BankScreen(json));
 				case "wardrobe" -> mc.gui.setScreen(new com.wildrpg.client.screen.WardrobeScreen(json));
 				default -> WildRpgMod.LOGGER.warn("Unknown screen {}", payload.screen());
@@ -103,6 +108,11 @@ public class WildRpgClient implements ClientModInitializer {
 			while (OPEN_SKILLS.consumeClick()) {
 				if (client.getConnection() != null) {
 					ClientPlayNetworking.send(new Payloads.RequestScreen("skills"));
+				}
+			}
+			while (OPEN_CODEX.consumeClick()) {
+				if (client.getConnection() != null) {
+					ClientPlayNetworking.send(new Payloads.RequestScreen("codex"));
 				}
 			}
 			while (OPEN_WARDROBE.consumeClick()) {

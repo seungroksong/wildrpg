@@ -50,6 +50,10 @@ public final class WildRpgCommands {
 						com.wildrpg.collection.CollectionService.open(ctx.getSource().getPlayerOrException());
 						return 1;
 					}))
+					.then(literal("codex").executes(ctx -> {
+						com.wildrpg.collection.CodexService.open(ctx.getSource().getPlayerOrException());
+						return 1;
+					}))
 					.then(literal("bank").executes(ctx -> {
 						com.wildrpg.economy.BankService.open(ctx.getSource().getPlayerOrException());
 						return 1;
@@ -69,6 +73,14 @@ public final class WildRpgCommands {
 								RpgState.set(p, RpgState.get(p).withCoins(LongArgumentType.getLong(ctx, "amount")));
 								return 1;
 							})))
+							.then(literal("codexkill").then(argument("key", StringArgumentType.word())
+									.then(argument("count", IntegerArgumentType.integer(1, 1000)).executes(ctx -> {
+										ServerPlayer p = ctx.getSource().getPlayerOrException();
+										for (int n = IntegerArgumentType.getInteger(ctx, "count"); n > 0; n--) {
+											com.wildrpg.collection.CodexService.recordKill(p, StringArgumentType.getString(ctx, "key"));
+										}
+										return 1;
+									}))))
 							.then(literal("addcoins").then(argument("amount", LongArgumentType.longArg(1)).executes(ctx -> {
 								RpgState.addCoins(ctx.getSource().getPlayerOrException(), LongArgumentType.getLong(ctx, "amount"));
 								return 1;
