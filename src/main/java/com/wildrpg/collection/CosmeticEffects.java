@@ -73,11 +73,14 @@ public final class CosmeticEffects {
 				level.sendParticles(face.fx(), at.x, at.y, at.z, 1, 0.05, 0.02, 0.05, 0);
 			}
 			Entry backItem = entry(d, "back");
-			if (backItem != null && tick % (p.onGround() ? 8 : 2) == 0) {
-				// 공중(점프·낙하)일 때 날개를 "펼친" 것처럼 넓고 많이
-				double spread = p.onGround() ? 0.4 : 1.2;
-				Vec3 at = p.position().add(back).add(0, 1.3, 0);
-				level.sendParticles(backItem.fx(), at.x, at.y, at.z, p.onGround() ? 1 : 3, spread * Mth.cos(yaw), 0.2, spread * Mth.sin(yaw), 0);
+			if (backItem != null && tick % (p.onGround() ? 12 : 3) == 0) {
+				// 은은한 잔상: 날개 끝 양쪽에서 한 알씩 (공중이면 펼친 날개 끝 = 더 넓고 높게)
+				double w = p.onGround() ? 0.6 : 1.2;
+				double h = p.onGround() ? 1.2 : 1.8;
+				for (int side = -1; side <= 1; side += 2) {
+					Vec3 at = p.position().add(back.scale(1.2)).add(side * w * Mth.cos(yaw), h, side * w * Mth.sin(yaw));
+					level.sendParticles(backItem.fx(), at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0);
+				}
 			}
 			Entry waist = entry(d, "waist");
 			if (waist != null && tick % 12 == 0) {

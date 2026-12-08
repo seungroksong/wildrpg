@@ -172,6 +172,9 @@ class Scaled:
     def box(self, bone, frm, size, mat):
         return self.m.box(bone, tuple(v * self.k for v in frm), tuple(max(1, round(v * self.k)) for v in size), mat)
 
+    def __getattr__(self, name):
+        return getattr(self.m, name)
+
 
 def fur(c, seed=0, lv=0, stripe=None, period=4):
     """털: 짧은 세로 결 + 배 쪽 어둡게. stripe 색이 있으면 앞뒤(z) 방향 줄무늬."""

@@ -71,11 +71,11 @@ public final class Collectibles {
 		c("star_monocle", "face", 180, "rare", "shop", 0xFFE680, ParticleTypes.WAX_ON);
 		c("brass_glasses", "face", 90, "common", "shop", 0xB08D57, null);
 		// 등
-		c("lava_wings", "back", 1500, "legendary", "limited", 0xFF6A1A, ParticleTypes.LAVA);
+		c("lava_wings", "back", 1500, "legendary", "limited", 0xFF6A1A, ParticleTypes.SMALL_FLAME);
 		c("twin_blades", "back", 700, "epic", "shop", 0x2B2B33, ParticleTypes.CRIT);
 		c("storm_cape", "back", 600, "epic", "shop", 0x1F2A5A, ParticleTypes.ELECTRIC_SPARK);
-		c("glass_butterfly", "back", 900, "epic", "shop", 0xFFC8E8, ParticleTypes.END_ROD);
-		c("dawn_wings", "back", 1200, "legendary", "shop", 0xBCE7FD, ParticleTypes.CLOUD);
+		c("glass_butterfly", "back", 900, "epic", "shop", 0xFFC8E8, ParticleTypes.CHERRY_LEAVES);
+		c("dawn_wings", "back", 1200, "legendary", "shop", 0xBCE7FD, ParticleTypes.END_ROD);
 		c("bear_backpack", "back", 300, "rare", "shop", 0xC8873A, ParticleTypes.FALLING_HONEY);
 		// 허리·꼬리
 		c("rusty_chains", "waist", 150, "common", "shop", 0x8A5A3A, null);

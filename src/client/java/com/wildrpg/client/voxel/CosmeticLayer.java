@@ -2,7 +2,9 @@ package com.wildrpg.client.voxel;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wildrpg.registry.ModAttachments;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -13,6 +15,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Items;
 
 /**
  * 플레이어가 입은 머리·얼굴·등·허리 꾸미기를 복셀 모델로 그림.
@@ -21,6 +26,8 @@ import net.minecraft.world.entity.Entity;
  */
 public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	private final VoxelRenderState anim = new VoxelRenderState();
+	/** 플레이어별 날개 펼침 정도 (프레임마다 목표값으로 서서히). */
+	private final Map<Integer, Float> spread = new HashMap<>();
 
 	public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
@@ -43,11 +50,21 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		anim.ageInTicks = s.ageInTicks;
 		anim.walkAnimationPos = s.walkAnimationPos;
 		anim.walkAnimationSpeed = s.walkAnimationSpeed;
+		boolean airborne = !e.onGround() || e.isSprinting() || (e instanceof LivingEntity le && le.isFallFlying());
+		float cur = spread.getOrDefault(s.id, 0F);
+		cur += ((airborne ? 1F : 0F) - cur) * 0.12F;
+		spread.put(s.id, cur);
+		anim.spread = cur;
+		// 겉날개(엘리트라)를 입었으면 등 꾸미기는 숨김 (기획서 12-1 겉날개 충돌)
+		boolean elytra = e instanceof LivingEntity le2 && le2.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
 		for (String id : worn) {
 			if (!VoxelRenderer.exists(id)) {
 				continue;
 			}
 			VoxelModel model = VoxelRenderer.get(id);
+			if (elytra && model.onBack) {
+				continue;
+			}
 			ModelPart follow = model.onHead ? getParentModel().head : getParentModel().body;
 			pose.pushPose();
 			follow.translateAndRotate(pose);

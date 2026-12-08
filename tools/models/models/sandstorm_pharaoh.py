@@ -1,5 +1,5 @@
-"""모래무덤의 파라오 (보스, 허스크 뼈대, 크기 1.5). 사암 갑주 + 겹겹이 풀린 붕대, 줄무늬 두건, 금 가면 눈구멍만 청록 발광."""
-from kit import plain, plate, cloth, glow, face, stripes, trim, humanoid
+"""모래무덤의 파라오 (보스, 허스크 뼈대, 크기 1.9). 사암 갑주 + 겹겹이 풀린 붕대, 줄무늬 두건, 금 가면 눈구멍만 청록 발광."""
+from kit import plain, plate, cloth, glow, face, stripes, trim, humanoid, Scaled
 from vox import Model
 
 SAND = '#d4b06a'
@@ -10,7 +10,8 @@ TEAL = '#3ff2e0'
 
 
 def build():
-    m = Model('sandstorm_pharaoh', 'bosses', seed=15, scale=1 / 1.5)
+    m0 = Model('sandstorm_pharaoh', 'bosses', seed=15, scale=1 / 1.9)
+    m = Scaled(m0, 1.9 / 1.5)  # 보스 크기를 1.5→1.9 로 키움: 픽셀 수를 늘려 도트 크기 유지
     g = humanoid(m, 44, {'head': face(plate(GOLD, 1, rivet=False), [(1, 5, 2, 1, TEAL, True)], mouth=(2, 9, '#8a6a20', 1)),
                          'body': trim(stripes(cloth(WRAP, 2), '#c9b894', 3), GOLD),
                          'arm': stripes(cloth(WRAP, 3), '#c9b894', 2), 'leg': stripes(cloth(WRAP, 4), '#c9b894', 3)}, wide=1.1)
@@ -38,4 +39,12 @@ def build():
     m.box(st, (-ax - 1, 38, -9), (2, 2, 5), plain(GOLD, 0.5))
     m.box(st, (-ax - 1, 34, -10), (2, 5, 2), plain(GOLD, 0.5))
     m.box(st, (-ax - 1.5, 39, -6), (3, 3, 3), glow(TEAL, -0.2))
-    return m
+    # 보스 실루엣: 크게 펼친 두건 자락 + 높은 금관 + 등 뒤 모래 망토
+    for side in (-1, 1):
+        m.box('head', (side * (hs / 2 + 1) - (0 if side > 0 else 4), yb + bh - 10, -hs / 2 + 1), (4, hs + 9, hs - 1), stripes(plain(GOLD), BLUE, 2))
+    m.box('head', (-hs / 2 + 1, top + 1, -hs / 2 + 1), (hs - 2, 4, hs - 2), plate(GOLD, 20, rivet=False))
+    m.box('head', (-2, top + 5, -hs / 2 + 2), (4, 5, 4), plate(GOLD, 21, rivet=False))
+    m.box('head', (-1, top + 3, -hs / 2 - 1), (2, 2, 1), glow(TEAL))
+    cape = m.bone('cape', 'body', pivot=(0, yb + bh, bd / 2))
+    m.box(cape, (-bw / 2 - 3, 1, bd / 2), (bw + 6, yb + bh - 1, 1), cloth('#c8a868', 22, ragged=True))
+    return m0
