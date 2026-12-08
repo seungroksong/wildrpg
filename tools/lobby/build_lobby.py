@@ -362,8 +362,8 @@ def tree(x, z, kind="oak", h=5):
 def gardens():
     spots = [
         (C - 16, C - 18, "cherry"), (C + 16, C - 18, "cherry"), (C - 19, C - 13, "oak"), (C + 19, C - 13, "oak"),
-        (C - 16, C + 18, "oak"), (C + 16, C + 18, "spruce"), (C - 20, C + 13, "spruce"), (C + 20, C + 12, "cherry"),
-        (C - 10, C - 14, "oak"), (C + 10, C - 14, "oak"), (C - 23, C - 4, "spruce"), (C + 24, C + 3, "spruce"),
+         (C - 20, C + 13, "spruce"), (C + 20, C + 12, "cherry"),
+        (C - 10, C - 14, "oak"), (C - 23, C - 4, "spruce"), (C + 24, C + 3, "spruce"),
     ]
     for x, z, k in spots:
         tree(x, z, k, h=5 if k != "spruce" else 6)
@@ -372,17 +372,156 @@ def gardens():
         for z in range(SIZE):
             if get(x, TOP, z) == "minecraft:grass_block" and get(x, TOP + 1, z) is None and rnd.random() < 0.06:
                 put(x, TOP + 1, z, rnd.choice(flowers))
-    # 예정 부지 표시 (은행·옷장·던전 게이트) : 돌 테두리만
-    for (cx, cz) in ((C + 13, C - 14), (C - 13, C + 14), (C + 13, C + 14)):
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                if max(abs(dx), abs(dz)) == 3:
-                    put(cx + dx, TOP, cz + dz, "mossy_stone_bricks")
-                else:
-                    put(cx + dx, TOP, cz + dz, "coarse_dirt")
-                put(cx + dx, TOP + 1, cz + dz, "air")
-        put(cx, TOP + 1, cz, "scaffolding", bottom=False, distance=0, waterlogged=False)
-        put(cx, TOP + 2, cz, "scaffolding", bottom=False, distance=0, waterlogged=False)
+
+
+# ---------------------------------------------------------------- 예정 부지 건물 (은행 · 옷장 · 던전 게이트)
+# 모드 블록: wildrpg:bank_vault (은행 창구), wildrpg:wardrobe_mirror (옷장 거울), wildrpg:dungeon_gate (던전 입구)
+
+BANK = (C + 13, C - 14)
+WARDROBE = (C - 13, C + 14)
+DUNGEON = (C + 13, C + 14)
+
+
+def lot(cx, cz, floor):
+    """9x9 부지 정리: 바닥을 깔고 위를 비움."""
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            put(cx + dx, TOP, cz + dz, floor if max(abs(dx), abs(dz)) <= 3 else "stone_bricks" if max(abs(dx), abs(dz)) == 4 else floor)
+            fill(cx + dx, TOP + 1, cz + dz, cx + dx, TOP + 14, cz + dz, "air")
+
+
+def path(points):
+    """흙길 (꺾은선, 폭 2)."""
+    for (x1, z1), (x2, z2) in zip(points, points[1:]):
+        for x in range(min(x1, x2), max(x1, x2) + 1):
+            for z in range(min(z1, z2), max(z1, z2) + 1):
+                for ox, oz in ((0, 0), (0, 1) if x1 != x2 else (1, 0)):
+                    put(x + ox, TOP, z + oz, "dirt_path" if rnd.random() < .7 else "gravel")
+                    put(x + ox, TOP + 1, z + oz, "air")
+
+
+def bank():
+    """은행: 석회암·석영 기둥에 금 장식, 서쪽 정문. 안에 은행 창구(모드 블록)와 금고문."""
+    cx, cz = BANK
+    lot(cx, cz, "polished_andesite")
+    x1, x2, z1, z2 = cx - 3, cx + 3, cz - 3, cz + 3
+    y0 = TOP + 1
+    fill(x1, TOP, z1, x2, TOP, z2, "polished_diorite")
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            if x in (x1, x2) or z in (z1, z2):
+                corner = x in (x1, x2) and z in (z1, z2)
+                for y in range(y0, y0 + 5):
+                    put(x, y, z, "quartz_pillar" if corner else ("calcite" if y > y0 else "polished_deepslate"), **({"axis": "y"} if corner else {}))
+    # 금 띠 + 지붕 (석영 계단 피라미드 + 금 블록 꼭대기)
+    fill(x1, y0 + 5, z1, x2, y0 + 5, z2, "gold_block")
+    fill(x1 + 1, y0 + 5, z1 + 1, x2 - 1, y0 + 5, z2 - 1, "smooth_quartz")
+    for i, f in ((0, None), (1, None), (2, None)):
+        lo, hi = x1 - 1 + i, x2 + 1 - i
+        lz, hz = z1 - 1 + i, z2 + 1 - i
+        y = y0 + 6 + i
+        for x in range(lo, hi + 1):
+            put(x, y, lz, "quartz_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
+            put(x, y, hz, "quartz_stairs", facing="north", half="bottom", shape="straight", waterlogged=False)
+        for z in range(lz + 1, hz):
+            put(lo, y, z, "quartz_stairs", facing="east", half="bottom", shape="straight", waterlogged=False)
+            put(hi, y, z, "quartz_stairs", facing="west", half="bottom", shape="straight", waterlogged=False)
+        fill(lo + 1, y, lz + 1, hi - 1, y, hz - 1, "smooth_quartz")
+    put(cx, y0 + 9, cz, "gold_block")
+    put(cx, y0 + 10, cz, "lightning_rod", facing="up", powered=False, waterlogged=False)
+    # 정문 (서쪽, 광장 쪽) + 앞 기둥 두 개
+    fill(x1, y0, cz - 1, x1, y0 + 2, cz + 1, "air")
+    for z in (cz - 2, cz + 2):
+        fill(x1 - 1, y0, z, x1 - 1, y0 + 4, z, "quartz_pillar", axis="y")
+        put(x1 - 1, y0 + 5, z, "chiseled_quartz_block")
+    put(x1, y0 + 3, cz, "gold_block")
+    # 창 (남·북 벽)
+    for z in (z1, z2):
+        for x in (cx - 1, cx + 1):
+            fill(x, y0 + 1, z, x, y0 + 3, z, "iron_bars", north=False, south=False, east=True, west=True, waterlogged=False)
+    # 안: 창구 카운터 + 은행 블록 + 금고문(철 블록 + 레버 장식) + 금 진열
+    fill(cx, y0, z1 + 1, cx, y0, z2 - 1, "polished_deepslate")
+    fill(cx, y0 + 1, z1 + 1, cx, y0 + 1, z2 - 1, "iron_bars", north=True, south=True, east=False, west=False, waterlogged=False)
+    put(cx, y0, cz, "wildrpg:bank_vault")
+    put(cx, y0 + 1, cz, "air")
+    fill(x2 - 1, y0, cz - 1, x2 - 1, y0 + 2, cz + 1, "iron_block")
+    put(x2 - 1, y0 + 1, cz, "chiseled_tuff_bricks")
+    for z in (z1 + 1, z2 - 1):
+        put(x2 - 1, y0, z, "gold_block")
+        put(x2 - 2, y0, z, "raw_gold_block")
+    for z in (cz - 2, cz + 2):
+        hanging_lantern(cx - 1, y0 + 4, z)
+    path([(x1 - 2, cz), (C + 8, cz), (C + 8, C - 9), (C + 2, C - 9)])
+
+
+def wardrobe():
+    """꾸미기 옷장 가게: 벚나무 판자 + 분홍 차양, 큰 진열창, 동쪽 정문. 안에 옷장 거울(모드 블록)."""
+    cx, cz = WARDROBE
+    lot(cx, cz, "cherry_planks")
+    x1, x2, z1, z2 = cx - 3, cx + 3, cz - 3, cz + 3
+    yb = house(x1, z1, x2, z2, 5, "cherry_planks", "stripped_cherry_wood", "cherry_stairs", "cherry_planks", "x",
+               frame="stripped_cherry_log", floor="cherry_planks")
+    y0 = TOP + 1
+    # 정문 (동쪽)
+    fill(x2, y0, cz - 1, x2, y0 + 2, cz + 1, "air")
+    # 진열창 (북·남 벽 크게)
+    for z in (z1, z2):
+        fill(cx - 2, y0 + 1, z, cx + 2, y0 + 3, z, "pink_stained_glass")
+    # 분홍·흰 줄무늬 차양 (정문 위)
+    for z in range(z1, z2 + 1):
+        put(x2 + 1, y0 + 3, z, "pink_wool" if z % 2 == 0 else "white_wool")
+    # 안: 옷장 거울 (서쪽 벽 가운데) + 양옆 유리 진열장 + 꽃
+    put(x1 + 1, y0, cz, "wildrpg:wardrobe_mirror")
+    for z in (cz - 2, cz + 2):
+        put(x1 + 1, y0, z, "glass")
+        put(x1 + 1, y0 + 1, z, "potted_pink_tulip" if z < cz else "potted_allium")
+    fill(cx - 1, TOP, cz - 1, cx + 1, TOP, cz + 1, "pink_wool")
+    hanging_lantern(cx, yb - 1, cz)
+    # 앞 화분
+    for z in (z1 - 1, z2 + 1):
+        put(x2 + 1, y0, z, "flowering_azalea")
+    path([(x2 + 2, cz), (C - 8, cz), (C - 8, C + 9), (C - 2, C + 9)])
+
+
+def dungeon():
+    """던전 게이트: 금 간 심층암 아치, 사슬과 영혼불, 해골. 가운데 받침 위 던전 입구(모드 블록)."""
+    cx, cz = DUNGEON
+    lot(cx, cz, "cobbled_deepslate")
+    y0 = TOP + 1
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            put(cx + dx, TOP, cz + dz, "cracked_deepslate_bricks" if (dx * 7 + dz * 3) % 4 == 0 else "deepslate_bricks")
+    # 받침 3단
+    fill(cx - 2, y0, cz - 2, cx + 2, y0, cz + 2, "polished_deepslate")
+    fill(cx - 1, y0 + 1, cz - 1, cx + 1, y0 + 1, cz + 1, "deepslate_tiles")
+    put(cx, y0 + 2, cz, "wildrpg:dungeon_gate")
+    # 계단 (서쪽에서 올라감)
+    for z in (cz - 1, cz, cz + 1):
+        put(cx - 3, y0, z, "deepslate_brick_stairs", facing="east", half="bottom", shape="straight", waterlogged=False)
+        put(cx - 2, y0 + 1, z, "deepslate_brick_stairs", facing="east", half="bottom", shape="straight", waterlogged=False)
+    # 아치 기둥 (북·남)
+    for z in (cz - 3, cz + 3):
+        fill(cx - 1, y0, z, cx + 1, y0 + 6, z, "deepslate_bricks")
+        fill(cx, y0 + 1, z, cx, y0 + 5, z, "chiseled_deepslate")
+        put(cx, y0 + 7, z, "skeleton_skull", rotation=4 if z < cz else 12)
+    # 아치 꼭대기 (북↔남)
+    fill(cx - 1, y0 + 7, cz - 2, cx + 1, y0 + 7, cz + 2, "deepslate_tiles")
+    fill(cx, y0 + 8, cz - 1, cx, y0 + 8, cz + 1, "polished_deepslate")
+    put(cx, y0 + 9, cz, "crying_obsidian")
+    for z in (cz - 2, cz + 2):
+        put(cx, y0 + 6, z, "deepslate_tile_stairs", facing="south" if z < cz else "north", half="top", shape="straight", waterlogged=False)
+    # 사슬 + 영혼 등불 (게이트 위로 늘어짐)
+    for z in (cz - 1, cz + 1):
+        fill(cx, y0 + 4, z, cx, y0 + 6, z, "chain", axis="y", waterlogged=False)
+        put(cx, y0 + 3, z, "soul_lantern", hanging=True, waterlogged=False)
+    # 네 귀퉁이 영혼불 화로
+    for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
+        put(cx + dx, y0, cz + dz, "polished_blackstone_bricks")
+        put(cx + dx, y0 + 1, cz + dz, "soul_campfire", lit=True, signal_fire=False, facing="north", waterlogged=False)
+    # 바닥 틈 (영혼 모래 + 금 간 돌)
+    for dx, dz in ((2, -3), (-2, 3), (3, 1)):
+        put(cx + dx, TOP, cz + dz, "soul_soil")
+    path([(cx - 4, cz), (C + 8, cz), (C + 8, C + 9), (C + 2, C + 9)])
 
 
 # ---------------------------------------------------------------- 출력
@@ -395,6 +534,9 @@ def build():
     guild()
     gate()
     gardens()
+    bank()
+    wardrobe()
+    dungeon()
     # 흙길 위에 꽃이 덮이지 않도록 정리
     for (x, y, z), (n, _) in list(blocks.items()):
         below = get(x, y - 1, z)
