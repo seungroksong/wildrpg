@@ -183,18 +183,20 @@ public final class VoxelModel extends EntityModel<VoxelRenderState> {
 		}
 		// 등 날개 꾸미기 cwing_l/r(+_tip): 완전 전개 모양으로 그려 두고, 접을 때 뿌리는 뒤로 젖히고 바깥 관절은 더 꺾음 (기획서 12-1)
 		float fold = 1F - s.spread;
-		float flapC = Mth.sin(t * 0.35F) * 0.22F * s.spread;
+		// 펼침: 크게 내리치는 날갯짓 (끝 마디는 반 박자 늦게 휘어 채찍처럼), 접힘: 느린 숨쉬기
+		float flapC = Mth.sin(t * 0.3F) * 0.42F * s.spread + Mth.sin(t * 0.08F) * 0.04F * fold;
+		float flapT = Mth.sin(t * 0.3F - 1.1F) * 0.35F * s.spread + Mth.sin(t * 0.08F - 0.8F) * 0.05F * fold;
 		for (int side = -1; side <= 1; side += 2) {
 			String n = side > 0 ? "cwing_l" : "cwing_r";
 			ModelPart w = parts.get(n);
 			if (w != null) {
 				w.yRot -= side * fold * 0.45F;
-				w.zRot -= side * (flapC - fold * 0.25F);
+				w.zRot -= side * (flapC - fold * 0.25F + s.spread * 0.12F);
 			}
 			ModelPart tip = parts.get(n + "_tip");
 			if (tip != null) {
-				tip.yRot -= side * fold * 0.8F;
-				tip.zRot -= side * flapC * 0.6F;
+				tip.yRot -= side * (fold * 0.8F - s.spread * 0.15F);
+				tip.zRot -= side * flapT;
 			}
 		}
 		ModelPart lantern = parts.get("lantern");
