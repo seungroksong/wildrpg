@@ -107,7 +107,7 @@ def build_one(pull):
         w.cbox((x0 - L + .4, 8, 8), (1.0, 2.2, 2.2), 'leaf')
         for d in (-1, 1):
             w.box((x0 - 3.0, 8 + d * .3, 7.9), (x0 - .4, 8 + d * 1.4, 8.1), 'leaf')
-    w.hold(third_rot=(-75, -100, -36), third_scale=.85, first_rot=(0, -69, 15), first_scale=.4,
+    w.hold(third_rot=(-75, -100, -36), third_scale=.85, first_rot=(0, -69, 15), first_scale=.45,
            first_shift=(-2.45, 1.6, 1.1))
     return w
 
