@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "com.wildrpg.mixin",
+  "mixins": ["MobMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

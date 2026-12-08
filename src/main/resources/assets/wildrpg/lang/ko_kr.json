@@ -490,5 +490,11 @@
   "message.wildrpg.boss.pat.gust": "돌풍 — 밀려나지 않게 옆으로!",
   "message.wildrpg.boss.pat.bats": "박쥐 떼",
   "message.wildrpg.boss.pat.decoys": "분신 — 진짜를 찾아!",
-  "message.wildrpg.boss.pat.summon": "군단 소환 — 졸개부터!"
+  "message.wildrpg.boss.pat.summon": "군단 소환 — 졸개부터!",
+  "entity.wildrpg.elite": "★ 정예 %s",
+  "elite.wildrpg.fire": "[화염]",
+  "elite.wildrpg.frost": "[서리]",
+  "elite.wildrpg.thorns": "[가시]",
+  "elite.wildrpg.vampire": "[흡혈]",
+  "elite.wildrpg.swift": "[질주]"
 }

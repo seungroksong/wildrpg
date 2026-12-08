@@ -11,6 +11,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.wildrpg.data.PlayerRpgData;
 import com.wildrpg.economy.RpgState;
+import com.wildrpg.event.EliteMobs;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
 import com.wildrpg.forge.ForgeService;
 import com.wildrpg.lobby.LobbyManager;
 import com.wildrpg.quest.QuestService;
@@ -91,6 +99,8 @@ public final class WildRpgCommands {
 										com.wildrpg.collection.CollectionService.equip(p, id);
 										return 1;
 									})))
+							.then(literal("elite").then(argument("mob", StringArgumentType.word())
+									.then(argument("trait", StringArgumentType.word()).executes(WildRpgCommands::elite))))
 							.then(literal("unequipall").executes(ctx -> {
 								ServerPlayer p = ctx.getSource().getPlayerOrException();
 								for (String tab : com.wildrpg.collection.Collectibles.TABS) {
@@ -128,6 +138,25 @@ public final class WildRpgCommands {
 	private static int lobby(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		LobbyManager.toggle(ctx.getSource().getPlayerOrException());
 		return 1;
+	}
+
+	/** /rpg admin elite <몹 id> <fire|frost|thorns|vampire|swift> : 바라보는 방향 3칸 앞에 정예 몹 소환. */
+	private static int elite(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer p = ctx.getSource().getPlayerOrException();
+		EliteMobs.Trait trait = EliteMobs.Trait.byId(StringArgumentType.getString(ctx, "trait"));
+		Identifier id = Identifier.tryParse(StringArgumentType.getString(ctx, "mob"));
+		EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+		if (trait == null || type == null) {
+			ctx.getSource().sendFailure(Component.literal("/rpg admin elite <zombie|skeleton|...> <fire|frost|thorns|vampire|swift>"));
+			return 0;
+		}
+		Vec3 at = p.position().add(p.getLookAngle().multiply(3, 0, 3));
+		if (type.spawn(p.level(), BlockPos.containing(at), EntitySpawnReason.COMMAND) instanceof Mob mob) {
+			EliteMobs.makeElite(mob, trait);
+			return 1;
+		}
+		ctx.getSource().sendFailure(Component.literal("not a mob: " + id));
+		return 0;
 	}
 
 	private static boolean isTester(CommandSourceStack source) {
