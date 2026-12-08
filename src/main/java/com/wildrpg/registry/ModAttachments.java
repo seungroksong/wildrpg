@@ -11,6 +11,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public final class ModAttachments {
@@ -38,6 +39,14 @@ public final class ModAttachments {
 	public static final AttachmentType<CollectionData> COLLECTION = AttachmentRegistry.create(
 			WildRpgMod.id("collection"),
 			builder -> builder.initializer(() -> CollectionData.EMPTY).persistent(CollectionData.CODEC).copyOnDeath()
+	);
+
+	/** 지금 입고 있는 머리·얼굴·등·허리 꾸미기 id. 모든 클라이언트에 동기화돼 복셀 모델로 그려짐 (CosmeticEffects 가 채움). */
+	public static final AttachmentType<List<String>> WORN = AttachmentRegistry.create(
+			WildRpgMod.id("worn"),
+			builder -> builder
+					.initializer(List::of)
+					.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
 	);
 
 	/** 거신의 포자 심장을 먹었는지 (3단계). */

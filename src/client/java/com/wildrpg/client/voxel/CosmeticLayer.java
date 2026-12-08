@@ -1,0 +1,61 @@
+package com.wildrpg.client.voxel;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.wildrpg.registry.ModAttachments;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.Entity;
+
+/**
+ * 플레이어가 입은 머리·얼굴·등·허리 꾸미기를 복셀 모델로 그림.
+ * 꾸미기 모델은 플레이어 몸 기준 좌표(발 y=0, 머리 24~32)로 그려져 있고, 이름이 head/face 로 시작하는 탭은 머리를, 나머지는 몸통을 따라 움직임.
+ * 모델 뼈 이름 규칙(wing_l/r 날갯짓, tail0.. 꼬리 흔들기, orbit 회전 등)은 보스·탈것과 같이 VoxelModel 이 처리.
+ */
+public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+	private final VoxelRenderState anim = new VoxelRenderState();
+
+	public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
+		super(parent);
+	}
+
+	@Override
+	public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, float yRot, float xRot) {
+		if (s.isInvisible) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		Entity e = mc.level == null ? null : mc.level.getEntity(s.id);
+		if (e == null) {
+			return;
+		}
+		List<String> worn = e.getAttachedOrElse(ModAttachments.WORN, List.of());
+		if (worn.isEmpty()) {
+			return;
+		}
+		anim.ageInTicks = s.ageInTicks;
+		anim.walkAnimationPos = s.walkAnimationPos;
+		anim.walkAnimationSpeed = s.walkAnimationSpeed;
+		for (String id : worn) {
+			if (!VoxelRenderer.exists(id)) {
+				continue;
+			}
+			VoxelModel model = VoxelRenderer.get(id);
+			ModelPart follow = model.onHead ? getParentModel().head : getParentModel().body;
+			pose.pushPose();
+			follow.translateAndRotate(pose);
+			out.submitModel(model, anim, pose, RenderTypes.entityCutout(VoxelRenderer.texture(id, false)), light, OverlayTexture.NO_OVERLAY, s.outlineColor);
+			if (model.glow) {
+				out.order(1).submitModel(model, anim, pose, RenderTypes.eyes(VoxelRenderer.texture(id, true)), light, OverlayTexture.NO_OVERLAY, s.outlineColor);
+			}
+			pose.popPose();
+		}
+	}
+}
