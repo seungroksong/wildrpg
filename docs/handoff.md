@@ -46,6 +46,7 @@
 - `1` = 보스 전부
 - 쉼표로 골라 찍기: `<보스id>`, `mount:<id>`, `mount:<id>+armor`(길들이고 철 말 갑옷 입혀서), `pet:<id>`, `ride:<탈것id>`(타고 뒤·앞), `wear:<꾸미기id>`(다 벗고 그것만, 가까운 카메라 앞·뒤), `wing:<등꾸미기id>`(접힘·펼침 × 뒤3/4·옆)
 - `wing-motion:<등꾸미기id>`는 지상에서 점프해 날갯짓한 뒤 착지하는 모습을 4틱 간격으로 찍음. `roll:<땅탈것id>`는 옆 카메라를 고정하고 이동하는 탈것을 4틱 간격으로 찍음. 연속 컷 파일 이름은 각각 `motion_wing_<id>_<틱>.png`, `motion_roll_<id>_<틱>.png`.
+- `boss-back:<보스id>`는 같은 보스를 뒤에서 넓게→가까이 2장 찍음. 파일 이름은 `<id>_back_wide/close`.
 - 한 항목당 110틱. 찍히는 순서: 보스·탈것·펫은 넓게→가까이 2장, ride·wear 는 2장, wing 은 4장(접힘 뒤3/4, 접힘 옆, 펼침 뒤3/4, 펼침 옆). 파일은 `run/screenshots/<시각>.png` 로 떨어지니, 순서대로 이름을 붙여 `design/models/screenshots/` 로 옮김 (이름 규칙: `<id>_wide/close`, `<id>_armor_wide/close`, `<id>_riding_back/front`, `wear_<id>_front/back`, `wing_<id>_<folded|spread>_<back34|side>`).
 - 게임이 창 뒤로 가도 멈추지 않게 해 두었고, 다 찍으면 스스로 꺼짐. 여러 장을 한눈에 보려면 Python PIL 로 이어 붙여 확인.
 - 자동 촬영 장면은 월드의 블록과 설정을 바꾸므로 치트가 켜진 싱글플레이 테스트 월드에서 실행.
@@ -81,16 +82,18 @@
 | #21 | 탈것 갑옷 버그 수정(땅 탈것을 바닐라 `can_wear_horse_armor` 태그에 추가), 새 보스·크라켄·탈것 게임 안 촬영 |
 | #22 | 날개 2차: 용암 날개 발광면이 뒤에서 보이게, 더 위로 솟은 실루엣, 나비 반짝이, 새벽 날개 금빛 끝, 큰 날갯짓 |
 | #23 | 제작 환경, 자동 촬영, 남은 작업, 26.3에서 확인한 주의사항을 담은 작업 인계서 |
+| #24 | 용암비늘 비룡익·여우/고양이 꼬리 개선, 날개 3종과 전차 바퀴 동작 촬영 |
+| #25 | [탈것·펫 세 종](../design/models/screenshots/asset-polish-companions.jpg)과 [착용 꾸미기 두 종](../design/models/screenshots/asset-polish-cosmetics.jpg) 외형 개선 |
 
 스크린샷은 전부 `design/models/screenshots/` 에 있음. 날개 최신 모습: `wing_*`, `wear_lava_wings_back.png` 등.
 
 ## 6. 진행 중 (병합 안 됨)
 
-- `chatgpt/wing-motion-tail-review`에서 용암비늘 비룡익, 날개 전환, 꼬리 두 종을 갱신. PC에서 `gradlew.bat build` 후 4-1절 방식으로 촬영한 [비룡익 전후 비교](../design/models/screenshots/wildrpg-lava-before-after.jpg), [날개와 전차 연속 컷](../design/models/screenshots/wildrpg-motion-contact.jpg), [꼬리 전후 비교](../design/models/screenshots/wildrpg-tail-before-after.jpg)를 검토할 수 있음.
+- `chatgpt/boss-art-polish`에서 진흙늪의 가마솥 마녀, 폐광의 등불 망령, 붉은 달의 밤사냥꾼을 다듬음. [전후 비교](../design/models/screenshots/wildrpg-boss-art-before-after.jpg) · [뒷면 비교용 촬영](../design/models/screenshots/wildrpg-boss-art-back.jpg).
 
 ## 7. 남은 일 (우선순위 순)
 
-1. **날개 사용자 반응 확인**. 날개 3종을 다시 찍어 보여 주고 사용자가 고른 용암비늘 비룡익의 뼈대, 피막 간격, 용암 균열을 다듬음. 수정 시안은 6절에 올라 있으며 사용자 검토 대기 중. 날개 사양은 기획서 12-1절 참고.
+1. **날개 사용자 반응 확인**. 날개 3종을 다시 찍어 보여 주고 사용자가 고른 용암비늘 비룡익의 뼈대, 피막 간격, 용암 균열을 다듬음. PR #24에 반영되어 병합됨. 날개 사양은 기획서 12-1절 참고.
 2. **게임 안에서 움직임 확인**. 전환 보간을 렌더 프레임 수에서 게임 틱 기준으로 바꾸고, 날개 3종의 접힘·이륙·날갯짓·착지와 강철 골렘 전차의 바퀴를 연속 촬영함. 촬영 재현은 4-1절 참고.
 3. **꼬리 꾸미기**. 여우 꼬리는 아래 대각선으로 흐르게, 고양이 꼬리는 반대쪽으로 말리게 만들어 뒤에서 보이는 윤곽을 비교함. 모델은 `cosm.py`의 `fox_tail`과 `cat_tail`.
 4. 크라켄은 모델이 커졌는데 히트박스는 그대로 (`BossDefs` / 엔티티 크기). 탈것 갑옷 판은 갑옷 종류와 상관없이 같은 모양 (원하면 `VoxelRenderState` 에 갑옷 종류를 넣고 색만 바꾸기).
@@ -99,8 +102,6 @@
 7. plan.md의 남은 추가 아이디어(던전, 엘리트 몹, 은행, 도감 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물).
 
 각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사진 직접 확인 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합). plan.md 맨 아래 작업 기록에 한 줄, 이 문서 5~7절도 같이 갱신.
-
-아트 도감과 기존 게임 화면을 비교해 폭풍 그리폰, 아기 고래, 별빛 해파리, 잿빛 군주의 왕관, 폭풍수호자 낡은 망토를 다시 모델링함. [탈것·펫 전후 비교](../design/models/screenshots/asset-polish-companions.jpg)와 [꾸미기 전후 비교](../design/models/screenshots/asset-polish-cosmetics.jpg) 참고.
 
 ## 8. 다른 AI에게 그대로 붙여 넣을 시작 문장
 
