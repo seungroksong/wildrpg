@@ -63,7 +63,7 @@
 - 공용 재질·부품: `kit.py`(plain, plate, rock, seams, cloth, bone, wood, glow, trim, stripes, face, fur, humanoid, quad, saddle, Scaled), `paint.py`(색 단계·노이즈). 재질 함수는 `mat(t) -> ((r,g,b), 발광여부)` 또는 None(투명).
 - 발광 텍셀이 15%를 넘으면 빌드가 실패함 (디자인 원칙: 포인트 발광). 넘으면 발광 부분을 줄이거나 일부를 밝은 비발광색으로.
 - 꾸미기 24종은 전부 `tools/models/models/cosm.py` 한 파일에 있고, 각 id 파일은 `make("<id>")` 한 줄. 꾸미기 좌표는 플레이어 몸 기준(발 0, 어깨 약 24, 머리 꼭대기 32, 등 = +z 3). 붙는 부위는 `TABS`(head/body/back). 등 날개는 `plane()`(상자 하나를 텍셀 단위로 모양 잘라내기)로 실루엣을 그림.
-- 무기 스킨의 게임용 모델과 텍스처는 `python tools/models/build_weapon_skins.py`로 아트 도감의 Blockbench 원본에서 생성.
+- 무기 스킨 6종은 `tools/models/weapons/` (무기 하나 = `<id>.py` 의 `build()`, 활은 `build_stages()` 로 당김 4단계). `cd tools/models/weapons && python build_weapons.py [id...]` → 아이템 모델 JSON·텍스처(상자 면마다 텍셀 칠, 발광 부분은 light_emission 15) + 텍스처 입힌 미리보기 `design/models/weapons/<id>.png`. 좌표는 아이템 모델 그대로(-16..32, 칸 밖이면 빌드 실패). 손에 든 크기·각도는 `w.hold(...)` (사용자 선호: 3인칭 약 2블록으로 크게, 1인칭 화면 가림 상관없음). 게임 안 사진: `design/models/screenshots/weapons_v2d/`.
 - 게임 연결: 보스는 보스 id와 같은 이름이면 자동. 탈것·펫은 `CompanionEntities.MODELLED`에 id 추가. 보스 실제 크기는 `BossDefs.java` 의 크기 값.
 
 남은 보스 9전투(쌍둥이 양쪽 포함 모델 10개)의 인게임 외형은 [비교 1](../design/models/screenshots/wildrpg-boss-lineup-1.jpg), [비교 2](../design/models/screenshots/wildrpg-boss-lineup-2.jpg), [비교 3](../design/models/screenshots/wildrpg-boss-lineup-3.jpg)에서 확인. 전갈은 앞뒤로 길어 자동 촬영 거리를 별도로 잡음. [전신 촬영](../design/models/screenshots/wildrpg-boss-lineup-wide.jpg).
