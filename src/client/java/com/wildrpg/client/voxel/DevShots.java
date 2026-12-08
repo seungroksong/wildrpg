@@ -7,11 +7,13 @@ import net.minecraft.world.entity.Entity;
 import com.wildrpg.boss.BossDef;
 import com.wildrpg.boss.BossDefs;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
  * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆), mount:<id>+armor(철 말 갑옷 입혀서) (예: frost_lich,mount:dire_wolf).
- * 결과는 run/screenshots/ 에 찍힌 순서대로 보스마다 넓게·가까이 두 장.
+ * wing-motion:<id> 는 지상·이륙·날갯짓·착지를, roll:<탈것 id>는 움직이는 전차를 연속 촬영한다.
+ * 결과는 run/screenshots/ 에 저장한다.
  */
 public final class DevShots {
 	private static final String ENV = System.getenv("WILDRPG_DEVSHOTS");
@@ -33,7 +35,7 @@ public final class DevShots {
 	}
 
 	public static void tick(Minecraft mc) {
-		if (!ON || mc.player == null || mc.getConnection() == null) {
+		if (!ON || mc.player == null || mc.getConnection() == null || mc.getSingleplayerServer() == null) {
 			return;
 		}
 		if (pending > 0 && --pending == 0) {
@@ -48,7 +50,7 @@ public final class DevShots {
 			cmd(mc, "gamemode creative");
 			cmd(mc, "time set noon");
 			cmd(mc, "weather clear");
-			cmd(mc, "gamerule doMobSpawning false");
+			cmd(mc, "gamerule minecraft:spawn_mobs false");
 			cmd(mc, "fill " + (x - 16) + " " + y + " " + (z - 6) + " " + (x + 16) + " " + (y + 16) + " " + (z + 26) + " air");
 			cmd(mc, "fill " + (x - 16) + " " + (y - 1) + " " + (z - 6) + " " + (x + 16) + " " + (y - 1) + " " + (z + 26) + " grass_block");
 			return;
@@ -71,25 +73,31 @@ public final class DevShots {
 			mc.player.yRotO = camYaw;
 			mc.player.yBodyRot = mc.player.yBodyRotO = mc.player.yHeadRot = mc.player.yHeadRotO = body;
 		}
-		if (id.startsWith("wear:") || id.startsWith("wing:")) {
-			boolean wing = id.startsWith("wing:");
+		if (id.startsWith("wear:") || id.startsWith("wing:") || id.startsWith("wing-motion:")) {
+			boolean motion = id.startsWith("wing-motion:");
+			boolean wing = motion || id.startsWith("wing:");
+			String cosmetic = id.substring(id.indexOf(':') + 1);
 			switch (k) {
 				case 0 -> {
 					body = Float.NaN;
 					cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 160 10");
-					mc.player.getAbilities().flying = false;
+					setFlying(mc, false);
 					cmd(mc, "rpg admin unequipall");
 					boolean big = wing || id.endsWith("_wings") || id.endsWith("butterfly");
 					cmd(mc, "attribute @s minecraft:camera_distance base set " + (big ? 2.6 : id.endsWith("_tail") ? 2.4 : 1.7));
 				}
 				case 8 -> {
-					cmd(mc, "rpg admin equip " + id.substring(5));
+					cmd(mc, "rpg admin equip " + cosmetic);
 					// tp 직후 몸통이 늦게 돌아 날개가 비틀려 보이지 않게 고정
 					body = 160;
 					camYaw = 160;
 				}
 				default -> {
 				}
+			}
+			if (motion) {
+				wingMotion(mc, cosmetic, k);
+				return;
 			}
 			if (!wing) {
 				if (k == 30) {
@@ -112,6 +120,10 @@ public final class DevShots {
 				default -> {
 				}
 			}
+			return;
+		}
+		if (id.startsWith("roll:")) {
+			wheelMotion(mc, id.substring(5), k);
 			return;
 		}
 		if (id.startsWith("ride:")) {
@@ -176,6 +188,62 @@ public final class DevShots {
 		}
 	}
 
+	private static void wingMotion(Minecraft mc, String cosmetic, int k) {
+		switch (k) {
+			case 20 -> {
+				aimWearer(mc, 160, 35);
+				prepareCamera(mc, CameraType.THIRD_PERSON_BACK);
+			}
+			case 32 -> mc.options.keyJump.setDown(true);
+			case 35 -> mc.options.keyJump.setDown(false);
+			case 37 -> setFlying(mc, true);
+			case 70 -> setFlying(mc, false);
+			case 105 -> body = Float.NaN;
+			default -> {
+			}
+		}
+		if (k >= 28 && k <= 92 && k % 4 == 0) {
+			motionFrame(mc, "wing", cosmetic, k);
+		}
+	}
+
+	private static void wheelMotion(Minecraft mc, String model, int k) {
+		String target = "@e[tag=wildrpg_devshots_roll,limit=1]";
+		switch (k) {
+			case 0 -> {
+				body = Float.NaN;
+				cmd(mc, "summon wildrpg:ground_mount " + (x - 1.5) + " " + y + " " + (z + 12.5)
+						+ " {Tame:1b,Rotation:[-90f,0f],Model:\"" + model + "\",Tags:[\"wildrpg_devshots_roll\"]}");
+			}
+			case 12 -> {
+				aim(mc, 0, 2.1, 5.75, 0, 1.1, 12);
+				prepareCamera(mc, CameraType.FIRST_PERSON);
+			}
+			case 86 -> cmd(mc, "kill " + target);
+			default -> {
+			}
+		}
+		// 바닥 마찰로 멈추지 않도록 촬영 구간 동안 좌우 이동 속도를 유지한다.
+		if (k >= 30 && k <= 63 && k % 2 == 0) {
+			cmd(mc, "data merge entity " + target + " {Motion:[0.15d,0d,0d]}");
+		}
+		if (k >= 26 && k <= 70 && (k - 26) % 4 == 0) {
+			motionFrame(mc, "roll", model, k);
+		}
+	}
+
+	private static void setFlying(Minecraft mc, boolean flying) {
+		if (mc.player.getAbilities().flying != flying) {
+			mc.player.getAbilities().flying = flying;
+			mc.player.onUpdateAbilities();
+		}
+	}
+
+	private static void motionFrame(Minecraft mc, String kind, String id, int k) {
+		String name = String.format(Locale.ROOT, "motion_%s_%s_%02d.png", kind, id.replaceAll("[^a-z0-9_]", "_"), k);
+		Screenshot.grab(mc.gameDirectory, name, mc.gameRenderer.mainRenderTarget(), 1, ignored -> {});
+	}
+
 	private static List<String> types(String id) {
 		if (id.startsWith("mount:")) {
 			String m = id.substring(6).replace("+armor", "");
@@ -200,18 +268,26 @@ public final class DevShots {
 
 	/** 터 원점 기준 (dx,dy,dz) 에 서서 (fx,fy,fz) 를 바라보고 1인칭으로 찍음. */
 	private static void view(Minecraft mc, double dx, double dy, double dz, double fx, double fy, double fz) {
+		aim(mc, dx, dy, dz, fx, fy, fz);
+		shot(mc, CameraType.FIRST_PERSON);
+	}
+
+	private static void aim(Minecraft mc, double dx, double dy, double dz, double fx, double fy, double fz) {
 		mc.player.getAbilities().flying = true;
 		// tp 는 발 위치: 눈높이(1.62)만큼 내려서 카메라가 dy 에 오게
 		cmd(mc, "tp @s " + (x + 0.5 + dx) + " " + (y + Math.max(0, dy - 1.62)) + " " + (z + 0.5 + dz) + " facing " + (x + 0.5 + fx) + " " + (y + fy) + " " + (z + 0.5 + fz));
-		shot(mc, CameraType.FIRST_PERSON);
 	}
 
 	/** 몸은 bodyYaw 로 두고 카메라만 off 도 돌려 3인칭 뒤에서 찍음 (35 = 뒤 3/4, 90 = 옆). */
 	private static void pose(Minecraft mc, float bodyYaw, float off) {
+		aimWearer(mc, bodyYaw, off);
+		shot(mc, CameraType.THIRD_PERSON_BACK);
+	}
+
+	private static void aimWearer(Minecraft mc, float bodyYaw, float off) {
 		body = bodyYaw;
 		camYaw = bodyYaw + off;
 		mc.player.setXRot(12);
-		shot(mc, CameraType.THIRD_PERSON_BACK);
 	}
 
 	private static void cmd(Minecraft mc, String c) {
@@ -220,11 +296,15 @@ public final class DevShots {
 
 	/** 열린 창을 닫고 HUD 를 숨긴 뒤 몇 틱 기다렸다 찍음. */
 	private static void shot(Minecraft mc, CameraType camera) {
+		prepareCamera(mc, camera);
+		pending = 12;
+	}
+
+	private static void prepareCamera(Minecraft mc, CameraType camera) {
 		mc.gui.setScreen(null);
 		if (!mc.gui.hud.isHidden()) {
 			mc.gui.hud.toggle();
 		}
 		mc.options.setCameraType(camera);
-		pending = 12;
 	}
 }

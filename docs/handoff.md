@@ -45,8 +45,10 @@
 
 - `1` = 보스 전부
 - 쉼표로 골라 찍기: `<보스id>`, `mount:<id>`, `mount:<id>+armor`(길들이고 철 말 갑옷 입혀서), `pet:<id>`, `ride:<탈것id>`(타고 뒤·앞), `wear:<꾸미기id>`(다 벗고 그것만, 가까운 카메라 앞·뒤), `wing:<등꾸미기id>`(접힘·펼침 × 뒤3/4·옆)
+- `wing-motion:<등꾸미기id>`는 지상에서 점프해 날갯짓한 뒤 착지하는 모습을 4틱 간격으로 찍음. `roll:<땅탈것id>`는 옆 카메라를 고정하고 이동하는 탈것을 4틱 간격으로 찍음. 연속 컷 파일 이름은 각각 `motion_wing_<id>_<틱>.png`, `motion_roll_<id>_<틱>.png`.
 - 한 항목당 110틱. 찍히는 순서: 보스·탈것·펫은 넓게→가까이 2장, ride·wear 는 2장, wing 은 4장(접힘 뒤3/4, 접힘 옆, 펼침 뒤3/4, 펼침 옆). 파일은 `run/screenshots/<시각>.png` 로 떨어지니, 순서대로 이름을 붙여 `design/models/screenshots/` 로 옮김 (이름 규칙: `<id>_wide/close`, `<id>_armor_wide/close`, `<id>_riding_back/front`, `wear_<id>_front/back`, `wing_<id>_<folded|spread>_<back34|side>`).
 - 게임이 창 뒤로 가도 멈추지 않게 해 두었고, 다 찍으면 스스로 꺼짐. 여러 장을 한눈에 보려면 Python PIL 로 이어 붙여 확인.
+- 자동 촬영 장면은 월드의 블록과 설정을 바꾸므로 치트가 켜진 싱글플레이 테스트 월드에서 실행.
 - 꼭 실제로 찍힌 사진을 열어서 눈으로 확인할 것 (갑옷이 안 보이는 버그도 사진으로 찾았음).
 - 예 (PowerShell): `$env:WILDRPG_DEVSHOTS="frost_lich,mount:dire_wolf"; .\gradlew.bat runClient`
 - 코드: `src/client/java/com/wildrpg/client/voxel/DevShots.java`
@@ -78,18 +80,19 @@
 | #20 | 이 인계서 |
 | #21 | 탈것 갑옷 버그 수정(땅 탈것을 바닐라 `can_wear_horse_armor` 태그에 추가), 새 보스·크라켄·탈것 게임 안 촬영 |
 | #22 | 날개 2차: 용암 날개 발광면이 뒤에서 보이게, 더 위로 솟은 실루엣, 나비 반짝이, 새벽 날개 금빛 끝, 큰 날갯짓 |
+| #23 | 제작 환경, 자동 촬영, 남은 작업, 26.3에서 확인한 주의사항을 담은 작업 인계서 |
 
 스크린샷은 전부 `design/models/screenshots/` 에 있음. 날개 최신 모습: `wing_*`, `wear_lava_wings_back.png` 등.
 
 ## 6. 진행 중 (병합 안 됨)
 
-- 없음. 열린 PR 없음 (2026-12-08 기준).
+- `chatgpt/wing-motion-tail-review`에서 용암비늘 비룡익, 날개 전환, 꼬리 두 종을 갱신. PC에서 `gradlew.bat build` 후 4-1절 방식으로 촬영한 [비룡익 전후 비교](../design/models/screenshots/wildrpg-lava-before-after.jpg), [날개와 전차 연속 컷](../design/models/screenshots/wildrpg-motion-contact.jpg), [꼬리 전후 비교](../design/models/screenshots/wildrpg-tail-before-after.jpg)를 검토할 수 있음.
 
 ## 7. 남은 일 (우선순위 순)
 
-1. **날개 사용자 반응 확인**: 사용자가 "날개 좀 더 간지나게"를 두 번 요청함. #22 사진을 보고 또 부족하다고 하면 → 더 큰 실루엣(펼침 폭 2.5~2.6블록 유지), 겹 깊이(앞뒤 판 사이 간격), 발광 테두리·무늬, 은은한 파티클 순으로 손봄. 날개 사양: plan.md 12-1절. 날개 코드는 `cosm.py` 의 `lava_wings`, `glass_butterfly`, `dawn_wings`, 애니메이션은 `VoxelModel.setupAnim` 의 cwing 부분, 접힘/펼침 판단은 `CosmeticLayer`(땅이면 접힘, 공중·달리기·활강이면 펼침).
-2. **게임 안에서 움직임 확인** (사진으로 못 본 것): 날갯짓, 전차 바퀴 구르기, 날개 접힘↔펼침 전환. 사용자에게 직접 해 보라고 하거나 짧게 연속 스크린샷.
-3. 꼬리 꾸미기(고양이·여우)가 뒤에서 보면 카메라 쪽으로 뻗어 너무 작게 보임 → 아래로 늘어지거나 옆으로 휘게 (`cosm.py` 의 `tail`, `fox_tail`, `cat_tail`).
+1. **날개 사용자 반응 확인**. 날개 3종을 다시 찍어 보여 주고 사용자가 고른 용암비늘 비룡익의 뼈대, 피막 간격, 용암 균열을 다듬음. 수정 시안은 6절에 올라 있으며 사용자 검토 대기 중. 날개 사양은 기획서 12-1절 참고.
+2. **게임 안에서 움직임 확인**. 전환 보간을 렌더 프레임 수에서 게임 틱 기준으로 바꾸고, 날개 3종의 접힘·이륙·날갯짓·착지와 강철 골렘 전차의 바퀴를 연속 촬영함. 촬영 재현은 4-1절 참고.
+3. **꼬리 꾸미기**. 여우 꼬리는 아래 대각선으로 흐르게, 고양이 꼬리는 반대쪽으로 말리게 만들어 뒤에서 보이는 윤곽을 비교함. 모델은 `cosm.py`의 `fox_tail`과 `cat_tail`.
 4. 크라켄은 모델이 커졌는데 히트박스는 그대로 (`BossDefs` / 엔티티 크기). 탈것 갑옷 판은 갑옷 종류와 상관없이 같은 모양 (원하면 `VoxelRenderState` 에 갑옷 종류를 넣고 색만 바꾸기).
 5. 무기 스킨: 지금은 타격 파티클만 있음 → 들고 있는 무기 모델 교체.
 6. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음).
@@ -113,3 +116,4 @@ ChatGPT가 저장소에 직접 못 쓰는 경우: 바꿀 파일 내용을 통째
 - **로직은 서버에서만**: 보상·처치·장착은 서버 쪽. 클라이언트는 그리기만.
 - **꾸미기 동기화**: 입은 머리·얼굴·등·허리 id 는 `ModAttachments.WORN`(모든 클라이언트에 동기화) → `CosmeticLayer` 가 그림. 등 꾸미기는 겉날개를 입으면 숨김.
 - **스크린샷 몸 방향**: tp 직후 몸통이 늦게 돌아 날개가 비틀려 보임 → DevShots 가 몸 방향을 고정함. 새 촬영 모드를 만들 때도 같은 방식 사용.
+- **촬영용 게임 규칙**: 26.3에서 몹 소환은 `gamerule minecraft:spawn_mobs false`를 사용.
