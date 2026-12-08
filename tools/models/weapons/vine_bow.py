@@ -97,7 +97,7 @@ def build_one(pull):
     top, bot = limb_points(1)[-1], limb_points(-1)[-1]
     notch = (top[0] + pull, 8)
     for tip in (top, bot):
-        w.seg((*tip, 8), (*notch, 8), .3, .3, 'string')
+        w.seg((*tip, 8), (*notch, 8), .2, .2, 'string')
     if pull > 0:
         L = 18 + pull
         x0 = notch[0]
@@ -108,7 +108,7 @@ def build_one(pull):
         for d in (-1, 1):
             w.box((x0 - 3.0, 8 + d * .3, 7.9), (x0 - .4, 8 + d * 1.4, 8.1), 'leaf')
     w.hold(third_rot=(-75, -100, -36), third_scale=.85, first_rot=(0, -69, 15), first_scale=.45,
-           first_shift=(-2.45, 1.6, 1.1))
+           first_shift=(-2.45, 1.6, 1.1), third_shift=(0, 3.5, 1.0))
     return w
 
 
