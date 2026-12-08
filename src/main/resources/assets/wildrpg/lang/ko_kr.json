@@ -500,5 +500,11 @@
   "gui.wildrpg.bank.deposit": "입금",
   "gui.wildrpg.bank.withdraw": "출금",
   "gui.wildrpg.bank.all": "전부",
-  "message.wildrpg.bank.interest": "은행 이자 +%s코인 (예금 %s)"
+  "message.wildrpg.bank.interest": "은행 이자 +%s코인 (예금 %s)",
+  "entity.wildrpg.elite": "★ 정예 %s",
+  "elite.wildrpg.fire": "[화염]",
+  "elite.wildrpg.frost": "[서리]",
+  "elite.wildrpg.thorns": "[가시]",
+  "elite.wildrpg.vampire": "[흡혈]",
+  "elite.wildrpg.swift": "[질주]"
 }

@@ -147,6 +147,10 @@ public final class DevShots {
 			block(mc, id.substring(6), k);
 			return;
 		}
+		if (id.startsWith("elite:")) {
+			elite(mc, id.substring(6).split(":"), k);
+			return;
+		}
 		if (id.equals("hitbox:prismarine_kraken")) {
 			krakenHitbox(mc, k);
 			return;
@@ -374,6 +378,31 @@ public final class DevShots {
 			case 0 -> cmd(mc, "setblock " + x + " " + y + " " + (z + 4) + " " + blockId);
 			case 10 -> view(mc, 1.4, 2.0, 6.0, 0, -1.1, 4); // tp facing 은 발 기준이라 목표를 눈높이 차만큼 낮춤
 			case 40 -> cmd(mc, "setblock " + x + " " + y + " " + (z + 4) + " air");
+			default -> {
+			}
+		}
+	}
+
+	/** elite:<몹>:<특성> — 정예 몹을 5칸 앞에 세우고 근접 촬영 (이름표·파티클 확인). */
+	private static void elite(Minecraft mc, String[] spec, int k) {
+		String target = "@e[tag=wildrpg_elite,limit=1,sort=nearest]";
+		switch (k) {
+			case 0 -> {
+				setFlying(mc, true);
+				cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 9.5) + " 180 0");
+				cmd(mc, "item replace entity @s weapon.mainhand with air");
+				cmd(mc, "rpg admin elite " + spec[0] + " " + spec[1]);
+			}
+			case 4 -> {
+				cmd(mc, "data merge entity " + target + " {NoAI:1b}");
+				cmd(mc, "tp " + target + " " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 0 0");
+			}
+			case 40 -> {
+				aim(mc, 1.0, 2.0, 9.0, 0, 1.3, 6);
+				prepareWeaponCamera(mc); // 이름표는 HUD 를 켜야 보임
+				pending = 12;
+			}
+			case 80 -> cmd(mc, "kill " + target);
 			default -> {
 			}
 		}
