@@ -30,7 +30,8 @@ import net.minecraft.world.phys.Vec3;
 public final class CompanionEntities {
 	/** 복셀 모델이 나온 탈것·펫. 여기 없는 건 아직 바닐라 몹으로 보임. */
 	public static final Set<String> MODELLED = Set.of("void_wyvern", "storm_griffon", "dire_wolf", "flame_horse", "frost_deer", "golem_chariot",
-			"cloud_sheep", "king_snail", "chubby_frog", "bee_bear", "penguin_sled", "spore_buddy");
+			"cloud_sheep", "king_snail", "chubby_frog", "bee_bear", "penguin_sled", "spore_buddy", "shadow_crow", "fire_fox", "brass_drone",
+			"baby_wyvern", "fluffy_bunny", "baby_whale", "star_jellyfish", "chatty_parrot");
 
 	public static EntityType<FlyingMount> FLYING_MOUNT;
 	public static EntityType<GroundMount> GROUND_MOUNT;
