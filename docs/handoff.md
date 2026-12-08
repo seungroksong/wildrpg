@@ -49,7 +49,7 @@
 - `boss-back:<보스id>`는 같은 보스를 뒤에서 넓게→가까이 2장 찍음. 파일 이름은 `<id>_back_wide/close`.
 - 한 항목당 110틱. 찍히는 순서: 보스·탈것·펫은 넓게→가까이 2장, ride·wear 는 2장, wing 은 4장(접힘 뒤3/4, 접힘 옆, 펼침 뒤3/4, 펼침 옆). 파일은 `run/screenshots/<시각>.png` 로 떨어지니, 순서대로 이름을 붙여 `design/models/screenshots/` 로 옮김 (이름 규칙: `<id>_wide/close`, `<id>_armor_wide/close`, `<id>_riding_back/front`, `wear_<id>_front/back`, `wing_<id>_<folded|spread>_<back34|side>`).
 - 게임이 창 뒤로 가도 멈추지 않게 해 두었고, 다 찍으면 스스로 꺼짐. 여러 장을 한눈에 보려면 Python PIL 로 이어 붙여 확인.
-- 자동 촬영 장면은 월드의 블록과 설정을 바꾸므로 치트가 켜진 싱글플레이 테스트 월드에서 실행.
+- 자동 촬영 장면은 월드의 블록과 설정을 바꾸므로 치트가 켜진 싱글플레이 테스트 월드에서 실행. `WILDRPG_DEVSHOTS`가 있으면 build.gradle 이 `--quickPlaySingleplayer` 를 붙여 타이틀 화면을 건너뛰고 바로 `run/saves/stage2test` 에 들어감. 다른 월드는 `WILDRPG_DEVSHOTS_WORLD=<폴더 이름>`.
 - 꼭 실제로 찍힌 사진을 열어서 눈으로 확인할 것 (갑옷이 안 보이는 버그도 사진으로 찾았음).
 - 예 (PowerShell): `$env:WILDRPG_DEVSHOTS="frost_lich,mount:dire_wolf"; .\gradlew.bat runClient`
 - `weapon:<스킨 id>`는 호환되는 무기를 손에 쥐고 1인칭·3인칭을, 활은 당긴 상태도 찍음. `weapon:off`는 기본 철 검을 찍음.

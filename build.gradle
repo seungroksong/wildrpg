@@ -9,6 +9,15 @@ base {
 loom {
 	splitEnvironmentSourceSets()
 
+	runs {
+		client {
+			// 자동 촬영은 월드에 바로 들어가야 함: run/saves/ 의 폴더 이름 (기본 stage2test)
+			if (System.getenv("WILDRPG_DEVSHOTS") != null) {
+				programArgs "--quickPlaySingleplayer", System.getenv("WILDRPG_DEVSHOTS_WORLD") ?: "stage2test"
+			}
+		}
+	}
+
 	mods {
 		"wildrpg" {
 			sourceSet sourceSets.main
