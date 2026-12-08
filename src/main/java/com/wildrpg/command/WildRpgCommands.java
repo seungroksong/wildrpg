@@ -81,6 +81,16 @@ public final class WildRpgCommands {
 												StringArgumentType.getString(ctx, "boss"), p.position().add(look.x * 8, 0, look.z * 8));
 										return 1;
 									})))
+							.then(literal("equip").then(argument("id", StringArgumentType.word())
+									.suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+											com.wildrpg.collection.Collectibles.ALL.stream().map(com.wildrpg.collection.Collectibles.Entry::id), b))
+									.executes(ctx -> {
+										ServerPlayer p = ctx.getSource().getPlayerOrException();
+										String id = StringArgumentType.getString(ctx, "id");
+										com.wildrpg.collection.CollectionService.unlock(p, id);
+										com.wildrpg.collection.CollectionService.equip(p, id);
+										return 1;
+									})))
 							.then(literal("unlockall").executes(ctx -> {
 								ServerPlayer p = ctx.getSource().getPlayerOrException();
 								for (com.wildrpg.collection.Collectibles.Entry e : com.wildrpg.collection.Collectibles.ALL) {

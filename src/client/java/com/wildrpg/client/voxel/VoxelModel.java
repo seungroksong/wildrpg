@@ -1,0 +1,169 @@
+package com.wildrpg.client.voxel;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.Mth;
+
+/**
+ * tools/models 가 만든 JSON (assets/wildrpg/voxel/&lt;id&gt;.json) 으로 뼈대를 짓고, 뼈 이름 규칙으로 움직임:
+ * head(시선) · leg_l/r, leg_fl/fr/bl/br(걷기) · arm_l/r(팔 흔들기·공격) · wing_l/r(+_tip)(날갯짓) · tail0..(꼬리) · jaw · body(숨쉬기) · cap · core(맥동).
+ */
+public final class VoxelModel extends EntityModel<VoxelRenderState> {
+	private final List<ModelPart> legsA = new ArrayList<>();
+	private final List<ModelPart> legsB = new ArrayList<>();
+	private final List<ModelPart> tail = new ArrayList<>();
+	private final Map<String, ModelPart> parts;
+	public final boolean glow;
+	/** 모델 전체 크기 배율 (JSON 의 scale). */
+	public final float scale;
+
+	private VoxelModel(ModelPart root, Map<String, ModelPart> parts, boolean glow, float scale) {
+		super(root, RenderTypes::entityCutout);
+		this.parts = parts;
+		this.glow = glow;
+		this.scale = scale;
+		for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
+			String n = e.getKey();
+			// 대각선 다리끼리 같은 박자 (네발) / 왼·오른 반대 박자 (두발)
+			if (n.equals("leg_r") || n.equals("leg_fl") || n.equals("leg_br")) {
+				legsA.add(e.getValue());
+			} else if (n.equals("leg_l") || n.equals("leg_fr") || n.equals("leg_bl")) {
+				legsB.add(e.getValue());
+			}
+		}
+		for (int i = 0; parts.containsKey("tail" + i); i++) {
+			tail.add(parts.get("tail" + i));
+		}
+	}
+
+	/** 없으면 null. */
+	static VoxelModel load(String id) {
+		try (InputStream in = VoxelModel.class.getResourceAsStream("/assets/wildrpg/voxel/" + id + ".json")) {
+			if (in == null) {
+				return null;
+			}
+			JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+			MeshDefinition mesh = new MeshDefinition();
+			Map<String, PartDefinition> defs = new HashMap<>();
+			List<String> names = new ArrayList<>();
+			for (JsonElement el : o.getAsJsonArray("bones")) {
+				JsonObject b = el.getAsJsonObject();
+				CubeListBuilder cubes = CubeListBuilder.create();
+				for (JsonElement ce : b.getAsJsonArray("cubes")) {
+					JsonArray c = ce.getAsJsonArray();
+					cubes.texOffs(c.get(6).getAsInt(), c.get(7).getAsInt())
+							.addBox(c.get(0).getAsFloat(), c.get(1).getAsFloat(), c.get(2).getAsFloat(), c.get(3).getAsFloat(), c.get(4).getAsFloat(), c.get(5).getAsFloat());
+				}
+				JsonArray p = b.getAsJsonArray("pivot");
+				JsonArray r = b.getAsJsonArray("rot");
+				String name = b.get("name").getAsString();
+				PartDefinition parent = b.get("parent").isJsonNull() ? mesh.getRoot() : defs.get(b.get("parent").getAsString());
+				defs.put(name, parent.addOrReplaceChild(name, cubes, PartPose.offsetAndRotation(p.get(0).getAsFloat(), p.get(1).getAsFloat(),
+						p.get(2).getAsFloat(), r.get(0).getAsFloat(), r.get(1).getAsFloat(), r.get(2).getAsFloat())));
+				names.add(name);
+			}
+			JsonArray tex = o.getAsJsonArray("texture");
+			ModelPart root = LayerDefinition.create(mesh, tex.get(0).getAsInt(), tex.get(1).getAsInt()).bakeRoot();
+			Map<String, ModelPart> parts = new HashMap<>();
+			collect(root, names, parts);
+			return new VoxelModel(root, parts, o.has("glow") && o.get("glow").getAsBoolean(), o.has("scale") ? o.get("scale").getAsFloat() : 1F);
+		} catch (Exception e) {
+			throw new IllegalStateException("복셀 모델을 못 읽음: " + id, e);
+		}
+	}
+
+	private static void collect(ModelPart part, List<String> names, Map<String, ModelPart> out) {
+		for (String n : names) {
+			if (part.hasChild(n)) {
+				ModelPart c = part.getChild(n);
+				out.put(n, c);
+				collect(c, names, out);
+			}
+		}
+	}
+
+	@Override
+	public void setupAnim(VoxelRenderState s) {
+		super.setupAnim(s);
+		float t = s.ageInTicks;
+		float pos = s.walkAnimationPos;
+		float spd = Math.min(1F, s.walkAnimationSpeed);
+		float walk = Mth.cos(pos * 0.6662F) * 1.0F * spd;
+		for (ModelPart p : legsA) {
+			p.xRot += walk;
+		}
+		for (ModelPart p : legsB) {
+			p.xRot -= walk;
+		}
+		ModelPart head = parts.get("head");
+		if (head != null) {
+			head.yRot += s.yRot * Mth.DEG_TO_RAD * 0.8F;
+			head.xRot += s.xRot * Mth.DEG_TO_RAD * 0.6F;
+		}
+		float attack = s.attackTicks > 0 ? -2F + 1.5F * Mth.triangleWave(s.attackTicks, 10F) : 0F;
+		arm("arm_r", -walk * 0.7F, attack);
+		arm("arm_l", walk * 0.7F, attack);
+		// 날갯짓: 빨리 날수록 크게. 끝 마디는 한 박자 늦게 따라옴
+		float flap = 0.28F + 0.35F * spd;
+		float beat = Mth.sin(t * (0.22F + 0.12F * spd));
+		float lag = Mth.sin(t * (0.22F + 0.12F * spd) - 0.9F);
+		wing("wing_l", -1, beat * flap, lag * flap * 0.8F);
+		wing("wing_r", 1, beat * flap, lag * flap * 0.8F);
+		for (int i = 0; i < tail.size(); i++) {
+			tail.get(i).yRot += Mth.sin(t * 0.12F - i * 0.7F) * (0.08F + 0.05F * i);
+			tail.get(i).xRot += Mth.sin(t * 0.09F - i * 0.5F) * 0.04F;
+		}
+		ModelPart jaw = parts.get("jaw");
+		if (jaw != null) {
+			jaw.xRot += Math.max(0F, Mth.sin(t * 0.04F) - 0.7F) * 1.2F;
+		}
+		ModelPart body = parts.get("body");
+		if (body != null) {
+			body.y += Mth.sin(t * 0.08F) * 0.35F;
+		}
+		ModelPart cap = parts.get("cap");
+		if (cap != null) {
+			cap.zRot += Mth.sin(t * 0.1F) * 0.05F + Mth.sin(pos * 0.6662F * 2) * 0.08F * spd;
+		}
+		ModelPart core = parts.get("core");
+		if (core != null) {
+			float k = 1F + Mth.sin(t * 0.15F) * 0.06F;
+			core.xScale = core.yScale = core.zScale = k;
+		}
+	}
+
+	private void arm(String name, float swing, float attack) {
+		ModelPart a = parts.get(name);
+		if (a != null) {
+			a.xRot += attack != 0 ? attack : swing;
+		}
+	}
+
+	private void wing(String name, int sign, float beat, float lag) {
+		ModelPart w = parts.get(name);
+		if (w != null) {
+			w.zRot += sign * beat;
+		}
+		ModelPart tip = parts.get(name + "_tip");
+		if (tip != null) {
+			tip.zRot += sign * lag;
+		}
+	}
+}

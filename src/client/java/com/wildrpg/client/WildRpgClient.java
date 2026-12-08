@@ -7,18 +7,21 @@ import com.wildrpg.WildRpgMod;
 import com.wildrpg.client.hud.RpgHud;
 import com.wildrpg.client.screen.AppraiserScreen;
 import com.wildrpg.client.screen.ForgeScreen;
-import com.wildrpg.client.screen.SkillScreen;
-import com.wildrpg.registry.ModComponents;
 import com.wildrpg.client.screen.QuestScreen;
 import com.wildrpg.client.screen.RpgScreen;
 import com.wildrpg.client.screen.ShopScreen;
+import com.wildrpg.client.screen.SkillScreen;
+import com.wildrpg.client.voxel.VoxelRenderer;
+import com.wildrpg.collection.CompanionEntities;
 import com.wildrpg.forge.ForgeService;
 import com.wildrpg.network.Payloads;
+import com.wildrpg.registry.ModComponents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
@@ -53,6 +56,8 @@ public class WildRpgClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BossRenderers.init();
+		EntityRendererRegistry.register(CompanionEntities.FLYING_MOUNT, ctx -> new VoxelRenderer<>(ctx, "void_wyvern", 1.6F));
+		EntityRendererRegistry.register(CompanionEntities.PET, ctx -> new VoxelRenderer<>(ctx, "spore_buddy", 0.35F));
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, WildRpgMod.id("rpg_hud"), RpgHud::extract);
 
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenScreen.TYPE, (payload, context) -> {
@@ -80,6 +85,7 @@ public class WildRpgClient implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			com.wildrpg.client.voxel.DevShots.tick(client);
 			while (TOGGLE_TRACKER.consumeClick()) {
 				RpgHud.trackerVisible = !RpgHud.trackerVisible;
 				ClientSounds.tabSwitch();

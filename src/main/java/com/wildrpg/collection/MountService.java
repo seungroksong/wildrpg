@@ -42,7 +42,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 탈것 (기획서 11-1). 외형은 바닐라 말(지상)·해피 가스트(비행) + 이름표, 복셀 모델이 나오면 교체.
+ * 탈것 (기획서 11-1). 복셀 모델이 있으면 CompanionEntities 엔티티로, 아직 없으면 바닐라 말(지상)·해피 가스트(비행)로 보임.
  * 소환 → 바로 탑승, 내리고 5초 지나면 사라짐. 특수 능력은 매 틱(패시브)과 R 키(액티브).
  */
 public final class MountService {
@@ -79,10 +79,14 @@ public final class MountService {
 			return;
 		}
 		dismiss(p);
-		Mob mob = flying(e.id()) ? EntityTypes.HAPPY_GHAST.create(level, EntitySpawnReason.MOB_SUMMONED)
+		boolean voxel = CompanionEntities.MODELLED.contains(e.id());
+		Mob mob = flying(e.id()) ? (voxel ? CompanionEntities.FLYING_MOUNT : EntityTypes.HAPPY_GHAST).create(level, EntitySpawnReason.MOB_SUMMONED)
 				: EntityTypes.HORSE.create(level, EntitySpawnReason.MOB_SUMMONED);
 		if (mob == null) {
 			return;
+		}
+		if (mob instanceof CompanionEntities.Modelled mm) {
+			mm.setModel(e.id());
 		}
 		mob.snapTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
 		mob.addTag(TAG);

@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 펫 (기획서 11-2). 바닐라 몹을 AI 없이 띄워 주인 옆을 따라다니게 하고, 능력은 여기서 직접 처리.
- * 외형은 복셀 모델이 나오면 교체.
+ * 복셀 모델이 있는 펫은 CompanionEntities.PET 으로, 나머지는 아직 바닐라 몹으로 보임.
  */
 public final class PetService {
 	private static final Map<UUID, UUID> ACTIVE = new HashMap<>();
@@ -67,9 +67,12 @@ public final class PetService {
 			return;
 		}
 		ServerLevel level = (ServerLevel) p.level();
-		Mob pet = typeOf(id).create(level, EntitySpawnReason.MOB_SUMMONED);
+		Mob pet = (CompanionEntities.MODELLED.contains(id) ? CompanionEntities.PET : typeOf(id)).create(level, EntitySpawnReason.MOB_SUMMONED);
 		if (pet == null) {
 			return;
+		}
+		if (pet instanceof CompanionEntities.Modelled mm) {
+			mm.setModel(id);
 		}
 		pet.snapTo(p.getX() + 1, p.getY() + (walks(id) ? 0 : 1.5), p.getZ() + 1, p.getYRot(), 0);
 		pet.addTag(MountService.TAG);

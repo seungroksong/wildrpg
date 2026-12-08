@@ -30,6 +30,7 @@ public class WildRpgMod implements ModInitializer {
 		ModBlocks.init();
 		ModItems.init();
 		BossRegistry.init();
+		com.wildrpg.collection.CompanionEntities.init();
 		ModAttachments.init();
 		ModNetworking.init();
 		GameData.init();
