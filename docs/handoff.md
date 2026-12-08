@@ -54,6 +54,7 @@
 - 예 (PowerShell): `$env:WILDRPG_DEVSHOTS="frost_lich,mount:dire_wolf"; .\gradlew.bat runClient`
 - `weapon:<스킨 id>`는 호환되는 무기를 손에 쥐고 1인칭·3인칭을, 활은 당긴 상태도 찍음. `weapon:off`는 기본 철 검을 찍음.
 - `mount:<id>+armor_<재질>`로 가죽·구리·철·금·다이아몬드·네더라이트 말 갑옷을 비교(`leather/copper/iron/golden/diamond/netherite`). `hitbox:prismarine_kraken`는 기존 높이보다 위를 겨눠 공격하고 체력 변화를 로그로 확인.
+- `gui:<rpg 하위 명령>[><동작>=<값>]`은 `/rpg <명령>`으로 화면을 열고(동작 패킷 하나 보낼 수 있음) 화면째 찍음 (예: `gui:bank>bank_deposit=1000`). `block:<블록 id>`는 블록을 앞에 놓고 비스듬히 1장.
 - `elite:<몹>:<특성>`은 정예 몹을 5칸 앞에 세우고 이름표가 보이게 1장 찍음 (예: `elite:husk:fire`).
 - 채팅·스크린샷 저장 메시지가 사진에 안 찍히게 하려면 촬영 동안만 `run/options.txt`에서 `chatVisibility:2`, `chatOpacity:0.0`, `textBackgroundOpacity:0.0`으로 두었다가 되돌림.
 - 코드: `src/client/java/com/wildrpg/client/voxel/DevShots.java`
@@ -69,6 +70,9 @@
 - 게임 연결: 보스는 보스 id와 같은 이름이면 자동. 탈것·펫은 `CompanionEntities.MODELLED`에 id 추가. 보스 실제 크기는 `BossDefs.java` 의 크기 값.
 
 남은 보스 9전투(쌍둥이 양쪽 포함 모델 10개)의 인게임 외형은 [비교 1](../design/models/screenshots/wildrpg-boss-lineup-1.jpg), [비교 2](../design/models/screenshots/wildrpg-boss-lineup-2.jpg), [비교 3](../design/models/screenshots/wildrpg-boss-lineup-3.jpg)에서 확인. 전갈은 앞뒤로 길어 자동 촬영 거리를 별도로 잡음. [전신 촬영](../design/models/screenshots/wildrpg-boss-lineup-wide.jpg).
+
+### 4-2b. 기능 블록 텍스처 (`tools/blocks/make_blocks.py`)
+은행 금고 같은 기능 블록의 16x16 손도트 텍스처와 블록 JSON(모델·blockstate·items·드롭)을 코드로 그림. 새 블록은 `BLOCKS`에 함수 하나 추가 → `python tools/blocks/make_blocks.py`.
 
 ### 4-3. 로비 마을 (`tools/lobby/build_lobby.py`)
 실행하면 구조물 `data/wildrpg/structure/lobby_town.nbt`와 미리보기가 다시 만들어짐. 건물 위치를 바꾸면 `LobbyManager.java`의 게이트 좌표도 확인.
@@ -98,6 +102,7 @@
 | #30 | 무기 스킨 6종 새 디자인 (크고 화려한 복셀 무기, [게임 안](../design/models/screenshots/weapons_v2d/weapons_v2d_sheet.png)) |
 | (claude/bow-polish) | 활 스킨 시위 가늘게, 3인칭 활 손 위치 ([사진](../design/models/screenshots/weapons_v2e/weapons_v2e_sheet.png)) |
 | (claude/elite-mobs) | 정예 몹 2%: 체력 3배·공격 1.5배·특성 5종, 코인 5배 + 10% 강화석 ([사진](../design/models/screenshots/elite_mobs/elite_mobs_sheet.png)) |
+| (claude/bank) | 은행 금고 블록 + 은행 화면, 하루 1% 이자(10만까지), 예금은 사망 손실 제외 ([사진](../design/models/screenshots/bank/bank_sheet.png)) |
 
 스크린샷은 전부 `design/models/screenshots/` 에 있음. 날개 최신 모습: `wing_*`, `wear_lava_wings_back.png` 등.
 
@@ -109,7 +114,7 @@
 
 1~5. ~~날개 반응 반영, 움직임 연속 촬영, 꼬리 꾸미기, 크라켄 타격 범위·탈것 갑옷 재질, 무기 스킨 손 모델~~ — 완료 (#24~#28).
 6. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음).
-7. plan.md의 남은 추가 아이디어(던전, 은행, 도감 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물). 정예 몹은 완료.
+7. plan.md의 남은 추가 아이디어(던전, 도감 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물). 정예 몹·은행은 완료.
 
 각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사진 직접 확인 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합). plan.md 맨 아래 작업 기록에 한 줄, 이 문서 5~7절도 같이 갱신.
 

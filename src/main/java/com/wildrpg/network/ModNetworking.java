@@ -38,6 +38,8 @@ public final class ModNetworking {
 			switch (payload.action()) {
 				case "learn_skill" -> SkillService.learn(context.player(), payload.arg());
 				case "appraise" -> AppraiserService.appraise(context.player());
+				case "bank_deposit" -> com.wildrpg.economy.BankService.deposit(context.player(), payload.arg());
+				case "bank_withdraw" -> com.wildrpg.economy.BankService.withdraw(context.player(), payload.arg());
 				case "cos_buy" -> com.wildrpg.collection.CollectionService.buy(context.player(), payload.arg());
 				case "cos_equip" -> com.wildrpg.collection.CollectionService.equip(context.player(), payload.arg());
 				case "cos_unequip" -> com.wildrpg.collection.CollectionService.unequip(context.player(), payload.arg());

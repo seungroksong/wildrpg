@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "wildrpg:block/bank_vault"
+    }
+  }
+}
