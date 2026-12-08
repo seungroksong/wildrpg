@@ -98,6 +98,6 @@ def build():
     for p, s, a in (((1.0, 28.4, 8), 1.2, 30), ((-5.0, 24.4, 9), 1.0, -20), ((-10.5, 17.0, 7), .8, 10)):
         w.cbox(p, (s, s * 1.8, s * .6), 'rift', ('z', a))
 
-    w.hold(third_rot=(0, -90, -60), third_scale=.58, first_rot=(0, -90, 16), first_scale=.42,
-           first_shift=(1.1, 2.6, 1.1), third_shift=(0, 1.5, .5))
+    w.hold(third_rot=(0, -90, -60), third_scale=.58, first_rot=(0, -90, 16), first_scale=.34,
+           first_shift=(1.1, 1.8, 1.1), third_shift=(0, 1.5, .5))
     return w

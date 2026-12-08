@@ -107,10 +107,10 @@ def build_one(pull):
         w.cbox((x0 - L + .4, 8, 8), (1.0, 2.2, 2.2), 'leaf')
         for d in (-1, 1):
             w.box((x0 - 3.0, 8 + d * .3, 7.9), (x0 - .4, 8 + d * 1.4, 8.1), 'leaf')
-    w.hold(third_rot=(-75, -100, -36), third_scale=.85, first_rot=(0, -69, 15), first_scale=.35,
+    w.hold(third_rot=(-75, -100, -36), third_scale=.7, first_rot=(0, -69, 15), first_scale=.35,
            first_shift=(-2.45, 1.6, 1.1))
     return w
 
 
 def build_stages():
-    return {'': build_one(0), '_draw_0': build_one(2.5), '_draw_1': build_one(5), '_draw_2': build_one(7)}
+    return {'': build_one(0), '_draw_0': build_one(1.0), '_draw_1': build_one(2.0), '_draw_2': build_one(3.0)}

@@ -99,6 +99,6 @@ def build():
     for p in ((14.6, 26, 8.5), (1.4, 29.5, 7.4), (12.4, 31, 8)):
         w.cbox(p, (.6, .6, .6), 'lava')
 
-    w.hold(third_rot=(0, -90, -35), third_scale=.55, first_rot=(0, -90, 20), first_scale=.38,
-           first_shift=(1.1, 2.6, 1.1), third_shift=(0, 2.0, .5))
+    w.hold(third_rot=(0, -90, -35), third_scale=.55, first_rot=(0, -90, 20), first_scale=.32,
+           first_shift=(1.1, 1.8, 1.1), third_shift=(0, 2.0, .5))
     return w

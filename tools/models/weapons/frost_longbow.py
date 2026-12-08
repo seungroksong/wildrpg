@@ -87,10 +87,10 @@ def build_one(pull):
         w.box((x0 - L - 4.6, 7.7, 7.7), (x0 - L - 3.4, 8.3, 8.3), 'frost')
         for d in (-1, 1):
             w.box((x0 - 3.6, 8 + d * .3, 7.9), (x0 - .4, 8 + d * 1.6, 8.1), 'frost')
-    w.hold(third_rot=(-75, -100, -36), third_scale=.8, first_rot=(0, -69, 15), first_scale=.33,
+    w.hold(third_rot=(-75, -100, -36), third_scale=.68, first_rot=(0, -69, 15), first_scale=.33,
            first_shift=(-2.45, 1.6, 1.1))
     return w
 
 
 def build_stages():
-    return {'': build_one(0), '_draw_0': build_one(2.5), '_draw_1': build_one(5), '_draw_2': build_one(7)}
+    return {'': build_one(0), '_draw_0': build_one(1.0), '_draw_1': build_one(2.0), '_draw_2': build_one(3.0)}
