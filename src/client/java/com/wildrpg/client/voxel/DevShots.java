@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
- * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 보스 id 만 (예: frost_lich,basalt_scorpion).
+ * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id> (예: frost_lich,mount:dire_wolf).
  * 결과는 run/screenshots/ 에 찍힌 순서대로 보스마다 넓게·가까이 두 장.
  */
 public final class DevShots {
@@ -63,7 +63,13 @@ public final class DevShots {
 		}
 		String id = BOSSES.get(i);
 		switch (k) {
-			case 0 -> cmd(mc, "rpg admin summon " + id);
+			case 0 -> {
+				if (id.contains(":")) {
+					cmd(mc, "summon wildrpg:" + types(id).get(0) + " " + (x + 0.5) + " " + y + " " + (z + 12.5) + " {NoAI:1b,NoGravity:1b,Rotation:[180f,0f],Model:\"" + id.substring(id.indexOf(':') + 1) + "\"}");
+				} else {
+					cmd(mc, "rpg admin summon " + id);
+				}
+			}
 			case 5 -> {
 				for (String type : types(id)) {
 					cmd(mc, "data merge entity @e[type=wildrpg:" + type + ",limit=1] {NoAI:1b,NoGravity:1b}");
@@ -76,14 +82,14 @@ public final class DevShots {
 			}
 			case 20 -> {
 				float h = height(mc, id);
-				double d = h * 1.5 + 3.5;
-				view(mc, d * 0.55, h * 0.45 + 0.6, 12 - d * 0.85, 0, h * 0.5, 12);
+				double d = h * 2.6 + 1;
+				view(mc, d * 0.55, h * 0.6 + 0.5, 12 - d * 0.85, 0, h * 0.45, 12);
 			}
 			case 50 -> {
 				float h = height(mc, id);
-				double d = h * 0.8 + 1.6;
-				double fx = types(id).size() > 1 ? -2.2 : 0;
-				view(mc, fx + d * 0.35, h * 0.7, 12 - d, fx, h * 0.7, 12);
+				boolean two = types(id).size() > 1;
+				double d = h * 1.6 + 0.8 + (two ? 3 : 0);
+				view(mc, d * 0.4, h * 0.6, 12 - d, 0, h * 0.5, 12);
 			}
 			case 80 -> {
 				for (String type : types(id)) {
@@ -97,6 +103,13 @@ public final class DevShots {
 	}
 
 	private static List<String> types(String id) {
+		if (id.startsWith("mount:")) {
+			String m = id.substring(6);
+			return List.of(m.equals("void_wyvern") || m.equals("storm_griffon") ? "flying_mount" : "ground_mount");
+		}
+		if (id.startsWith("pet:")) {
+			return List.of("pet");
+		}
 		return id.equals("nebula_eclipse_twins") ? List.of(id, "eclipse_twin") : List.of(id);
 	}
 
@@ -114,7 +127,8 @@ public final class DevShots {
 	/** 터 원점 기준 (dx,dy,dz) 에 서서 (fx,fy,fz) 를 바라보고 1인칭으로 찍음. */
 	private static void view(Minecraft mc, double dx, double dy, double dz, double fx, double fy, double fz) {
 		mc.player.getAbilities().flying = true;
-		cmd(mc, "tp @s " + (x + 0.5 + dx) + " " + (y + dy) + " " + (z + 0.5 + dz) + " facing " + (x + 0.5 + fx) + " " + (y + fy) + " " + (z + 0.5 + fz));
+		// tp 는 발 위치: 눈높이(1.62)만큼 내려서 카메라가 dy 에 오게
+		cmd(mc, "tp @s " + (x + 0.5 + dx) + " " + (y + Math.max(0, dy - 1.62)) + " " + (z + 0.5 + dz) + " facing " + (x + 0.5 + fx) + " " + (y + fy) + " " + (z + 0.5 + fz));
 		shot(mc, CameraType.FIRST_PERSON);
 	}
 

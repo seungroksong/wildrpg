@@ -57,6 +57,7 @@ public class WildRpgClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		BossRenderers.init();
 		EntityRendererRegistry.register(CompanionEntities.FLYING_MOUNT, ctx -> new VoxelRenderer<>(ctx, "void_wyvern", 1.6F));
+		EntityRendererRegistry.register(CompanionEntities.GROUND_MOUNT, ctx -> new VoxelRenderer<>(ctx, "dire_wolf", 0.8F));
 		EntityRendererRegistry.register(CompanionEntities.PET, ctx -> new VoxelRenderer<>(ctx, "spore_buddy", 0.35F));
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, WildRpgMod.id("rpg_hud"), RpgHud::extract);
 

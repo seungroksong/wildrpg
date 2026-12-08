@@ -171,3 +171,43 @@ class Scaled:
 
     def box(self, bone, frm, size, mat):
         return self.m.box(bone, tuple(v * self.k for v in frm), tuple(max(1, round(v * self.k)) for v in size), mat)
+
+
+def fur(c, seed=0, lv=0, stripe=None, period=4):
+    """털: 짧은 세로 결 + 배 쪽 어둡게. stripe 색이 있으면 앞뒤(z) 방향 줄무늬."""
+    r = R(c)
+    s = R(stripe) if stripe else None
+
+    def m(t):
+        if s and t.face != 'bottom' and math.floor(t.p[2] / period) % 2 == 0 and math.floor(t.p[2]) % period < period / 2:
+            return pick(s, form(t, 0.5, 0.5, 0.3) + tex_jitter(t, seed, 0.2)), False
+        x = lv + form(t, 0.7, 0.7, 0.4) + tex_jitter(t, seed, 0.3) + 0.4 * math.sin(t.p[0] * 2.1 + t.p[2] * 1.3 + h3(t.p[0] // 2, t.p[2] // 2, 0, seed) * 3)
+        return pick(r, x), False
+    return m
+
+
+def quad(m, mats, bw, bh, bl, lh, lw, head, head_y, head_z, neck=None, leg_in=0.5):
+    """네발 짐승. 몸통 앞이 -z. head=(w,h,d), 머리 뒷면이 head_z, 머리 가운데 높이 head_y.
+    neck=(w,d) 면 몸통 앞 위에서 머리까지 목 상자. 머리·목은 몸통 앞 위를 축으로 같이 돎."""
+    yb = lh
+    body = m.bone('body', None, pivot=(0, yb + bh / 2, 0))
+    m.box(body, (-bw / 2, yb, -bl / 2), (bw, bh, bl), mats['body'])
+    for n, sx, sz in (('fl', 1, -1), ('fr', -1, -1), ('bl', 1, 1), ('br', -1, 1)):
+        x, z = sx * (bw / 2 - lw / 2 - leg_in), sz * (bl / 2 - lw / 2 - leg_in)
+        leg = m.bone(f'leg_{n}', None, pivot=(x, yb, z))
+        m.box(leg, (x - lw / 2, 0, z - lw / 2), (lw, yb + 1, lw), mats['leg'])
+    hw, hh, hd = head
+    hd_b = m.bone('head', body, pivot=(0, yb + bh - 2, -bl / 2 + 2))
+    if neck:
+        nw, nd = neck
+        y0 = yb + bh - 4
+        m.box(hd_b, (-nw / 2, y0, head_z - 1), (nw, head_y - y0 + 1, nd), mats.get('neck', mats['body']))
+    m.box(hd_b, (-hw / 2, head_y - hh / 2, head_z - hd), (hw, hh, hd), mats['head'])
+    return {'yb': yb, 'top': yb + bh, 'front': -bl / 2, 'back': bl / 2, 'head_front': head_z - hd, 'head_top': head_y + hh / 2}
+
+
+def saddle(m, bone, top, z0, w, l, leather='#6b3f2a', trim_c='#c9a24a'):
+    """등 위 안장 + 앞 손잡이 + 옆 덮개."""
+    m.box(bone, (-w / 2, top, z0), (w, 1, l), trim(plain(leather), trim_c))
+    m.box(bone, (-w / 2 + 1, top + 1, z0 + l - 1), (w - 2, 2, 1), plain(leather, 0.3))
+    m.box(bone, (-1, top + 1, z0), (2, 2, 1), plain(trim_c, 0.4))

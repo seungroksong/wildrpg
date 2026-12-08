@@ -81,7 +81,7 @@ public final class MountService {
 		dismiss(p);
 		boolean voxel = CompanionEntities.MODELLED.contains(e.id());
 		Mob mob = flying(e.id()) ? (voxel ? CompanionEntities.FLYING_MOUNT : EntityTypes.HAPPY_GHAST).create(level, EntitySpawnReason.MOB_SUMMONED)
-				: EntityTypes.HORSE.create(level, EntitySpawnReason.MOB_SUMMONED);
+				: (voxel ? CompanionEntities.GROUND_MOUNT : EntityTypes.HORSE).create(level, EntitySpawnReason.MOB_SUMMONED);
 		if (mob == null) {
 			return;
 		}
