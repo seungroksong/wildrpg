@@ -11,7 +11,7 @@ import java.util.Locale;
 
 /**
  * 개발용: 환경변수 WILDRPG_DEVSHOTS 로 runClient 하면 월드 접속 뒤 빈 터를 만들고 모델을 하나씩 세워 찍은 다음 게임을 끔 (HUD 숨김).
- * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆), mount:<id>+armor(철 말 갑옷 입혀서) (예: frost_lich,mount:dire_wolf).
+ * 값이 1 이면 보스 전부, 아니면 쉼표로 적은 것만: 보스 id, mount:<id>, pet:<id>, ride:<탈것 id>(타고 뒤·앞 3인칭), boss-back:<보스 id>(보스 뒷면), wear:<꾸미기 id>(다 벗고 그것만 입고 가까운 카메라로 앞·뒤 3인칭), wing:<등 꾸미기 id>(접힘·펼침 × 뒤 3/4·옆), mount:<id>+armor(철 말 갑옷 입혀서) (예: frost_lich,mount:dire_wolf).
  * wing-motion:<id> 는 지상·이륙·날갯짓·착지를, roll:<탈것 id>는 움직이는 전차를 연속 촬영한다.
  * 결과는 run/screenshots/ 에 저장한다.
  */
@@ -67,7 +67,9 @@ public final class DevShots {
 			}
 			return;
 		}
-		String id = BOSSES.get(i);
+		String viewId = BOSSES.get(i);
+		boolean rearBoss = viewId.startsWith("boss-back:");
+		String id = rearBoss ? viewId.substring("boss-back:".length()) : viewId;
 		if (!Float.isNaN(body)) {
 			mc.player.setYRot(camYaw);
 			mc.player.yRotO = camYaw;
@@ -169,13 +171,13 @@ public final class DevShots {
 			case 20 -> {
 				float h = height(mc, id);
 				double d = h * 2.6 + 1;
-				view(mc, d * 0.55, h * 0.6 + 0.5, 12 - d * 0.85, 0, h * 0.45, 12);
+				view(mc, d * 0.55, h * 0.6 + 0.5, 12 + (rearBoss ? 1 : -1) * d * 0.85, 0, h * 0.45, 12);
 			}
 			case 50 -> {
 				float h = height(mc, id);
 				boolean two = types(id).size() > 1;
 				double d = h * 1.6 + 1.5 + (two ? 3 : 0);
-				view(mc, d * 0.4, h * 0.6, 12 - d, 0, h * 0.5, 12);
+				view(mc, d * 0.4, rearBoss ? h * 0.8 + 0.8 : h * 0.6, 12 + (rearBoss ? d : -d), 0, h * 0.5, 12);
 			}
 			case 80 -> {
 				for (String type : types(id)) {

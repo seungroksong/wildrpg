@@ -1,39 +1,63 @@
-"""핏빛 달의 사냥꾼 (보스, 변명자 뼈대, 크기 1.8). 긴 붉은 코트, 챙 넓은 모자, 붉은 눈, 오른손 낫과 왼손 사냥총."""
-from kit import plain, cloth, plate, glow, face, wood, humanoid, trim, Scaled
+"""붉은 달의 밤사냥꾼: 가죽과 암적색 외투, 초승달 곡검."""
+from kit import Scaled, cloth, face, glow, humanoid, plain, plate, trim, wood
 from vox import Model
 
-COAT = '#7a2630'
-SKIN = '#9a8a82'
-HAT = '#2c2228'
-BLOOD = '#ff5a5a'
-STEEL = '#8a8e96'
+COAT = '#702936'
+LEATHER = '#362a34'
+HAT = '#332b3a'
+EDGE = '#b76668'
+STEEL = '#6d626e'
 
 
 def build():
-    m0 = Model('blood_moon_hunter', 'bosses', seed=20, scale=1 / 1.8)
-    m = Scaled(m0, 1.8 / 1.2)  # 보스 크기를 1.2→1.8 로 키움: 픽셀 수를 늘려 도트 크기 유지
-    g = humanoid(m, 37, {'head': face(plain(SKIN), [(1, 5, 2, 1, BLOOD, True)]),
-                         'body': trim(cloth(COAT, 1), '#c9a24a', top=False), 'arm': cloth(COAT, 2), 'leg': plain('#2a2430')})
-    yb, bw, bh, bd, hs, top, ax, aw = g['yb'], g['bw'], g['bh'], g['bd'], g['hs'], g['top'], g['ax'], g['aw']
-    # 무릎까지 오는 코트 자락 + 깃
-    m.box('body', (-bw / 2 - 1, yb - 8, -bd / 2 - 1), (bw + 2, 9, bd + 2), cloth(COAT, 3, ragged=True, lv=-0.2))
-    m.box('body', (-bw / 2 - 1, yb + bh - 2, -bd / 2 - 1), (bw + 2, 4, bd + 2), cloth('#5a1c24', 4))
-    m.box('head', (-hs / 2, yb + bh, -hs / 2), (hs, 3, hs + 0.5), cloth('#3a2a2e', 5))  # 복면
-    # 모자
-    m.box('head', (-hs / 2 - 4, top, -hs / 2 - 4), (hs + 8, 1, hs + 8), plain(HAT, -0.2))
-    m.box('head', (-hs / 2, top + 1, -hs / 2), (hs, 4, hs), trim(plain(HAT), COAT, top=False))
-    # 낫
-    sc = m.bone('scythe', 'arm_r', pivot=(-ax, yb + bh - 13, 0), rot=(-30, 0, 0))
-    m.box(sc, (-ax - 0.5, yb + bh - 18, -1), (1, 24, 1), wood('#3a2a20', 6))
-    m.box(sc, (-ax - 1, yb + bh + 4, -12), (2, 3, 12), plate(STEEL, 7, rivet=False))
-    m.box(sc, (-ax - 0.5, yb + bh + 2, -12), (1, 2, 3), glow(BLOOD, -0.3))
-    # 사냥총
-    gun = m.bone('gun', 'arm_l', pivot=(ax, yb + bh - 13, 0), rot=(-70, 0, 0))
-    m.box(gun, (ax - 1, yb + bh - 22, -1), (2, 10, 2), plate('#3a3a40', 8, rivet=False))
-    m.box(gun, (ax - 1.5, yb + bh - 15, -1.5), (3, 4, 3), wood('#5a3d26', 9))
-    # 보스 실루엣: 땅까지 끌리는 찢어진 코트 자락 + 큰 낫날
-    cape = m.bone('cape', 'body', pivot=(0, yb + bh - 2, bd / 2))
-    m.box(cape, (-bw / 2 - 2, 0, bd / 2 + 0.5), (bw + 4, yb + bh - 2, 1), cloth(COAT, 20, ragged=True, lv=-0.3))
-    m.box(sc, (-ax - 1, yb + bh + 1, -20), (2, 3, 9), plate(STEEL, 21, rivet=False))
-    m.box(sc, (-ax - 1, yb + bh - 3, -22), (2, 5, 3), plate(STEEL, 22, rivet=False))
-    return m0
+    result = Model('blood_moon_hunter', 'bosses', seed=20, scale=1 / 1.8)
+    m = Scaled(result, 1.8 / 1.2)
+    g = humanoid(m, 37, {
+        'head': face(plain('#77727a'), [(1, 5, 2, 1, '#f77870', True)]),
+        'body': cloth(COAT, 1), 'arm': cloth(COAT, 2), 'leg': plain('#322b36'),
+    })
+    yb, bw, bh, bd, hs, top, ax, aw = (g[key] for key in ('yb', 'bw', 'bh', 'bd', 'hs', 'top', 'ax', 'aw'))
+    m.box('head', (-hs / 2 - .35, top - hs, -hs / 2 - .5), (hs + .7, 3, hs), cloth('#45353f', 3))
+    hat = m.bone('hunter_hat', 'head', (0, top, 0), (8, 0, -9))
+    m.box(hat, (-hs / 2 - 3, top -.8, -hs / 2 - 4), (hs + 6, 1, hs + 7), plate(HAT, 4, rivet=False))
+    m.box(hat, (-hs / 2 - 4.8, top -.25, -hs / 2 - 2.5), (hs + 10, 1, hs + 4), plain(HAT))
+    m.box(hat, (-hs / 2, top + .7, -hs / 2), (hs, 4, hs), trim(cloth(HAT, 5), '#915052', top=False))
+    m.box(hat, (-3, top + 4.5, -3), (6, 1, 6), plain('#443746'))
+    m.box(hat, (1.5, top + .8, -hs / 2 -.65), (2, 1, 1), plate('#b17e67', 6, rivet=False))
+
+    m.box('body', (-bw / 2 + .5, yb + 1, -bd / 2 -.7), (bw - 1, bh - 1, 1), plain(LEATHER))
+    for i, side in enumerate((-1, 1)):
+        x = side * 3
+        lapel = m.bone(f'lapel_{i}', 'body', (x, yb + bh, -bd / 2 - 1), (0, 0, side * -15))
+        m.box(lapel, (x - 1, yb + 5, -bd / 2 - 1.3), (2, bh - 4, 1), trim(cloth('#883d48', 7 + i), EDGE))
+        arm = 'arm_r' if side < 0 else 'arm_l'
+        m.box(arm, (side * ax - aw / 2 -.4, yb + bh - 5, -aw / 2 -.45), (aw + 1, 3, aw + 1), plate(LEATHER, 9 + i))
+        m.box(arm, (side * ax - aw / 2 - .4, yb + 1.2, -aw / 2 -.4), (aw + 1, 3, aw + 1),
+              trim(cloth(LEATHER, 11 + i), '#77424b'))
+    for y in (yb + 3, yb + 6, yb + 9):
+        m.box('body', (.55, y, -bd / 2 - 1.2), (1, 1, 1), plate('#ae7761', 13, rivet=False))
+
+    cape = m.bone('cape', 'body', (0, yb + bh - 3, bd / 2))
+    for i, (x, y, width, tilt) in enumerate(((-4.6, 2, 4, -9), (-1.6, 4, 3, -3), (1.25, 1, 4, 4), (4.55, 3, 3, 11))):
+        hem = m.bone(f'coat_tail_{i}', cape, (x, yb + 1, bd / 2), (5 + i * 2, 0, tilt))
+        m.box(hem, (x - width / 2, y, bd / 2 + .3 + .24 * i), (width, yb + bh - 3 - y, 1),
+              trim(cloth(COAT if i % 2 else '#552936', 18 + i, ragged=True), '#91505a', top=False))
+
+    hand = yb + 1
+    sc = m.bone('scythe', 'arm_r', (-ax, hand, -2.8), (-12, 0, -13))
+    m.box(sc, (-ax - .5, hand - 7, -3.4), (1, 23, 1), wood('#4b3437', 24))
+    m.box(sc, (-ax - 1, hand + 13.9, -3.95), (2, 3, 2), plate('#7c525a', 25, rivet=False))
+    # 위쪽은 낫등, 아래쪽으로 내려가는 잘린 조각은 곡선 날과 붉게 달군 날끝.
+    for i, (dx, dy, width, height) in enumerate(((1, 15, 5, 2), (5, 14, 5, 2),
+                                                  (9, 13, 4, 2), (12, 11, 4, 3),
+                                                  (14, 8, 3, 4), (15.5, 5, 2, 4), (16, 3, 1, 3))):
+        x = -ax - dx - width + 2
+        m.box(sc, (x, hand + dy, -3.7 + i * .055), (width, height, 1), plate(STEEL, 26 + i, rivet=False))
+        m.box(sc, (x, hand + dy -.55, -4 + i * .055), (width, 1, 1), plain(EDGE, .1))
+    m.box(sc, (-ax - 15.65, hand + 3.15, -4.12), (1, 2, 1), glow('#f38277', -.2))
+
+    offhand = m.bone('gun', 'arm_l', (ax, hand, -1), (-55, 0, -9))
+    m.box(offhand, (ax - 1, hand - 5, -1.8), (2, 4, 2), wood('#553b36', 36))
+    m.box(offhand, (ax - 1, hand - 2, -2), (2, 10, 2), plate('#46404b', 37, rivet=False))
+    m.box(offhand, (ax - 1.3, hand + 5.2, -2.15), (3, 1, 2), plate('#837172', 38, rivet=False))
+    return result
