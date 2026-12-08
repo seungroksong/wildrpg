@@ -94,6 +94,6 @@ def build():
         w.cbox((*p, 9.0), (.7, 2.0, .7), 'leafdark', ('z', a))
     w.mirror_x(w.since(m))
 
-    w.hold(third_rot=(0, -90, -60), third_scale=.58, first_rot=(0, -90, 20), first_scale=.32,
+    w.hold(third_rot=(0, -90, -60), third_scale=.82, first_rot=(0, -90, 20), first_scale=.42,
            first_shift=(1.1, 1.8, 1.1), third_shift=(0, 2.0, 0))
     return w
