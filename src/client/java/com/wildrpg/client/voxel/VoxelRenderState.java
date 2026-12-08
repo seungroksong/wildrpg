@@ -10,4 +10,5 @@ public class VoxelRenderState extends LivingEntityRenderState {
 	public float spread;
 	/** 탈것이 갑옷(몸통 방어구 칸)을 입었는지: armor* 뼈를 보이게. */
 	public boolean armored;
+	public int armorColor = -1;
 }

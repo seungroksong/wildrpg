@@ -52,6 +52,8 @@
 - 자동 촬영 장면은 월드의 블록과 설정을 바꾸므로 치트가 켜진 싱글플레이 테스트 월드에서 실행.
 - 꼭 실제로 찍힌 사진을 열어서 눈으로 확인할 것 (갑옷이 안 보이는 버그도 사진으로 찾았음).
 - 예 (PowerShell): `$env:WILDRPG_DEVSHOTS="frost_lich,mount:dire_wolf"; .\gradlew.bat runClient`
+- `weapon:<스킨 id>`는 호환되는 무기를 손에 쥐고 1인칭·3인칭을, 활은 당긴 상태도 찍음. `weapon:off`는 기본 철 검을 찍음.
+- `mount:<id>+armor_<재질>`로 가죽·구리·철·금·다이아몬드·네더라이트 말 갑옷을 비교(`leather/copper/iron/golden/diamond/netherite`). `hitbox:prismarine_kraken`는 기존 높이보다 위를 겨눠 공격하고 체력 변화를 로그로 확인.
 - 코드: `src/client/java/com/wildrpg/client/voxel/DevShots.java`
 
 ### 4-2. 복셀 모델 만들기 (`tools/models/`, 자세한 건 그 폴더 README)
@@ -61,6 +63,7 @@
 - 공용 재질·부품: `kit.py`(plain, plate, rock, seams, cloth, bone, wood, glow, trim, stripes, face, fur, humanoid, quad, saddle, Scaled), `paint.py`(색 단계·노이즈). 재질 함수는 `mat(t) -> ((r,g,b), 발광여부)` 또는 None(투명).
 - 발광 텍셀이 15%를 넘으면 빌드가 실패함 (디자인 원칙: 포인트 발광). 넘으면 발광 부분을 줄이거나 일부를 밝은 비발광색으로.
 - 꾸미기 24종은 전부 `tools/models/models/cosm.py` 한 파일에 있고, 각 id 파일은 `make("<id>")` 한 줄. 꾸미기 좌표는 플레이어 몸 기준(발 0, 어깨 약 24, 머리 꼭대기 32, 등 = +z 3). 붙는 부위는 `TABS`(head/body/back). 등 날개는 `plane()`(상자 하나를 텍셀 단위로 모양 잘라내기)로 실루엣을 그림.
+- 무기 스킨의 게임용 모델과 텍스처는 `python tools/models/build_weapon_skins.py`로 아트 도감의 Blockbench 원본에서 생성.
 - 게임 연결: 보스는 보스 id와 같은 이름이면 자동. 탈것·펫은 `CompanionEntities.MODELLED`에 id 추가. 보스 실제 크기는 `BossDefs.java` 의 크기 값.
 
 남은 보스 9전투(쌍둥이 양쪽 포함 모델 10개)의 인게임 외형은 [비교 1](../design/models/screenshots/wildrpg-boss-lineup-1.jpg), [비교 2](../design/models/screenshots/wildrpg-boss-lineup-2.jpg), [비교 3](../design/models/screenshots/wildrpg-boss-lineup-3.jpg)에서 확인. 전갈은 앞뒤로 길어 자동 촬영 거리를 별도로 잡음. [전신 촬영](../design/models/screenshots/wildrpg-boss-lineup-wide.jpg).
@@ -98,8 +101,8 @@
 1. **날개 사용자 반응 확인**. 날개 3종을 다시 찍어 보여 주고 사용자가 고른 용암비늘 비룡익의 뼈대, 피막 간격, 용암 균열을 다듬음. PR #24에 반영되어 병합됨. 날개 사양은 기획서 12-1절 참고.
 2. **게임 안에서 움직임 확인**. 전환 보간을 렌더 프레임 수에서 게임 틱 기준으로 바꾸고, 날개 3종의 접힘·이륙·날갯짓·착지와 강철 골렘 전차의 바퀴를 연속 촬영함. 촬영 재현은 4-1절 참고.
 3. **꼬리 꾸미기**. 여우 꼬리는 아래 대각선으로 흐르게, 고양이 꼬리는 반대쪽으로 말리게 만들어 뒤에서 보이는 윤곽을 비교함. 모델은 `cosm.py`의 `fox_tail`과 `cat_tail`.
-4. 크라켄은 모델이 커졌는데 히트박스는 그대로 (`BossDefs` / 엔티티 크기). 탈것 갑옷 판은 갑옷 종류와 상관없이 같은 모양 (원하면 `VoxelRenderState` 에 갑옷 종류를 넣고 색만 바꾸기).
-5. 무기 스킨: 지금은 타격 파티클만 있음 → 들고 있는 무기 모델 교체.
+4. 크라켄의 몸체 타격 범위를 높이 3.92블록으로 조정. 탈것 갑옷 판이 재질별로 표시되며 가죽은 염색 색을 사용. [게임 속 검증](../design/models/screenshots/wildrpg-combat-and-armor.jpg).
+5. 무기 스킨 6종을 호환되는 손 무기의 1·3인칭 모델로 연결. 활 두 종은 당김 단계도 표시. [게임 속 무기 스킨](../design/models/screenshots/wildrpg-held-weapon-skins.jpg).
 6. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음).
 7. plan.md의 남은 추가 아이디어(던전, 엘리트 몹, 은행, 도감 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물).
 

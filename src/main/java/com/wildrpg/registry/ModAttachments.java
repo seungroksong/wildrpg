@@ -41,7 +41,7 @@ public final class ModAttachments {
 			builder -> builder.initializer(() -> CollectionData.EMPTY).persistent(CollectionData.CODEC).copyOnDeath()
 	);
 
-	/** 지금 입고 있는 머리·얼굴·등·허리 꾸미기 id. 모든 클라이언트에 동기화돼 복셀 모델로 그려짐 (CosmeticEffects 가 채움). */
+	/** 지금 입고 있는 착용 꾸미기와 무기 스킨 id. 모든 클라이언트에 동기화됨 (CosmeticEffects 가 채움). */
 	public static final AttachmentType<List<String>> WORN = AttachmentRegistry.create(
 			WildRpgMod.id("worn"),
 			builder -> builder

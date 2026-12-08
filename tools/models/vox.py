@@ -192,7 +192,18 @@ class Model:
             json.dump({**self.to_json(), 'glow': bool((self.glow[..., 3] > 0).any()), 'scale': self.scale, **({'attach': self.attach} if self.attach else {})}, f, separators=(',', ':'))
         td = os.path.join(ASSETS, 'textures', 'entity', 'voxel')
         os.makedirs(td, exist_ok=True)
-        Image.fromarray(self.tex, 'RGBA').save(os.path.join(td, self.name + '.png'))
+        base = self.tex
+        armor_cubes = [c for c in self.cubes() if c.bone.startswith('armor')]
+        if armor_cubes:
+            base = self.tex.copy()
+            armor = np.zeros_like(self.tex)
+            for c in armor_cubes:
+                w, h = c.uv_size
+                area = np.s_[c.v:c.v + h, c.u:c.u + w]
+                armor[area] = self.tex[area]
+                base[area] = 0
+            Image.fromarray(armor, 'RGBA').save(os.path.join(td, self.name + '_armor.png'))
+        Image.fromarray(base, 'RGBA').save(os.path.join(td, self.name + '.png'))
         Image.fromarray(self.glow, 'RGBA').save(os.path.join(td, self.name + '_glow.png'))
 
     # ---------- 미리보기: 게임의 ModelPart 계산을 그대로 따라 그림 ----------
