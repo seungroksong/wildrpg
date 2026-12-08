@@ -1,5 +1,6 @@
 """이끼 거인 (보스, 골렘 뼈대). 이끼 낀 조약돌 몸, 비대칭 팔(오른쪽 바위 주먹 / 왼쪽 수정 팔), 가슴의 초록 수정 코어."""
 from paint import ramp, pick, form, tex_jitter, cells, vnoise, h3, ao, with_decal
+from kit import wood
 from vox import Model
 
 STONE = ramp('#7b7f75', spread=0.17)
@@ -108,10 +109,11 @@ def build():
     for x, z, h in [(-13, -7, 6), (-6, -7, 3), (9, -7, 5), (12, 4, 7), (-13, 6, 4)]:
         m.box(chest, (x, 38 - h, z), (1, h, 1), vine)
     # 가슴 수정 코어: 어두운 돌 테두리 + 수정 세 개
-    m.box(chest, (-5, 22, -8), (10, 2, 2), stone(0, DEEP))
-    m.box(chest, (-5, 30, -8), (10, 2, 2), stone(0.6, DEEP))
-    m.box(chest, (-5, 24, -8), (2, 6, 2), stone(0, DEEP))
-    m.box(chest, (3, 24, -8), (2, 6, 2), stone(0, DEEP))
+    for side in (-1, 1):
+        arch = m.bone(f'core_arch_{side}', chest, pivot=(side * 4, 27, -8), rot=(0, 0, side * 18))
+        m.box(arch, (side * 4 - 1.5, 23, -9.1), (3, 9, 3), stone(0.55, DEEP, 3.2, 42))
+        m.box(chest, (side * 4.5 - 2, 31, -8.4), (4, 2, 3), stone(1.2, cell=3, seed=43))
+    m.box(chest, (-3.5, 22.4, -8.2), (7, 2, 2), stone(.25, DEEP, 3.2, 44))
     m.box(chest, (-3, 24, -7), (6, 6, 1), lambda t: (pick(CRYSTAL, -1.6), False))
     core = m.bone('core', chest, pivot=(0, 27, -9))
     m.box(core, (-2.5, 24.5, -11), (5, 5, 4), spore_core)
@@ -128,6 +130,17 @@ def build():
     # 덩굴: 가슴 아래에서 늘어짐
     for x, y0, h in [(-11, 17, 6), (-7, 20, 3), (8, 18, 5)]:
         m.box(chest, (x, y0, -7), (1, h, 1), vine)
+    # 등과 가슴을 감는 뿌리와 어깨 선반의 버섯은 돌과 다른 윤곽을 만듦.
+    for i, (x, y, z, length, tilt) in enumerate((
+        (-8.6, 22, -7.9, 12, -32), (7.5, 26, -7.75, 11, 27), (-4, 20, 10.4, 15, -22),
+        (4.8, 23, 10.75, 13, 36),
+    )):
+        root = m.bone(f'root_{i}', chest, pivot=(x, y, z), rot=(0, 0, tilt))
+        m.cbox(root, x, y, z, (2, length, 2), wood('#624a37', 50 + i))
+        m.cbox(root, x + 1.2, y + length - 4, z, (1, 6, 1), vine)
+    for x, z, height, size in ((-10, 6, 3, 4), (-7, 9, 2, 3), (9, 7, 2, 3)):
+        m.cbox(chest, x, 38.5, z, (1, height, 1), wood('#8b7051', 57))
+        m.cbox(chest, x, 38 + height, z, (size, 2, size), stone(0, ramp('#b78952'), 3.2, 58))
     # 머리: 어깨 사이 앞쪽에 낮게 박힌 머리
     head = m.bone('head', chest, pivot=(0, 35, -5))
     m.box(head, (-5, 33, -14), (10, 10, 9), with_decal(stone(0.5, seed=12), eyes))
@@ -158,6 +171,8 @@ def build():
     m.box(arm, (-27, 17, -4), (10, 12, 10), stone(0.5, seed=31))
     m.box(arm, (-29, 6, -6), (13, 12, 13), stone(0.7, seed=32))
     m.box(arm, (-31, 0, -9), (17, 9, 17), stone(1.2, seed=33))
+    for i, (x, y, z, size) in enumerate(((-30, 31, -8.2, 6), (-23, 32, -8.5, 5), (-28, 12, -6.7, 5))):
+        m.cbox(arm, x, y, z, (size, 3, 3), stone(1.4, cell=3.0, seed=61 + i))
     for k in range(4):
         m.box(arm, (-30 + k * 4, 1, -10), (3, 5, 1), stone(0, cell=2.5, seed=34))
     for i, (y, z, h, r) in enumerate([(12, -7, 5, (-30, 0, 15)), (9, 2, 4, (25, 0, 20))]):

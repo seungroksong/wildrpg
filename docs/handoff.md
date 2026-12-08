@@ -62,6 +62,8 @@
 - 꾸미기 24종은 전부 `tools/models/models/cosm.py` 한 파일에 있고, 각 id 파일은 `make("<id>")` 한 줄. 꾸미기 좌표는 플레이어 몸 기준(발 0, 어깨 약 24, 머리 꼭대기 32, 등 = +z 3). 붙는 부위는 `TABS`(head/body/back). 등 날개는 `plane()`(상자 하나를 텍셀 단위로 모양 잘라내기)로 실루엣을 그림.
 - 게임 연결: 보스는 보스 id와 같은 이름이면 자동. 탈것·펫은 `CompanionEntities.MODELLED`에 id 추가. 보스 실제 크기는 `BossDefs.java` 의 크기 값.
 
+남은 보스 9전투(쌍둥이 양쪽 포함 모델 10개)의 인게임 외형은 [비교 1](../design/models/screenshots/wildrpg-boss-lineup-1.jpg), [비교 2](../design/models/screenshots/wildrpg-boss-lineup-2.jpg), [비교 3](../design/models/screenshots/wildrpg-boss-lineup-3.jpg)에서 확인. 전갈은 앞뒤로 길어 자동 촬영 거리를 별도로 잡음. [전신 촬영](../design/models/screenshots/wildrpg-boss-lineup-wide.jpg).
+
 ### 4-3. 로비 마을 (`tools/lobby/build_lobby.py`)
 실행하면 구조물 `data/wildrpg/structure/lobby_town.nbt`와 미리보기가 다시 만들어짐. 건물 위치를 바꾸면 `LobbyManager.java`의 게이트 좌표도 확인.
 
