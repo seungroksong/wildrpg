@@ -44,16 +44,21 @@
 `WILDRPG_DEVSHOTS` 환경변수를 켜고 `gradlew.bat runClient` → 월드 들어가서 알아서 세우고 찍고 게임 종료. 결과는 `design/models/screenshots/`.
 
 - `1` = 보스 전부
-- 쉼표로 골라 찍기: `<보스id>`, `mount:<id>`, `pet:<id>`, `ride:<탈것id>`(타고 뒤·앞), `wear:<꾸미기id>`(다 벗고 그것만, 앞·뒤), `wing:<등꾸미기id>`(접힘·펼침 × 뒤3/4·옆)
+- 쉼표로 골라 찍기: `<보스id>`, `mount:<id>`, `mount:<id>+armor`(길들이고 철 말 갑옷 입혀서), `pet:<id>`, `ride:<탈것id>`(타고 뒤·앞), `wear:<꾸미기id>`(다 벗고 그것만, 가까운 카메라 앞·뒤), `wing:<등꾸미기id>`(접힘·펼침 × 뒤3/4·옆)
+- 한 항목당 110틱. 찍히는 순서: 보스·탈것·펫은 넓게→가까이 2장, ride·wear 는 2장, wing 은 4장(접힘 뒤3/4, 접힘 옆, 펼침 뒤3/4, 펼침 옆). 파일은 `run/screenshots/<시각>.png` 로 떨어지니, 순서대로 이름을 붙여 `design/models/screenshots/` 로 옮김 (이름 규칙: `<id>_wide/close`, `<id>_armor_wide/close`, `<id>_riding_back/front`, `wear_<id>_front/back`, `wing_<id>_<folded|spread>_<back34|side>`).
+- 게임이 창 뒤로 가도 멈추지 않게 해 두었고, 다 찍으면 스스로 꺼짐. 여러 장을 한눈에 보려면 Python PIL 로 이어 붙여 확인.
+- 꼭 실제로 찍힌 사진을 열어서 눈으로 확인할 것 (갑옷이 안 보이는 버그도 사진으로 찾았음).
 - 예 (PowerShell): `$env:WILDRPG_DEVSHOTS="frost_lich,mount:dire_wolf"; .\gradlew.bat runClient`
 - 코드: `src/client/java/com/wildrpg/client/voxel/DevShots.java`
 
 ### 4-2. 복셀 모델 만들기 (`tools/models/`, 자세한 건 그 폴더 README)
-- 모델 하나 = `tools/models/models/<이름>.py` 의 `build()`. `python tools/models/build.py [이름...]` 실행 → 게임용 JSON·텍스처·발광 텍스처 + 미리보기 PNG 생성.
-- 좌표는 픽셀(1/16블록), **도트 크기는 16px/블록으로 통일** (크기 배율로 키우지 말고 픽셀을 늘려서 그림).
-- 뼈 이름으로 애니메이션이 자동으로 붙음: `head`, `leg_*`, `arm_*`, `wing_l/r`(+`_tip`), `tail0..`, `jaw`, `body`, `cap`, `core`, `tentacleI_J`(촉수), `cwing_l/r`(+`_tip`, 등 날개 접힘·펼침), `armor*`(탈것이 갑옷 입었을 때만 보임), `wheel_*`(걸음에 맞춰 구름).
-- 공용 재질·부품: `kit.py`, `paint.py`. 발광이 15%를 넘으면 빌드가 실패함.
-- 게임 연결: 보스는 보스 id와 같은 이름이면 자동. 탈것·펫은 `CompanionEntities.MODELLED`에 id 추가.
+- 모델 하나 = `tools/models/models/<이름>.py` 의 `build()`. `python tools/models/build.py [이름...]` 실행 → 게임용 JSON·텍스처·발광 텍스처 + 미리보기 PNG(`design/models/<묶음>/<이름>.png`, 앞·뒤 3/4) 생성. **모델을 고치면 꼭 다시 build 하고 미리보기 PNG를 열어 볼 것.**
+- 좌표: 픽셀(1/16블록), y 위, 발바닥 0, **앞 = -z**, 모델 오른쪽 = -x. 상자 크기는 정수(위치는 소수 가능). 도트 크기는 16px/블록으로 통일 (크게 만들 땐 픽셀을 늘림. 보스는 `Model(..., scale=1/S)` + `kit.Scaled(m, k)` 로 좌표만 키움).
+- 뼈 이름으로 애니메이션이 자동으로 붙음 (`src/client/java/com/wildrpg/client/voxel/VoxelModel.java`): `head`, `leg_l/r`, `leg_fl/fr/bl/br`, `leg_[lr]N`(거미 다리), `arm_l/r`, `wing_l/r`(+`_tip`), `tail0..`, `jaw`, `body`, `cap`, `core`, `orbit`, `cape`, `crown`, `lantern`, `tentacleI_J`(촉수), `cwing_l/r`(+`_tip`, 등 날개 접힘·펼침·날갯짓), `armor*`(탈것이 갑옷 입었을 때만 보임), `wheel_*`(걸음에 맞춰 구름).
+- 공용 재질·부품: `kit.py`(plain, plate, rock, seams, cloth, bone, wood, glow, trim, stripes, face, fur, humanoid, quad, saddle, Scaled), `paint.py`(색 단계·노이즈). 재질 함수는 `mat(t) -> ((r,g,b), 발광여부)` 또는 None(투명).
+- 발광 텍셀이 15%를 넘으면 빌드가 실패함 (디자인 원칙: 포인트 발광). 넘으면 발광 부분을 줄이거나 일부를 밝은 비발광색으로.
+- 꾸미기 24종은 전부 `tools/models/models/cosm.py` 한 파일에 있고, 각 id 파일은 `make("<id>")` 한 줄. 꾸미기 좌표는 플레이어 몸 기준(발 0, 어깨 약 24, 머리 꼭대기 32, 등 = +z 3). 붙는 부위는 `TABS`(head/body/back). 등 날개는 `plane()`(상자 하나를 텍셀 단위로 모양 잘라내기)로 실루엣을 그림.
+- 게임 연결: 보스는 보스 id와 같은 이름이면 자동. 탈것·펫은 `CompanionEntities.MODELLED`에 id 추가. 보스 실제 크기는 `BossDefs.java` 의 크기 값.
 
 ### 4-3. 로비 마을 (`tools/lobby/build_lobby.py`)
 실행하면 구조물 `data/wildrpg/structure/lobby_town.nbt`와 미리보기가 다시 만들어짐. 건물 위치를 바꾸면 `LobbyManager.java`의 게이트 좌표도 확인.
@@ -68,25 +73,43 @@
 | #9, #11 | 3단계: 보스 12종 패턴·기믹·페이즈·격노, 패턴 순서 고정 + 패턴 이름 표시 (사양: plan.md 9-3절) |
 | #10 | 4단계: 탈것 11, 펫 9, 꾸미기 48, 옷장(U) |
 | #12~#16 | 복셀 모델: 시범 3종, 보스 11, 탈것 10, 펫 8, 착용 꾸미기 24 + 자동 스크린샷 도구 |
-| #17 | 날개 3종 재설계(접힘·펼침 애니메이션, 은은한 잔상), 꾸미기 24종 근접 재촬영, 보스 5종(서리 술사·마녀·파라오·밤사냥꾼·쌍둥이) 3~4블록으로 키움 |
-| #18 | 프리즈머린 괴수 생물 몸체(외투막·발광 단안·빨판 촉수 6개), 탈것 4종 다듬기(늑대·화염마·서리 사슴·골렘 전차=바퀴 달린 전차), 탈것 갑옷이 모델에 보임 |
+| #17 | 날개 3종 재설계(접힘·펼침), 꾸미기 24종 근접 재촬영, 보스 5종 3~4블록으로 키움 |
+| #18 | 프리즈머린 괴수 생물 몸체, 탈것 4종 다듬기(골렘 전차 = 바퀴 달린 전차), 탈것 갑옷 판 |
+| #20 | 이 인계서 |
+| #21 | 탈것 갑옷 버그 수정(땅 탈것을 바닐라 `can_wear_horse_armor` 태그에 추가), 새 보스·크라켄·탈것 게임 안 촬영 |
+| #22 | 날개 2차: 용암 날개 발광면이 뒤에서 보이게, 더 위로 솟은 실루엣, 나비 반짝이, 새벽 날개 금빛 끝, 큰 날갯짓 |
+
+스크린샷은 전부 `design/models/screenshots/` 에 있음. 날개 최신 모습: `wing_*`, `wear_lava_wings_back.png` 등.
 
 ## 6. 진행 중 (병합 안 됨)
 
-- 없음. (2026-12-08 사용자 지시 "병합하고 스크린샷 찍지 말고 일단 만들어"로 #17·#18 은 게임 안 촬영 없이 병합함)
+- 없음. 열린 PR 없음 (2026-12-08 기준).
 
 ## 7. 남은 일 (우선순위 순)
 
-1. **남은 게임 안 확인**: 보스 5종·새 크라켄·탈것 4종(맨몸·갑옷)·골렘 전차 탑승은 촬영함(`design/models/screenshots/`). 아직 못 본 것: 전차 바퀴 구르기, 날개 접힘↔펼침 전환(움직이는 모습). 크라켄은 모델이 커졌는데 히트박스는 그대로. 탈것 갑옷 판은 갑옷 종류(철·금·다이아)와 상관없이 같은 모양.
-2. 꼬리 꾸미기(고양이·여우)가 뒤에서 보면 너무 작게 보임 → 아래로 늘어지거나 옆으로 휘게.
-3. 무기 스킨: 지금은 타격 파티클만 있음 → 들고 있는 무기 모델 교체.
-4. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음), 날개 접힘↔펼침 전환.
-5. plan.md의 남은 추가 아이디어(던전, 엘리트 몹, 은행, 도감 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물).
+1. **날개 사용자 반응 확인**: 사용자가 "날개 좀 더 간지나게"를 두 번 요청함. #22 사진을 보고 또 부족하다고 하면 → 더 큰 실루엣(펼침 폭 2.5~2.6블록 유지), 겹 깊이(앞뒤 판 사이 간격), 발광 테두리·무늬, 은은한 파티클 순으로 손봄. 날개 사양: plan.md 12-1절. 날개 코드는 `cosm.py` 의 `lava_wings`, `glass_butterfly`, `dawn_wings`, 애니메이션은 `VoxelModel.setupAnim` 의 cwing 부분, 접힘/펼침 판단은 `CosmeticLayer`(땅이면 접힘, 공중·달리기·활강이면 펼침).
+2. **게임 안에서 움직임 확인** (사진으로 못 본 것): 날갯짓, 전차 바퀴 구르기, 날개 접힘↔펼침 전환. 사용자에게 직접 해 보라고 하거나 짧게 연속 스크린샷.
+3. 꼬리 꾸미기(고양이·여우)가 뒤에서 보면 카메라 쪽으로 뻗어 너무 작게 보임 → 아래로 늘어지거나 옆으로 휘게 (`cosm.py` 의 `tail`, `fox_tail`, `cat_tail`).
+4. 크라켄은 모델이 커졌는데 히트박스는 그대로 (`BossDefs` / 엔티티 크기). 탈것 갑옷 판은 갑옷 종류와 상관없이 같은 모양 (원하면 `VoxelRenderState` 에 갑옷 종류를 넣고 색만 바꾸기).
+5. 무기 스킨: 지금은 타격 파티클만 있음 → 들고 있는 무기 모델 교체.
+6. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음).
+7. plan.md의 남은 추가 아이디어(던전, 엘리트 몹, 은행, 도감 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물).
 
-각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합).
+각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사진 직접 확인 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합). plan.md 맨 아래 작업 기록에 한 줄, 이 문서 5~7절도 같이 갱신.
 
 ## 8. 다른 AI에게 그대로 붙여 넣을 시작 문장
 
-> 깃허브 저장소 github.com/seungroksong/wildrpg 의 `docs/handoff.md`, `docs/ai-collab.md`, `docs/plan.md`를 순서대로 읽고, handoff.md 7절의 남은 일을 1번부터 이어서 해 줘. 마인크래프트 26.3 Fabric 모드이고 빌드는 내 PC에서 `gradlew.bat build`로 해. 바뀐 모습은 4-1절 자동 스크린샷으로 찍어서 보여 줘. 작업은 브랜치를 따로 만들어 PR로 올리고, 커밋 메시지 앞에 `[ChatGPT]`를 붙여.
+> 깃허브 저장소 github.com/seungroksong/wildrpg 의 `docs/handoff.md`, `docs/ai-collab.md`, `docs/plan.md`를 순서대로 읽고, handoff.md 7절의 남은 일을 1번부터 이어서 해 줘. 마인크래프트 26.3 Fabric 모드이고 빌드는 내 PC에서 `gradlew.bat build`로 해. 바뀐 모습은 4-1절 자동 스크린샷으로 찍어서 보여 줘. 작업은 브랜치를 따로 만들어 PR로 올리고, 커밋 메시지 앞에 `[ChatGPT]`를 붙여. 9절의 함정은 꼭 지켜 줘.
 
 ChatGPT가 저장소에 직접 못 쓰는 경우: 바꿀 파일 내용을 통째로 받아서 사용자가 붙여 넣거나, 사용자 PC의 Codex 같은 도구로 작업.
+
+## 9. 함정 (실제로 겪은 것)
+
+- **파일 인코딩**: Java·Python 파일은 UTF-8(BOM 없음)으로 저장. PowerShell `Set-Content`/`Out-File` 로 쓰면 BOM 이 붙거나 한글이 깨져 컴파일이 실패함 → Python `open(..., encoding='utf-8')` 이나 편집기로 저장.
+- **sed 로 정규식 고치기 조심**: `\d` 같은 치환이 파일 전체를 망가뜨린 적 있음. 자바 정규식에는 `[0-9]` 를 씀.
+- **26.3 이름 확인**: 모르는 함수는 `javap` 로 확인. JDK `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\javap.exe`, jar 는 `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-*/26.3/*.jar`(서버·공용), `minecraft-clientOnly-*`(클라이언트). 예: `javap -cp <jar> net.minecraft.world.entity.Mob`.
+- **바닐라 태그**: 말 갑옷은 `can_wear_horse_armor` 태그에 있는 몹만 입음 (그래서 `data/minecraft/tags/entity_type/can_wear_horse_armor.json` 에 우리 탈것 추가, `"replace": false`). 말 갑옷 칸은 길들인 말만 씀.
+- **보스 마녀 크래시**: 바닐라 Witch 의 aiStep 이 healRaidersGoal 필드를 씀 → `BossWitch.registerGoals` 에서 super 를 부른 뒤 목표만 비움. 다른 바닐라 뼈대 보스도 비슷한 필드가 있을 수 있음.
+- **로직은 서버에서만**: 보상·처치·장착은 서버 쪽. 클라이언트는 그리기만.
+- **꾸미기 동기화**: 입은 머리·얼굴·등·허리 id 는 `ModAttachments.WORN`(모든 클라이언트에 동기화) → `CosmeticLayer` 가 그림. 등 꾸미기는 겉날개를 입으면 숨김.
+- **스크린샷 몸 방향**: tp 직후 몸통이 늦게 돌아 날개가 비틀려 보임 → DevShots 가 몸 방향을 고정함. 새 촬영 모드를 만들 때도 같은 방식 사용.
