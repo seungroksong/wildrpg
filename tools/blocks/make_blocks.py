@@ -78,8 +78,62 @@ def bank_vault():
     return {"side": side, "top": top, "bottom": bottom}
 
 
+# ---------- 옷장 거울: 짙은 원목 테 + 은빛 거울 + 분홍 리본 ----------
+def wardrobe_mirror():
+    side = canvas("#4a2f1e")
+    noise(side, ["#4a2f1e", "#55372a", "#3f2718"], 11)
+    border(side, 0, 0, 15, 15, "#8a5a3a", "#2a1a10")
+    rect(side, 3, 3, 12, 13, "#9fc4d6")
+    border(side, 2, 2, 13, 14, "#d9b46a", "#7a5a24")
+    # 거울 반사 줄무늬
+    for i in range(4):
+        side.putpixel((4 + i, 10 - i), hexc("#e8f6ff"))
+        side.putpixel((5 + i, 12 - i), hexc("#d2ecf8"))
+    rect(side, 9, 4, 11, 5, "#b9d9e8")
+    # 리본
+    rect(side, 6, 0, 9, 1, "#ff8fb8")
+    side.putpixel((7, 2), hexc("#e0608f"))
+    side.putpixel((8, 2), hexc("#e0608f"))
+    top = canvas("#4a2f1e")
+    noise(top, ["#4a2f1e", "#55372a", "#3f2718"], 5)
+    border(top, 0, 0, 15, 15, "#d9b46a", "#7a5a24")
+    rect(top, 6, 6, 9, 9, "#ff8fb8")
+    bottom = canvas("#3f2718")
+    border(bottom, 0, 0, 15, 15, "#8a5a3a", "#2a1a10")
+    return {"side": side, "top": top, "bottom": bottom}
+
+
+# ---------- 던전 게이트: 흑암 틀 + 보라 소용돌이 ----------
+def dungeon_gate():
+    side = canvas("#1e1626")
+    noise(side, ["#1e1626", "#2a1f36", "#160f1d"], 17)
+    border(side, 0, 0, 15, 15, "#5b4a6e", "#0c0810")
+    rect(side, 3, 2, 12, 15, "#2a0f45")
+    # 아치 모양 입구
+    for x, y in [(3, 2), (12, 2), (3, 3), (12, 3)]:
+        side.putpixel((x, y), hexc("#1e1626"))
+    swirl = ["#6a1fb0", "#8f3ce0", "#b46cff", "#e0b8ff"]
+    for r, c in zip(range(4), swirl):
+        for x in range(4 + r, 12 - r):
+            side.putpixel((x, 4 + r * 2), hexc(c))
+            side.putpixel((x, 14 - r * 2), hexc(c if r < 3 else "#b46cff"))
+    rect(side, 7, 8, 8, 9, "#ffffff")
+    for x, y in [(1, 4), (14, 6), (1, 11), (14, 12)]:
+        side.putpixel((x, y), hexc("#c48cff"))
+    top = canvas("#1e1626")
+    border(top, 0, 0, 15, 15, "#5b4a6e", "#0c0810")
+    rect(top, 4, 4, 11, 11, "#6a1fb0")
+    rect(top, 6, 6, 9, 9, "#b46cff")
+    rect(top, 7, 7, 8, 8, "#e0b8ff")
+    bottom = canvas("#160f1d")
+    border(bottom, 0, 0, 15, 15, "#5b4a6e", "#0c0810")
+    return {"side": side, "top": top, "bottom": bottom}
+
+
 BLOCKS = {
     "bank_vault": bank_vault,
+    "wardrobe_mirror": wardrobe_mirror,
+    "dungeon_gate": dungeon_gate,
 }
 
 

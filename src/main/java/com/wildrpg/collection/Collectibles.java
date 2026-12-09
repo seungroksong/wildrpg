@@ -112,6 +112,8 @@ public final class Collectibles {
 		t("lavender", 300, "rare", 0xE0BBE4, 0x957DAD);
 		t("peach_cloud", 200, "common", 0xFFD1DC, 0xBCE7FD);
 		t("moss_sprout", 150, "common", 0xA8E6CF, 0x56AB2F);
+		// 보스 12종 모두 처치 보상 칭호 (상점 판매 안 함)
+		ALL.add(new Entry("boss_hunter", "title", 0, "legendary", "all_bosses", 0xFFD34D, 0xB31B1B, null));
 	}
 
 	private Collectibles() {

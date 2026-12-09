@@ -87,6 +87,7 @@ public final class EliteMobs {
 		if (trait == Trait.SWIFT) {
 			boost(mob.getAttribute(Attributes.MOVEMENT_SPEED), "elite/speed", 0.3);
 		}
+		// 외형(머리 위 왕관 + 발밑 고리)은 클라이언트가 이름표의 특성 키를 보고 그림: EliteLook
 		mob.setHealth(mob.getMaxHealth());
 	}
 

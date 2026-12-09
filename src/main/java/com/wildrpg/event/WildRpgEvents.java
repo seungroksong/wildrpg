@@ -107,7 +107,8 @@ public final class WildRpgEvents {
 			BlockState state = level.getBlockState(hit.getBlockPos());
 			Block block = state.getBlock();
 			boolean ours = block == ModBlocks.MARKET_STALL || block == ModBlocks.QUEST_BOARD || block == ModBlocks.FORGE_ANVIL
-					|| block == ModBlocks.APPRAISER_DESK || block == ModBlocks.BANK_VAULT;
+					|| block == ModBlocks.APPRAISER_DESK || block == ModBlocks.BANK_VAULT
+					|| block == ModBlocks.WARDROBE_MIRROR || block == ModBlocks.DUNGEON_GATE;
 			if (ours && !player.isShiftKeyDown()) {
 				if (player instanceof ServerPlayer sp) {
 					if (block == ModBlocks.MARKET_STALL) {
@@ -118,6 +119,10 @@ public final class WildRpgEvents {
 						AppraiserService.open(sp);
 					} else if (block == ModBlocks.BANK_VAULT) {
 						BankService.open(sp);
+					} else if (block == ModBlocks.WARDROBE_MIRROR) {
+						com.wildrpg.collection.CollectionService.open(sp);
+					} else if (block == ModBlocks.DUNGEON_GATE) {
+						sp.sendSystemMessage(Component.translatable("message.wildrpg.dungeon.soon").withStyle(ChatFormatting.LIGHT_PURPLE));
 					} else {
 						ForgeService.open(sp);
 					}
@@ -217,6 +222,7 @@ public final class WildRpgEvents {
 			}
 		}
 		QuestService.progress(killer, QuestService.KILL, target -> target.equals(entityId), 1);
+		com.wildrpg.collection.CodexService.onMobKilled(killer, entityId);
 	}
 
 	/** 밤 배율(기획서 6절). 26.x 의 시간 API 이름이 바뀌면 여기만 고치면 됩니다. */

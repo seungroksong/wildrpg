@@ -90,6 +90,12 @@ public final class ModAttachments {
 			builder -> builder.initializer(() -> BankAccount.EMPTY).persistent(BankAccount.CODEC).copyOnDeath()
 	);
 
+	/** 도감: 몹·보스 처치 수, 보스 첫 처치 날짜, 받은 처치 보상. 사망해도 유지, 서버 전용. */
+	public static final AttachmentType<CodexData> CODEX = AttachmentRegistry.create(
+			WildRpgMod.id("codex"),
+			builder -> builder.initializer(() -> CodexData.EMPTY).persistent(CodexData.CODEC).copyOnDeath()
+	);
+
 	private ModAttachments() {
 	}
 
@@ -110,5 +116,14 @@ public final class ModAttachments {
 				Codec.LONG.fieldOf("balance").forGetter(BankAccount::balance),
 				Codec.LONG.fieldOf("last_day").forGetter(BankAccount::lastDay)
 		).apply(i, BankAccount::new));
+	}
+
+	public record CodexData(java.util.Map<String, Integer> kills, java.util.Map<String, String> firstKill, List<String> claimed) {
+		public static final CodexData EMPTY = new CodexData(java.util.Map.of(), java.util.Map.of(), List.of());
+		public static final Codec<CodexData> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("kills", java.util.Map.of()).forGetter(CodexData::kills),
+				Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("first_kill", java.util.Map.of()).forGetter(CodexData::firstKill),
+				Codec.STRING.listOf().optionalFieldOf("claimed", List.of()).forGetter(CodexData::claimed)
+		).apply(i, CodexData::new));
 	}
 }
