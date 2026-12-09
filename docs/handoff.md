@@ -104,7 +104,7 @@
 | #30 | 무기 스킨 6종 새 디자인 (크고 화려한 복셀 무기, [게임 안](../design/models/screenshots/weapons_v2d/weapons_v2d_sheet.png)) |
 | (claude/bow-polish) | 활 스킨 시위 가늘게, 3인칭 활 손 위치 ([사진](../design/models/screenshots/weapons_v2e/weapons_v2e_sheet.png)) |
 | (claude/elite-mobs) | 정예 몹 2%: 체력 3배·공격 1.5배·특성 5종, 코인 5배 + 10% 강화석 ([사진](../design/models/screenshots/elite_mobs/elite_mobs_sheet.png)) |
-| (claude/lobby-bank) | 로비 은행·옷장 가게·던전 게이트 건물 + 블록 wardrobe_mirror(옷장 화면)·dungeon_gate(아직 "곧 열림" 안내). 예전 로비는 은행 금고가 없으면 새 판으로 다시 설치. 정예 몹 외형: 25% 크게 + 반짝이는 금 왕관 + 특성 색 가죽 갑옷 + 발밑 회전 고리 ([로비](../design/models/screenshots/lobby_buildings/lobby_buildings_sheet.png), [정예](../design/models/screenshots/elite_mobs/elite_v2_sheet.png)) |
+| (claude/lobby-bank) | 로비 은행·옷장 가게·던전 게이트 건물 + 블록 wardrobe_mirror(옷장 화면)·dungeon_gate(아직 "곧 열림" 안내). 예전 로비는 은행 금고가 없으면 새 판으로 다시 설치. 정예 몹 외형: 특성별 복셀 왕관(머리 위에 떠서 회전)과 발밑 고리, 크리퍼·거미 포함 모든 정예에 보임. 클라이언트가 이름표의 번역 키 elite.wildrpg.<특성>으로 특성을 알아내 그림(client/elite/EliteLook + LivingEntityRenderer 믹스인), 모델 원본 tools/models/elite/build_elite.py ([로비](../design/models/screenshots/lobby_buildings/lobby_buildings_sheet.png), [정예](../design/models/screenshots/elite_mobs/elite_v3_sheet.png), [정예 가까이](../design/models/screenshots/elite_mobs/elite_v3_closeup.png)) |
 | (claude/bank) | 은행 금고 블록 + 은행 화면, 하루 1% 이자(10만까지), 예금은 사망 손실 제외 ([사진](../design/models/screenshots/bank/bank_sheet.png)) |
 
 | (claude/codex) | 도감 화면(B 키): 보스 처치 기록, 몹 처치 수와 10/50/100 보상, 수집 현황, 보스 12종 → 칭호 '보스 사냥꾼' ([사진](../design/models/screenshots/codex/codex_sheet.png)) |

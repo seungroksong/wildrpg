@@ -23,12 +23,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * 정예 몹 (기획서 6·10절). 자연 스폰 적대 몹의 2%: 금색 "★ 정예" 이름, 체력 3배, 공격 1.5배, 특성 하나.
@@ -42,21 +37,18 @@ public final class EliteMobs {
 	public static final double STONE_CHANCE = 0.10;
 
 	public enum Trait {
-		FIRE(ParticleTypes.FLAME, ChatFormatting.RED, 0xE8461E),
-		FROST(ParticleTypes.SNOWFLAKE, ChatFormatting.AQUA, 0x6CD3FF),
-		THORNS(ParticleTypes.CRIT, ChatFormatting.GREEN, 0x3FA34D),
-		VAMPIRE(ParticleTypes.DAMAGE_INDICATOR, ChatFormatting.DARK_RED, 0x7A0F1E),
-		SWIFT(ParticleTypes.CLOUD, ChatFormatting.WHITE, 0xF2F2F2);
+		FIRE(ParticleTypes.FLAME, ChatFormatting.RED),
+		FROST(ParticleTypes.SNOWFLAKE, ChatFormatting.AQUA),
+		THORNS(ParticleTypes.CRIT, ChatFormatting.GREEN),
+		VAMPIRE(ParticleTypes.DAMAGE_INDICATOR, ChatFormatting.DARK_RED),
+		SWIFT(ParticleTypes.CLOUD, ChatFormatting.WHITE);
 
 		final ParticleOptions particle;
 		final ChatFormatting color;
-		/** 갑옷 염색 색 */
-		final int rgb;
 
-		Trait(ParticleOptions particle, ChatFormatting color, int rgb) {
+		Trait(ParticleOptions particle, ChatFormatting color) {
 			this.particle = particle;
 			this.color = color;
-			this.rgb = rgb;
 		}
 
 		public String id() {
@@ -95,29 +87,8 @@ public final class EliteMobs {
 		if (trait == Trait.SWIFT) {
 			boost(mob.getAttribute(Attributes.MOVEMENT_SPEED), "elite/speed", 0.3);
 		}
-		boost(mob.getAttribute(Attributes.SCALE), "elite/scale", 0.25);
-		dress(mob, trait);
+		// 외형(머리 위 왕관 + 발밑 고리)은 클라이언트가 이름표의 특성 키를 보고 그림: EliteLook
 		mob.setHealth(mob.getMaxHealth());
-	}
-
-	/** 외형: 반짝이는 금 왕관 + 특성 색 가죽 갑옷 (입는 몹만 보임, 떨구지 않음). */
-	private static void dress(Mob mob, Trait trait) {
-		wear(mob, EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
-		wear(mob, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, trait.rgb));
-		wear(mob, EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, trait.rgb));
-		wear(mob, EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, trait.rgb));
-	}
-
-	private static ItemStack dyed(Item item, int rgb) {
-		ItemStack stack = new ItemStack(item);
-		stack.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
-		return stack;
-	}
-
-	private static void wear(Mob mob, EquipmentSlot slot, ItemStack stack) {
-		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-		mob.setItemSlot(slot, stack);
-		mob.setDropChance(slot, 0F);
 	}
 
 	private static void boost(AttributeInstance attr, String id, double extra) {
@@ -177,16 +148,8 @@ public final class EliteMobs {
 			List<Mob> elites = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32), EliteMobs::isElite);
 			for (Mob mob : elites) {
 				Trait t = trait(mob);
-				ParticleOptions p = t == null ? ParticleTypes.ENCHANT : t.particle;
-				level.sendParticles(p, mob.getX(), mob.getY() + mob.getBbHeight() * 0.6, mob.getZ(),
+				level.sendParticles(t == null ? ParticleTypes.ENCHANT : t.particle, mob.getX(), mob.getY() + mob.getBbHeight() * 0.6, mob.getZ(),
 						3, mob.getBbWidth() * 0.5, mob.getBbHeight() * 0.35, mob.getBbWidth() * 0.5, 0.01);
-				// 발밑 고리 (돌아가며 8점): 갑옷이 안 보이는 크리퍼·거미도 정예인 게 보이게
-				double r = mob.getBbWidth() * 0.6 + 0.5;
-				double spin = level.getGameTime() * 0.15;
-				for (int i = 0; i < 8; i++) {
-					double a = spin + i * Math.PI / 4;
-					level.sendParticles(p, mob.getX() + Math.cos(a) * r, mob.getY() + 0.1, mob.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
-				}
 			}
 		}
 	}

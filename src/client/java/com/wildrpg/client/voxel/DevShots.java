@@ -411,9 +411,11 @@ public final class DevShots {
 			case 4 -> {
 				cmd(mc, "data merge entity " + target + " {NoAI:1b}");
 				cmd(mc, "tp " + target + " " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 0 0");
+				cmd(mc, "effect give " + target + " fire_resistance infinite 0 true");
 			}
 			case 40 -> {
-				aim(mc, 1.0, 2.0, 9.0, 0, 1.3, 6);
+				// 발밑 고리부터 머리 위 왕관까지 다 들어오게 조금 뒤·위에서
+				aim(mc, 1.2, 2.6, 11.0, 0, 1.0, 6.5);
 				prepareWeaponCamera(mc); // 이름표는 HUD 를 켜야 보임
 				pending = 12;
 			}
