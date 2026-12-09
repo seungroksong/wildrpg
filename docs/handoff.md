@@ -104,6 +104,7 @@
 | #30 | 무기 스킨 6종 새 디자인 (크고 화려한 복셀 무기, [게임 안](../design/models/screenshots/weapons_v2d/weapons_v2d_sheet.png)) |
 | (claude/bow-polish) | 활 스킨 시위 가늘게, 3인칭 활 손 위치 ([사진](../design/models/screenshots/weapons_v2e/weapons_v2e_sheet.png)) |
 | (claude/elite-mobs) | 정예 몹 2%: 체력 3배·공격 1.5배·특성 5종, 코인 5배 + 10% 강화석 ([사진](../design/models/screenshots/elite_mobs/elite_mobs_sheet.png)) |
+| (claude/dungeon) | 던전: 로비 던전 게이트 우클릭 → 입장료 50코인 → wildrpg:dungeon 차원 원형 투기장, 웨이브 3회(모험 레벨 따라 강해짐, 마지막은 정예 변명자가 이끔) → 보물 상자(강화석·금화·15% 보호 주문서) + 코인 100~300·XP 60 → 20초 뒤 로비. 죽거나 나가면 보상 없이 로비. 던전 몹은 코인 안 줌. 관리자: /rpg admin dungeon start|clear ([사진](../design/models/screenshots/dungeon/dungeon_sheet.png)) |
 | (claude/lobby-bank) | 로비 은행·옷장 가게·던전 게이트 건물 + 블록 wardrobe_mirror(옷장 화면)·dungeon_gate(아직 "곧 열림" 안내). 예전 로비는 은행 금고가 없으면 새 판으로 다시 설치. 정예 몹 외형: 특성별 복셀 왕관(머리 위에 떠서 회전)과 발밑 고리, 크리퍼·거미 포함 모든 정예에 보임. 클라이언트가 이름표의 번역 키 elite.wildrpg.<특성>으로 특성을 알아내 그림(client/elite/EliteLook + LivingEntityRenderer 믹스인), 모델 원본 tools/models/elite/build_elite.py ([로비](../design/models/screenshots/lobby_buildings/lobby_buildings_sheet.png), [정예](../design/models/screenshots/elite_mobs/elite_v3_sheet.png), [정예 가까이](../design/models/screenshots/elite_mobs/elite_v3_closeup.png)) |
 | (claude/bank) | 은행 금고 블록 + 은행 화면, 하루 1% 이자(10만까지), 예금은 사망 손실 제외 ([사진](../design/models/screenshots/bank/bank_sheet.png)) |
 
@@ -117,9 +118,11 @@
 
 ## 7. 남은 일 (우선순위 순)
 
-1~5. ~~날개 반응 반영, 움직임 연속 촬영, 꼬리 꾸미기, 크라켄 타격 범위·탈것 갑옷 재질, 무기 스킨 손 모델~~ — 완료 (#24~#28).
-6. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음).
-7. plan.md의 남은 추가 아이디어(던전 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물). 정예 몹·은행·로비 건물(은행·옷장 거울)은 완료. 던전 게이트 블록은 로비에 있지만 던전 본체(claude/dungeon 초안)는 아직.
+기능 작업은 모두 끝남 (날개·무기 스킨·정예 몹·은행·도감·로비 건물·던전, #24~#36). **실제 플레이 테스트와 밸런스만 남음:**
+- 보스 난이도 (못 피하는 패턴, 너무 쉬운 보스), 펫 이동 (위치만 옮기는 방식이라 어색할 수 있음).
+- 정예 몹 2% 자연 스폰이 실제로 체감되는지, 거미 왕관 크기.
+- 은행 이자·도감 보상·던전 보상(코인 100~300, 입장료 50)과 웨이브 난이도.
+- 아직 게임 안에서 직접 못 눌러 본 것: 도감 받기 버튼, 던전에서 죽었을 때 로비로 돌아가기.
 
 각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사진 직접 확인 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합). plan.md 맨 아래 작업 기록에 한 줄, 이 문서 5~7절도 같이 갱신.
 

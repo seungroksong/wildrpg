@@ -55,6 +55,12 @@ public final class ModAttachments {
 			builder -> builder.persistent(Codec.BOOL).copyOnDeath()
 	);
 
+	/** 던전 클리어 횟수. */
+	public static final AttachmentType<Integer> DUNGEON_CLEARS = AttachmentRegistry.create(
+			WildRpgMod.id("dungeon_clears"),
+			builder -> builder.persistent(Codec.INT).copyOnDeath()
+	);
+
 	/** 오늘 탐험한 청크 목록 (미답지 개척 의뢰용). 서버 전용. */
 	public static final AttachmentType<ExploreLog> EXPLORE_LOG = AttachmentRegistry.create(
 			WildRpgMod.id("explore_log"),

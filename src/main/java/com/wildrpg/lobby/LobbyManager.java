@@ -78,11 +78,29 @@ public final class LobbyManager {
 			player.sendSystemMessage(Component.translatable("message.wildrpg.lobby.missing").withStyle(ChatFormatting.RED));
 			return;
 		}
-		player.setAttached(ModAttachments.LOBBY_RETURN, new ReturnPoint(
-				player.level().dimension().identifier().toString(),
-				player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
+		rememberReturn(player);
 		teleport(player, lobby, SPAWN, SPAWN_YAW, 0.0F);
 		player.sendSystemMessage(Component.translatable("message.wildrpg.lobby.welcome").withStyle(ChatFormatting.GOLD));
+	}
+
+	/** 지금 자리를 로비에서 나갈 때 돌아갈 곳으로 저장. 로비·던전 안이면 예전 자리를 그대로 둠. */
+	public static void rememberReturn(ServerPlayer player) {
+		var here = player.level().dimension();
+		if (here == LOBBY || here == com.wildrpg.dungeon.DungeonService.DUNGEON) {
+			return;
+		}
+		player.setAttached(ModAttachments.LOBBY_RETURN, new ReturnPoint(here.identifier().toString(),
+				player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
+	}
+
+	/** 던전이 끝났을 때: 돌아갈 곳은 건드리지 않고 로비 광장으로. */
+	public static void sendToLobby(ServerPlayer player) {
+		ServerLevel lobby = player.level().getServer().getLevel(LOBBY);
+		if (lobby != null && ensureBuilt(lobby)) {
+			teleport(player, lobby, SPAWN, SPAWN_YAW, 0.0F);
+		} else {
+			leave(player);
+		}
 	}
 
 	public static void leave(ServerPlayer player) {

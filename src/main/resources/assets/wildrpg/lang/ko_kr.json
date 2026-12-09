@@ -527,5 +527,15 @@
   "collect.wildrpg.boss_hunter.desc": "황금에서 핏빛으로 물드는 칭호. 보스 12종 모두 처치.",
   "block.wildrpg.wardrobe_mirror": "옷장 거울",
   "block.wildrpg.dungeon_gate": "던전 게이트",
-  "message.wildrpg.dungeon.soon": "던전 게이트가 아직 잠들어 있어요. 곧 열립니다!"
+  "bossbar.wildrpg.dungeon.ready": "던전 · 곧 시작",
+  "bossbar.wildrpg.dungeon.wave": "던전 웨이브 %s/%s · 남은 몹 %s",
+  "bossbar.wildrpg.dungeon.next": "다음 웨이브 %s/%s · %s초",
+  "bossbar.wildrpg.dungeon.clear": "던전 클리어! 보물 상자를 여세요",
+  "message.wildrpg.dungeon.already": "이미 던전에 들어가 있어요.",
+  "message.wildrpg.dungeon.fee": "입장료 %s코인이 모자라요.",
+  "message.wildrpg.dungeon.enter": "던전에 들어왔어요! 웨이브 3개를 버티면 보물 상자가 나와요.",
+  "message.wildrpg.dungeon.timeout": "시간 초과! 던전이 닫혔어요.",
+  "message.wildrpg.dungeon.wave": "웨이브 %s/%s 시작!",
+  "message.wildrpg.dungeon.clear": "던전 클리어! %s코인을 받았어요. 20초 뒤 로비로 돌아가요.",
+  "message.wildrpg.dungeon.fail": "던전 실패. 보상 없이 로비로 돌아가요."
 }
