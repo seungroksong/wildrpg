@@ -141,7 +141,8 @@ public final class LobbyManager {
 		if (lobby == null) {
 			return;
 		}
-		for (ServerPlayer player : lobby.players()) {
+		// 복사본으로 돌림: 게이트로 나가면 그 사람이 lobby.players() 에서 빠져서 원본을 돌리면 충돌
+		for (ServerPlayer player : java.util.List.copyOf(lobby.players())) {
 			if (player.isSpectator()) {
 				continue;
 			}
