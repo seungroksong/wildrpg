@@ -33,6 +33,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -133,10 +134,10 @@ public final class DungeonService {
 						: Math.abs(d - 7) < 0.5 ? Blocks.AMETHYST_BLOCK.defaultBlockState()
 						: (dx + dz) % 2 == 0 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
 				level.setBlockAndUpdate(p.below(), Blocks.OBSIDIAN.defaultBlockState());
-				level.setBlockAndUpdate(p, d > RADIUS - 0.5 ? Blocks.PURPLE_STAINED_GLASS.defaultBlockState() : floor);
+				level.setBlockAndUpdate(p, d > RADIUS - 0.5 ? Blocks.STAINED_GLASS.asList().get(DyeColor.PURPLE.getId()).defaultBlockState() : floor);
 				for (int h = 1; h <= 6; h++) {
 					level.setBlockAndUpdate(p.above(h), d > RADIUS - 0.5 && h <= 2
-							? (h == 1 ? Blocks.BLACKSTONE_WALL.defaultBlockState() : Blocks.PURPLE_STAINED_GLASS_PANE.defaultBlockState())
+							? (h == 1 ? Blocks.BLACKSTONE_WALL.defaultBlockState() : Blocks.STAINED_GLASS_PANE.asList().get(DyeColor.PURPLE.getId()).defaultBlockState())
 							: Blocks.AIR.defaultBlockState());
 				}
 			}

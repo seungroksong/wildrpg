@@ -527,5 +527,15 @@
   "collect.wildrpg.boss_hunter.desc": "Gold fading to blood red. Defeat all 12 bosses.",
   "block.wildrpg.wardrobe_mirror": "Wardrobe Mirror",
   "block.wildrpg.dungeon_gate": "Dungeon Gate",
-  "message.wildrpg.dungeon.soon": "The dungeon gate is still asleep. Opening soon!"
+  "bossbar.wildrpg.dungeon.ready": "Dungeon · starting soon",
+  "bossbar.wildrpg.dungeon.wave": "Dungeon wave %s/%s · %s mobs left",
+  "bossbar.wildrpg.dungeon.next": "Next wave %s/%s · %ss",
+  "bossbar.wildrpg.dungeon.clear": "Dungeon cleared! Open the treasure chest",
+  "message.wildrpg.dungeon.already": "You are already in a dungeon.",
+  "message.wildrpg.dungeon.fee": "You need %s coins to enter.",
+  "message.wildrpg.dungeon.enter": "You entered the dungeon! Survive 3 waves for a treasure chest.",
+  "message.wildrpg.dungeon.timeout": "Time's up! The dungeon closed.",
+  "message.wildrpg.dungeon.wave": "Wave %s/%s begins!",
+  "message.wildrpg.dungeon.clear": "Dungeon cleared! You got %s coins. Back to the lobby in 20s.",
+  "message.wildrpg.dungeon.fail": "Dungeon failed. Back to the lobby with no reward."
 }

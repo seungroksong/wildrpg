@@ -115,6 +115,15 @@ public final class WildRpgCommands {
 										com.wildrpg.collection.CollectionService.equip(p, id);
 										return 1;
 									})))
+							.then(literal("dungeon")
+									.then(literal("start").executes(ctx -> {
+										com.wildrpg.dungeon.DungeonService.enter(ctx.getSource().getPlayerOrException());
+										return 1;
+									}))
+									.then(literal("clear").executes(ctx -> {
+										com.wildrpg.dungeon.DungeonService.forceClear(ctx.getSource().getPlayerOrException());
+										return 1;
+									})))
 							.then(literal("elite").then(argument("mob", StringArgumentType.word())
 									.then(argument("trait", StringArgumentType.word()).executes(WildRpgCommands::elite))))
 							.then(literal("unequipall").executes(ctx -> {

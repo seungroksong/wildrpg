@@ -95,6 +95,7 @@ public final class WildRpgEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register(WildRpgEvents::onEntityDeath);
 		ServerPlayerEvents.ALLOW_DEATH.register(WildRpgEvents::onPlayerDeath);
 		ServerPlayerEvents.AFTER_RESPAWN.register(WildRpgEvents::onRespawn);
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> com.wildrpg.dungeon.DungeonService.onRespawn(newPlayer));
 		// 로비 마을 보호: 크리에이티브가 아니면 부수기 금지
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
 				level.dimension() != LobbyManager.LOBBY || player.isCreative());
@@ -122,7 +123,7 @@ public final class WildRpgEvents {
 					} else if (block == ModBlocks.WARDROBE_MIRROR) {
 						com.wildrpg.collection.CollectionService.open(sp);
 					} else if (block == ModBlocks.DUNGEON_GATE) {
-						sp.sendSystemMessage(Component.translatable("message.wildrpg.dungeon.soon").withStyle(ChatFormatting.LIGHT_PURPLE));
+						com.wildrpg.dungeon.DungeonService.enter(sp);
 					} else {
 						ForgeService.open(sp);
 					}
@@ -151,6 +152,7 @@ public final class WildRpgEvents {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ReturnScroll.tick(server);
 			LobbyManager.tick(server);
+			com.wildrpg.dungeon.DungeonService.tick(server);
 			MountService.tick(server);
 			PetService.tick(server);
 			CosmeticEffects.tick(server);
@@ -205,7 +207,9 @@ public final class WildRpgEvents {
 			if (mob.isPresent()) {
 				MobReward m = mob.get();
 				boolean elite = EliteMobs.isElite(entity);
-				if (elite || killer.getRandom().nextDouble() < m.dropChance()) {
+				// 던전 몹은 코인 대신 클리어 보물 상자
+				boolean dungeon = entity.entityTags().contains(com.wildrpg.dungeon.DungeonService.TAG);
+				if (!dungeon && (elite || killer.getRandom().nextDouble() < m.dropChance())) {
 					int coins = m.minCoins() + killer.getRandom().nextInt(Math.max(1, m.maxCoins() - m.minCoins() + 1));
 					if (isNight(killer.level())) {
 						coins = (int) Math.round(coins * table.nightMultiplier());
