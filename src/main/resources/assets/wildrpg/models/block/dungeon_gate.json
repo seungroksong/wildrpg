@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "wildrpg:block/dungeon_gate_top",
+    "bottom": "wildrpg:block/dungeon_gate_bottom",
+    "side": "wildrpg:block/dungeon_gate_side"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OCO",
+    "CEC",
+    "OCO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "C": "minecraft:crying_obsidian",
+    "E": "minecraft:ender_eye"
+  },
+  "result": {
+    "id": "wildrpg:dungeon_gate",
+    "count": 1
+  }
+}

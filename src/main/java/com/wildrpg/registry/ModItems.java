@@ -65,6 +65,8 @@ public final class ModItems {
 					output.accept(ModBlocks.FORGE_ANVIL);
 					output.accept(ModBlocks.APPRAISER_DESK);
 					output.accept(ModBlocks.BANK_VAULT);
+					output.accept(ModBlocks.WARDROBE_MIRROR);
+					output.accept(ModBlocks.DUNGEON_GATE);
 					for (Item item : ALL) {
 						output.accept(item);
 					}
