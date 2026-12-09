@@ -114,6 +114,7 @@ public final class DungeonService {
 		run.bar.addPlayer(player);
 		player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(run.center.above()).add(0, 0, 6), Vec3.ZERO, 180, 0, TeleportTransition.DO_NOTHING));
 		level.playSound(null, run.center, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.6F, 1.2F);
+		WildRpgMod.LOGGER.info("Dungeon start: {} slot {}", player.getPlainTextName(), slot);
 		player.sendSystemMessage(Component.translatable("message.wildrpg.dungeon.enter").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
@@ -152,6 +153,17 @@ public final class DungeonService {
 	}
 
 	public static void tick(MinecraftServer server) {
+		// 던전에서 죽은 사람: 부활 직후(AFTER_RESPAWN)에 옮기면 부활 위치로 덮여서, 살아난 다음 틱에 로비로
+		for (UUID id : List.copyOf(SEND_TO_LOBBY)) {
+			ServerPlayer p = server.getPlayerList().getPlayer(id);
+			if (p == null) {
+				SEND_TO_LOBBY.remove(id);
+			} else if (p.isAlive()) {
+				SEND_TO_LOBBY.remove(id);
+				LobbyManager.sendToLobby(p);
+				WildRpgMod.LOGGER.info("Dungeon: sent {} to lobby after respawn", p.getPlainTextName());
+			}
+		}
 		ServerLevel level = server.getLevel(DUNGEON);
 		if (level == null || RUNS.isEmpty()) {
 			return;
@@ -263,6 +275,7 @@ public final class DungeonService {
 	/** 3웨이브 클리어: 가운데에 보물 상자, 코인 지급. */
 	private static void clear(ServerLevel level, Run run, ServerPlayer player) {
 		run.cleared = true;
+		WildRpgMod.LOGGER.info("Dungeon clear: {}", player.getPlainTextName());
 		run.timer = LOOT_TIME;
 		int coins = 100 + level.getRandom().nextInt(201);
 		RpgState.addCoins(player, coins);
@@ -301,6 +314,8 @@ public final class DungeonService {
 	}
 
 	private static void fail(ServerLevel level, UUID id, Run run, ServerPlayer player) {
+		WildRpgMod.LOGGER.info("Dungeon fail: {} wave {} (alive {}, in dungeon {})", id, run.wave,
+				player != null && player.isAlive(), player != null && player.level() == level);
 		end(level, id, run);
 		if (player != null) {
 			player.sendSystemMessage(Component.translatable("message.wildrpg.dungeon.fail").withStyle(ChatFormatting.RED));
@@ -327,12 +342,5 @@ public final class DungeonService {
 			}
 		}
 		run.mobs.clear();
-	}
-
-	/** 던전에서 죽은 사람은 리스폰 직후 로비로. */
-	public static void onRespawn(ServerPlayer player) {
-		if (SEND_TO_LOBBY.remove(player.getUUID())) {
-			LobbyManager.sendToLobby(player);
-		}
 	}
 }

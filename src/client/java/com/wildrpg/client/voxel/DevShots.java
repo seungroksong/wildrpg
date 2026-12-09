@@ -139,6 +139,21 @@ public final class DevShots {
 			weapon(mc, id.substring(7), k);
 			return;
 		}
+		if (id.equals("respawn")) {
+			// 죽음 화면에서 '부활' 누른 것과 같음 (테스트용)
+			if (k == 10 && mc.player != null && !mc.player.isAlive()) {
+				mc.player.respawn();
+			}
+			return;
+		}
+		if (id.equals("here")) {
+			// 지금 자리 그대로 HUD 켜고 1장
+			if (k == 20) {
+				prepareWeaponCamera(mc);
+				pending = 1;
+			}
+			return;
+		}
 		if (id.startsWith("cmd:")) {
 			// 촬영 준비용 명령 묶음 ('|' 로 구분), 사진은 안 찍음
 			if (k == 0) {

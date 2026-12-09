@@ -123,7 +123,8 @@ public class CodexScreen extends RpgScreen {
 			if (!b(m, "claimable")) {
 				Component next = i(m, "next") == 0 ? Component.translatable("gui.wildrpg.codex.mob_done")
 						: Component.translatable("gui.wildrpg.codex.mob_next", i(m, "next"), i(m, "reward"));
-				g.text(font, next, p[0] + 112, p[1], 0xFF8A8172, false);
+				// 오른쪽 정렬: "100마리 → 250c" 처럼 길어져도 옆 칸을 침범하지 않게
+				g.text(font, next, p[0] + COL - 14 - font.width(next), p[1], 0xFF8A8172, false);
 			}
 		}
 		g.text(font, Component.translatable("gui.wildrpg.codex.mob_help"), left + 10, top + H - 14, Gfx.MUTED, false);
