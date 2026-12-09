@@ -55,6 +55,7 @@
 - `weapon:<스킨 id>`는 호환되는 무기를 손에 쥐고 1인칭·3인칭을, 활은 당긴 상태도 찍음. `weapon:off`는 기본 철 검을 찍음.
 - `mount:<id>+armor_<재질>`로 가죽·구리·철·금·다이아몬드·네더라이트 말 갑옷을 비교(`leather/copper/iron/golden/diamond/netherite`). `hitbox:prismarine_kraken`는 기존 높이보다 위를 겨눠 공격하고 체력 변화를 로그로 확인.
 - `gui:<rpg 하위 명령>[><동작>=<값>]`은 `/rpg <명령>`으로 화면을 열고(동작 패킷 하나 보낼 수 있음) 화면째 찍음 (예: `gui:bank>bank_deposit=1000`). `block:<블록 id>`는 블록을 앞에 놓고 비스듬히 1장.
+- `at:<x>:<y>:<z>:<보는 x>:<y>:<z>`는 지금 차원 절대 좌표(눈 높이)에서 1장, `use:...`는 같은 자리에서 보이는 블록을 우클릭하고 열린 화면째 1장 (로비면 앞에 `cmd:lobby,cmd:time set noon`).
 - `elite:<몹>:<특성>`은 정예 몹을 5칸 앞에 세우고 이름표가 보이게 1장 찍음 (예: `elite:husk:fire`).
 - 채팅·스크린샷 저장 메시지가 사진에 안 찍히게 하려면 촬영 동안만 `run/options.txt`에서 `chatVisibility:2`, `chatOpacity:0.0`, `textBackgroundOpacity:0.0`으로 두었다가 되돌림.
 - `cmd:<명령>|<명령>...`은 촬영 준비용 명령만 실행하고 안 찍음. `gui:codex>tab=<boss|mob|collection>`은 도감 탭을 골라 찍음.
@@ -103,6 +104,7 @@
 | #30 | 무기 스킨 6종 새 디자인 (크고 화려한 복셀 무기, [게임 안](../design/models/screenshots/weapons_v2d/weapons_v2d_sheet.png)) |
 | (claude/bow-polish) | 활 스킨 시위 가늘게, 3인칭 활 손 위치 ([사진](../design/models/screenshots/weapons_v2e/weapons_v2e_sheet.png)) |
 | (claude/elite-mobs) | 정예 몹 2%: 체력 3배·공격 1.5배·특성 5종, 코인 5배 + 10% 강화석 ([사진](../design/models/screenshots/elite_mobs/elite_mobs_sheet.png)) |
+| (claude/lobby-bank) | 로비 은행·옷장 가게·던전 게이트 건물 + 블록 wardrobe_mirror(옷장 화면)·dungeon_gate(아직 "곧 열림" 안내). 예전 로비는 은행 금고가 없으면 새 판으로 다시 설치. 정예 몹 외형: 특성별 복셀 왕관(머리 위에 떠서 회전)과 발밑 고리, 크리퍼·거미 포함 모든 정예에 보임. 클라이언트가 이름표의 번역 키 elite.wildrpg.<특성>으로 특성을 알아내 그림(client/elite/EliteLook + LivingEntityRenderer 믹스인), 모델 원본 tools/models/elite/build_elite.py ([로비](../design/models/screenshots/lobby_buildings/lobby_buildings_sheet.png), [정예](../design/models/screenshots/elite_mobs/elite_v3_sheet.png), [정예 가까이](../design/models/screenshots/elite_mobs/elite_v3_closeup.png)) |
 | (claude/bank) | 은행 금고 블록 + 은행 화면, 하루 1% 이자(10만까지), 예금은 사망 손실 제외 ([사진](../design/models/screenshots/bank/bank_sheet.png)) |
 
 | (claude/codex) | 도감 화면(B 키): 보스 처치 기록, 몹 처치 수와 10/50/100 보상, 수집 현황, 보스 12종 → 칭호 '보스 사냥꾼' ([사진](../design/models/screenshots/codex/codex_sheet.png)) |
@@ -117,7 +119,7 @@
 
 1~5. ~~날개 반응 반영, 움직임 연속 촬영, 꼬리 꾸미기, 크라켄 타격 범위·탈것 갑옷 재질, 무기 스킨 손 모델~~ — 완료 (#24~#28).
 6. 실제 플레이 테스트와 밸런스: 보스 난이도(못 피하는 패턴, 너무 쉬운 보스), 펫 이동(위치만 옮기는 방식이라 어색할 수 있음).
-7. plan.md의 남은 추가 아이디어(던전 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물). 정예 몹·은행은 완료.
+7. plan.md의 남은 추가 아이디어(던전 등)와 로비 예정 부지(은행·옷장·던전 게이트 건물). 정예 몹·은행·로비 건물(은행·옷장 거울)은 완료. 던전 게이트 블록은 로비에 있지만 던전 본체(claude/dungeon 초안)는 아직.
 
 각 작업 끝에: 빌드 통과 → 게임 안 스크린샷 → 사진 직접 확인 → 사용자에게 보여 주기 → 브랜치 + PR → 사용자가 병합(또는 "병합해"라고 하면 병합). plan.md 맨 아래 작업 기록에 한 줄, 이 문서 5~7절도 같이 갱신.
 

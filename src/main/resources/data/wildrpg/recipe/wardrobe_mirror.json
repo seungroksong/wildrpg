@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PWP",
+    "PGP",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:dark_oak_planks",
+    "W": "minecraft:pink_wool",
+    "G": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "wildrpg:wardrobe_mirror",
+    "count": 1
+  }
+}

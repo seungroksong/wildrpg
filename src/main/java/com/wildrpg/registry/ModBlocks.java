@@ -27,6 +27,10 @@ public final class ModBlocks {
 
 	/** 은행 금고: 예금·출금 화면. */
 	public static final Block BANK_VAULT = register("bank_vault", SoundType.METAL);
+	/** 옷장 거울: U 키 옷장 화면. */
+	public static final Block WARDROBE_MIRROR = register("wardrobe_mirror", SoundType.WOOD);
+	/** 던전 게이트: 던전 입장 (던전 작업에서 연결). */
+	public static final Block DUNGEON_GATE = register("dungeon_gate", SoundType.STONE);
 
 	private ModBlocks() {
 	}

@@ -148,6 +148,10 @@ public final class DevShots {
 			}
 			return;
 		}
+		if (id.startsWith("at:") || id.startsWith("use:")) {
+			atShot(mc, id.startsWith("use:"), id.substring(id.indexOf(':') + 1).split(":"), k);
+			return;
+		}
 		if (id.startsWith("gui:")) {
 			gui(mc, id.substring(4), k);
 			return;
@@ -400,20 +404,60 @@ public final class DevShots {
 		switch (k) {
 			case 0 -> {
 				setFlying(mc, true);
-				cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 9.5) + " 180 0");
+				cmd(mc, "tp @s " + (x + 0.5) + " " + y + " " + (z + 10.5) + " 180 16");
 				cmd(mc, "item replace entity @s weapon.mainhand with air");
 				cmd(mc, "rpg admin elite " + spec[0] + " " + spec[1]);
 			}
 			case 4 -> {
 				cmd(mc, "data merge entity " + target + " {NoAI:1b}");
 				cmd(mc, "tp " + target + " " + (x + 0.5) + " " + y + " " + (z + 6.5) + " 0 0");
+				cmd(mc, "effect give " + target + " fire_resistance infinite 0 true");
 			}
 			case 40 -> {
-				aim(mc, 1.0, 2.0, 9.0, 0, 1.3, 6);
+				// 발밑 고리부터 머리 위 왕관까지 다 들어오게 조금 뒤·위에서
+				aim(mc, 1.2, 2.6, 11.0, 0, 1.0, 6.5);
 				prepareWeaponCamera(mc); // 이름표는 HUD 를 켜야 보임
 				pending = 12;
 			}
 			case 80 -> cmd(mc, "kill " + target);
+			default -> {
+			}
+		}
+	}
+
+	/**
+	 * at:<x>:<y>:<z>:<보는 x>:<y>:<z> — 지금 차원의 절대 좌표(눈 위치)에서 1인칭 1장 (로비 건물 촬영).
+	 * use:... — 같은 자리에서 바라보는 블록을 우클릭하고 열린 화면째 1장.
+	 */
+	private static void atShot(Minecraft mc, boolean use, String[] a, int k) {
+		switch (k) {
+			case 0 -> {
+				setFlying(mc, true);
+				cmd(mc, "item replace entity @s weapon.mainhand with air");
+				// tp facing 은 발 기준: 눈높이만큼 내려서 섬
+				// 지금 있는 차원 기준 (로비면 먼저 cmd:lobby)
+				cmd(mc, "tp @s " + a[0] + " " + (Double.parseDouble(a[1]) - 1.62) + " " + a[2]
+						+ " facing " + a[3] + " " + (Double.parseDouble(a[4]) - 1.62) + " " + a[5]);
+			}
+			case 30 -> {
+				if (use) {
+					prepareWeaponCamera(mc);
+					mc.options.keyUse.setDown(true);
+				} else {
+					shot(mc, CameraType.FIRST_PERSON);
+				}
+			}
+			case 33 -> mc.options.keyUse.setDown(false);
+			case 55 -> {
+				if (use) {
+					pending = 1;
+				}
+			}
+			case 70 -> {
+				if (use) {
+					mc.gui.setScreen(null);
+				}
+			}
 			default -> {
 			}
 		}

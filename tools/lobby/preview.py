@@ -32,6 +32,17 @@ COLORS = {
     "wildrpg:market_stall": (200, 60, 60), "wildrpg:quest_board": (210, 170, 60), "wildrpg:forge_anvil": (90, 160, 230),
     "poppy": (200, 30, 30), "dandelion": (240, 220, 40), "cornflower": (70, 100, 220), "oxeye_daisy": (240, 240, 230),
     "allium": (180, 110, 220), "azure_bluet": (220, 230, 240), "short_grass": (90, 150, 60),
+    "polished_diorite": (192, 193, 194), "calcite": (223, 224, 220), "quartz_pillar": (235, 230, 222),
+    "smooth_quartz": (236, 230, 223), "quartz_stairs": (236, 230, 223), "chiseled_quartz_block": (231, 226, 218),
+    "gold_block": (246, 208, 62), "raw_gold_block": (221, 169, 47), "iron_block": (220, 220, 220), "iron_bars": (140, 140, 140),
+    "lightning_rod": (200, 110, 80), "chiseled_tuff_bricks": (99, 103, 95),
+    "cherry_planks": (226, 178, 172), "stripped_cherry_wood": (215, 145, 148), "stripped_cherry_log": (215, 145, 148),
+    "cherry_stairs": (226, 178, 172), "cherry_slab": (226, 178, 172), "pink_stained_glass": (240, 170, 200),
+    "pink_wool": (237, 141, 172), "flowering_azalea": (100, 140, 60),
+    "deepslate_bricks": (70, 70, 71), "cracked_deepslate_bricks": (64, 64, 65), "chiseled_deepslate": (54, 54, 54),
+    "deepslate_brick_stairs": (70, 70, 71), "soul_campfire": (80, 220, 230), "soul_soil": (75, 57, 46),
+    "chain": (60, 64, 75), "skeleton_skull": (200, 200, 200),
+    "wildrpg:bank_vault": (250, 210, 70), "wildrpg:wardrobe_mirror": (230, 120, 220), "wildrpg:dungeon_gate": (140, 60, 220),
 }
 THIN = ("fence", "lantern", "potted", "cluster", "poppy", "dandelion", "cornflower", "daisy", "allium", "bluet", "short_grass", "campfire")
 HALF = ("_slab", "lectern", "cauldron", "composter", "grindstone")
@@ -141,7 +152,7 @@ def render(blocks, size, height, out_dir):
     render_iso(blocks, size, height, 0, os.path.join(out_dir, "preview_se.png"))
     render_iso(blocks, size, height, 2, os.path.join(out_dir, "preview_nw.png"))
     labels = [("SPAWN / FOUNTAIN", c, c + 5), ("SHOP", c + 17, c), ("FORGE", c - 17, c), ("GUILD (QUESTS)", c, c + 17),
-              ("RETURN GATE", c, c - 27), ("BANK (later)", c + 13, c - 14), ("WARDROBE (later)", c - 13, c + 14),
-              ("DUNGEON (later)", c + 13, c + 14)]
+              ("RETURN GATE", c, c - 27), ("BANK", c + 13, c - 14), ("WARDROBE", c - 13, c + 14),
+              ("DUNGEON", c + 13, c + 14)]
     render_map(blocks, size, os.path.join(out_dir, "map_top.png"), labels)
     print("preview ->", out_dir)

@@ -524,5 +524,8 @@
   "gui.wildrpg.codex.total": "전체 수집 %s / %s",
   "message.wildrpg.codex.claimed": "도감 보상: %s %s마리 처치 → +%s코인",
   "collect.wildrpg.boss_hunter": "보스 사냥꾼",
-  "collect.wildrpg.boss_hunter.desc": "황금에서 핏빛으로 물드는 칭호. 보스 12종 모두 처치."
+  "collect.wildrpg.boss_hunter.desc": "황금에서 핏빛으로 물드는 칭호. 보스 12종 모두 처치.",
+  "block.wildrpg.wardrobe_mirror": "옷장 거울",
+  "block.wildrpg.dungeon_gate": "던전 게이트",
+  "message.wildrpg.dungeon.soon": "던전 게이트가 아직 잠들어 있어요. 곧 열립니다!"
 }

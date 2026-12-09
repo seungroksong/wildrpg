@@ -42,6 +42,8 @@ public final class LobbyManager {
 	private static final BlockPos ORIGIN = new BlockPos(-STRUCT_C, GROUND_Y - STRUCT_TOP, -STRUCT_C);
 	/** 이 블록이 비어 있으면 아직 마을이 안 지어진 것 (분수대 바닥 한가운데). */
 	private static final BlockPos MARKER = new BlockPos(0, GROUND_Y, 0);
+	/** 은행 창구 자리 (build_lobby.py BANK). 여기 금고가 없으면 예전 마을이라 새 판으로 다시 설치. */
+	private static final BlockPos BANK_MARKER = new BlockPos(13, GROUND_Y + 1, -14);
 	/** 도착 지점: 분수대 남쪽 광장, 북쪽(게이트 방향)을 봄. */
 	private static final Vec3 SPAWN = new Vec3(0.5, GROUND_Y + 1, 5.5);
 	private static final float SPAWN_YAW = 180.0F;
@@ -102,7 +104,7 @@ public final class LobbyManager {
 
 	/** 마을이 없으면 설치. 성공(이미 있음 포함)하면 true. */
 	public static boolean ensureBuilt(ServerLevel lobby) {
-		if (!lobby.getBlockState(MARKER).isAir()) {
+		if (!lobby.getBlockState(MARKER).isAir() && lobby.getBlockState(BANK_MARKER).is(com.wildrpg.registry.ModBlocks.BANK_VAULT)) {
 			return true;
 		}
 		Optional<StructureTemplate> template = lobby.getStructureTemplateManager().get(TOWN);

@@ -106,8 +106,9 @@ def rotate(p, axis, deg):
 
 
 class Weapon:
-    def __init__(self, name, title, mats, grip=(8, 8, 8), kind='blade'):
+    def __init__(self, name, title, mats, grip=(8, 8, 8), kind='blade', folder='weapon_skin', preview='weapons'):
         self.name, self.title, self.kind = name, title, kind
+        self.folder, self.preview_dir = folder, preview
         self.grip = np.array(grip, float)
         self.mats = {}
         for i, m in enumerate(mats):
@@ -235,7 +236,7 @@ class Weapon:
         return out
 
     def model_json(self, atlas):
-        tid = f'wildrpg:item/weapon_skin/{self.name}'
+        tid = f'wildrpg:item/{self.folder}/{self.name}'
         return {'gui_light': 'front', 'ambientocclusion': False,
                 'textures': {'skin': tid, 'particle': tid},
                 'display': self.display, 'elements': self.elements(atlas)}
@@ -356,8 +357,8 @@ def dump(path, data):
         f.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
-def item_ref(name):
-    return {'type': 'minecraft:model', 'model': f'wildrpg:item/weapon_skin/{name}'}
+def item_ref(name, folder='weapon_skin'):
+    return {'type': 'minecraft:model', 'model': f'wildrpg:item/{folder}/{name}'}
 
 
 FACE_ORDER = ('north', 'south', 'east', 'west', 'up', 'down')
@@ -460,17 +461,18 @@ def export(w, stages=None):
         st.check()
         st.display = st.display or w.display
     atlas = Atlas(list(stages.values()))
-    atlas.image.save(os.path.join(ASSETS, 'textures', 'item', 'weapon_skin', w.name + '.png'))
+    os.makedirs(os.path.join(ASSETS, 'textures', 'item', w.folder), exist_ok=True)
+    atlas.image.save(os.path.join(ASSETS, 'textures', 'item', w.folder, w.name + '.png'))
     for suffix, st in stages.items():
-        dump(os.path.join(ASSETS, 'models', 'item', 'weapon_skin', w.name + suffix + '.json'), st.model_json(atlas))
-    model = item_ref(w.name)
+        dump(os.path.join(ASSETS, 'models', 'item', w.folder, w.name + suffix + '.json'), st.model_json(atlas))
+    model = item_ref(w.name, w.folder)
     if len(stages) > 1:
         model = {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': model,
                  'on_true': {'type': 'minecraft:range_dispatch', 'property': 'minecraft:use_duration', 'scale': .05,
                              'fallback': item_ref(w.name + '_draw_0'),
                              'entries': [{'threshold': .65, 'model': item_ref(w.name + '_draw_1')},
                                          {'threshold': .9, 'model': item_ref(w.name + '_draw_2')}]}}
-    dump(os.path.join(ASSETS, 'items', 'weapon_skin', w.name + '.json'), {'model': model})
-    w.preview(os.path.join(PREVIEW, w.name + '.png'), atlas)
+    dump(os.path.join(ASSETS, 'items', w.folder, w.name + '.json'), {'model': model})
+    w.preview(os.path.join(ROOT, 'design', 'models', w.preview_dir, w.name + '.png'), atlas)
     if len(stages) > 1:
         stages['_draw_2'].preview(os.path.join(PREVIEW, w.name + '_draw.png'), atlas, views=((0, 0),))

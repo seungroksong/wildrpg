@@ -524,5 +524,8 @@
   "gui.wildrpg.codex.total": "Total collected %s / %s",
   "message.wildrpg.codex.claimed": "Codex reward: %s ×%s → +%s coins",
   "collect.wildrpg.boss_hunter": "Boss Hunter",
-  "collect.wildrpg.boss_hunter.desc": "Gold fading to blood red. Defeat all 12 bosses."
+  "collect.wildrpg.boss_hunter.desc": "Gold fading to blood red. Defeat all 12 bosses.",
+  "block.wildrpg.wardrobe_mirror": "Wardrobe Mirror",
+  "block.wildrpg.dungeon_gate": "Dungeon Gate",
+  "message.wildrpg.dungeon.soon": "The dungeon gate is still asleep. Opening soon!"
 }
