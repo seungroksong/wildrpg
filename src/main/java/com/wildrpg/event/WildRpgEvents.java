@@ -95,7 +95,6 @@ public final class WildRpgEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register(WildRpgEvents::onEntityDeath);
 		ServerPlayerEvents.ALLOW_DEATH.register(WildRpgEvents::onPlayerDeath);
 		ServerPlayerEvents.AFTER_RESPAWN.register(WildRpgEvents::onRespawn);
-		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> com.wildrpg.dungeon.DungeonService.onRespawn(newPlayer));
 		// 로비 마을 보호: 크리에이티브가 아니면 부수기 금지
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
 				level.dimension() != LobbyManager.LOBBY || player.isCreative());
